@@ -2,45 +2,15 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import encodeQR from 'qr';
 import { formatJmc } from '../amount.ts';
-import { lockedPerUnit, type Listing, type Network } from '../chain/node.ts';
-import { toAddress } from '../keys.ts';
+import { lockedPerUnit, type Listing } from '../chain/node.ts';
 import { write, type Link } from '../links.ts';
+import { expiry, networkName, same, short, span, who } from '../words.ts';
 
 export const go = (hash: string) => {
   location.hash = hash;
 };
 
-export const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`;
-export const who = (id: Uint8Array) => short(toAddress(id));
-export const same = (a: Uint8Array, b: Uint8Array) => a.every((x, i) => x === b[i]);
-
-/** Networks this wallet can name. Coins on all of them are worth nothing. */
-const NAMES: Record<string, string> = {
-  '0xa02dfa2e9572348bb29af3f31834b902af78ebb121ab43b3204c09b9b7510f07': 'JamaicaCHAIN Lab (test)',
-};
-
-export function networkName(network: Network): string {
-  return NAMES[network.genesis] ?? `Unlisted network ${network.genesis.slice(0, 10)}…`;
-}
-
-/** Blocks as rough time, because nobody plans lunch in blocks. */
-export function span(blocks: number, spacing: number): string {
-  const minutes = (blocks * spacing) / 60;
-  if (minutes < 1) return 'under a minute';
-  const [n, unit] =
-    minutes < 90
-      ? [minutes, 'minute']
-      : minutes < 60 * 36
-        ? [minutes / 60, 'hour']
-        : [minutes / 60 / 24, 'day'];
-  const whole = Math.round(n);
-  return `about ${whole} ${unit}${whole === 1 ? '' : 's'}`;
-}
-
-export function expiry(listing: Listing, height: number, spacing: number): string {
-  const left = listing.expiresAt - height;
-  return left < 0 ? 'Expired' : `${span(left + 1, spacing)} left`;
-}
+export { networkName, same, short, span, who };
 
 export function Page(props: { title: string; back?: string; children: ComponentChildren }) {
   return (

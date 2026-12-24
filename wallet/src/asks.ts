@@ -1,0 +1,152 @@
+// Every request to sign, worded once, so the web page and the phone app always
+// tell people the same thing about the same transaction.
+
+import { formatJmc } from './amount.ts';
+import { calls, type NewListing } from './chain/calls.ts';
+import { lockedPerUnit, type Listing, type Network, type Order } from './chain/node.ts';
+import { fromAddress } from './keys.ts';
+import { plural, span, who } from './words.ts';
+
+export interface Ask {
+  /** What will happen, in plain words. */
+  title: string;
+  button: string;
+  rows: [label: string, value: string][];
+  note?: string;
+  call: Uint8Array;
+  /** JMC that leaves the account, not counting the fee. */
+  cost: bigint;
+  /** Page to open once it is sent. */
+  next: (hash: string) => string;
+}
+
+const home = () => '/';
+const counter = () => '/counter';
+
+export const pay = (to: string, amount: bigint): Ask => ({
+  title: `Pay ${formatJmc(amount)}`,
+  button: `Pay ${formatJmc(amount)}`,
+  rows: [
+    ['Amount', formatJmc(amount)],
+    ['To', to],
+  ],
+  note: 'Payments cannot be reversed.',
+  call: calls.pay(fromAddress(to)!, amount),
+  cost: amount,
+  next: home,
+});
+
+export function buy(listing: Listing, units: bigint, height: number, network: Network): Ask {
+  const cost = listing.price * units;
+  const locked = lockedPerUnit(listing) * units;
+  return {
+    title: `Buy ${plural(units, listing.symbol)}`,
+    button: `Pay ${formatJmc(cost)}`,
+    rows: [
+      ['Buy', `${plural(units, listing.symbol)} (listing ${listing.id})`],
+      ['Each one gets you', listing.redeemsFor],
+      ['Seller', who(listing.seller)],
+      ['You pay', formatJmc(cost)],
+      ['Seller gets now', formatJmc(cost - locked)],
+      ['Locked until handover', formatJmc(locked)],
+      ['Use it within', span(listing.expiresAt - height + 1, network.spacing)],
+    ],
+    note: `If the seller never hands it over, you can take back ${formatJmc(locked)} after it expires. The rest is not refundable.`,
+    call: calls.buy(listing.id, units),
+    cost,
+    next: home,
+  };
+}
+
+export const give = (listing: Listing, to: string, units: bigint): Ask => ({
+  title: `Give ${plural(units, listing.symbol)}`,
+  button: 'Give it',
+  rows: [
+    ['Give', `${plural(units, listing.symbol)} (listing ${listing.id})`],
+    ['To', to],
+  ],
+  note: 'They can use it, pass it on or refund it. You cannot take it back.',
+  call: calls.send(listing.id, fromAddress(to)!, units),
+  cost: 0n,
+  next: home,
+});
+
+export const present = (listing: Listing, units: bigint, network: Network): Ask => ({
+  title: `Order ${plural(units, listing.symbol)}`,
+  button: "I'm at the counter",
+  rows: [
+    ['Present', `${plural(units, listing.symbol)} (listing ${listing.id})`],
+    ['You should receive', listing.redeemsFor],
+    ['From', who(listing.seller)],
+  ],
+  note: `If the seller doesn't answer, you can take the order back after ${span(network.window, network.spacing)}.`,
+  call: calls.present(listing.id, units),
+  cost: 0n,
+  next: (hash) => `/placing/${hash}/${listing.id}`,
+});
+
+export const takeBack = (order: Order, symbol: string): Ask => ({
+  title: `Take back order ${order.id}`,
+  button: 'Take it back',
+  rows: [['Returns to you', plural(order.units, symbol)]],
+  call: calls.cancel(order.id),
+  cost: 0n,
+  next: home,
+});
+
+export const refund = (listing: Listing, units: bigint): Ask => ({
+  title: `Return ${plural(units, listing.symbol)}`,
+  button: 'Take back my JMC',
+  rows: [
+    ['Return', `${plural(units, listing.symbol)} (listing ${listing.id})`],
+    ['You get back', formatJmc(lockedPerUnit(listing) * units)],
+  ],
+  note: 'This listing expired, so the JMC locked behind it is yours to take back.',
+  call: calls.refund(listing.id, units),
+  cost: 0n,
+  next: home,
+});
+
+export function list(listing: NewListing, blocks: number, spacing: number): Ask {
+  const locked = lockedPerUnit(listing);
+  return {
+    title: `List ${listing.symbol}`,
+    button: 'Put it on sale',
+    rows: [
+      ['Sell', `${listing.maxUnits} ${listing.symbol}`],
+      ['Each one gets the buyer', listing.redeemsFor],
+      ['Price each', formatJmc(listing.price)],
+      ['You get at sale', formatJmc(listing.price - locked)],
+      ['You get on handover', formatJmc(locked)],
+      ['Open for', span(blocks, spacing)],
+    ],
+    note: 'The price and the promise can never be changed. JMC can rise or fall, and you still owe whatever you have sold.',
+    call: calls.list(listing),
+    cost: 0n,
+    next: counter,
+  };
+}
+
+export const handOver = (order: Order, listing: Listing): Ask => ({
+  title: `Hand over order ${order.id}`,
+  button: 'Yes, they have it',
+  rows: [
+    ['Handed over', plural(order.units, listing.symbol)],
+    ['To', who(order.holder)],
+    ['You receive', formatJmc(lockedPerUnit(listing) * order.units)],
+  ],
+  note: 'Only confirm once the customer has the goods. This cannot be undone.',
+  call: calls.fulfil(order.id),
+  cost: 0n,
+  next: counter,
+});
+
+export const decline = (order: Order, symbol: string): Ask => ({
+  title: `Decline order ${order.id}`,
+  button: 'Give it back',
+  rows: [['Returns to customer', plural(order.units, symbol)]],
+  note: 'They get their token back and can use it another time.',
+  call: calls.cancel(order.id),
+  cost: 0n,
+  next: counter,
+});

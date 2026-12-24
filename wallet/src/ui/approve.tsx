@@ -3,8 +3,9 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatJmc } from '../amount.ts';
+import type { Ask } from '../asks.ts';
 import { go, networkName } from './parts.tsx';
-import { explain, quoteFee, send, set, useStore, type Ask } from './store.ts';
+import { explain, quoteFee, send, set, useStore } from './store.ts';
 
 export function Approve({ ask }: { ask: Ask }) {
   const { network, snapshot } = useStore();
@@ -41,7 +42,7 @@ export function Approve({ ask }: { ask: Ask }) {
     try {
       const hash = await send(ask);
       set({ ask: null });
-      go(ask.next(hash));
+      go('#' + ask.next(hash));
     } catch (e) {
       setError(explain(e));
       setBusy(false);
