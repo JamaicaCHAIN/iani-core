@@ -153,7 +153,7 @@ These networks' security and economics do not carry over, and naming them does n
 
 The lab chain implements every row except the separate execution limit (**Built**). The networked node charges for execution using placeholder costs until they are measured. There is no finality vote, because a vote needs a fixed set of voters. Section 3.6 lists where the networked node differs.
 
-A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header and nonce, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
+On the networked node, a block header carries the parent hash, height, state root, transactions root and a digest. The digest holds the miner's account and then the seal, which is the nonce. The time is the first entry in the block body, and the target is not stored in the block, because every node calculates it. The lab chain's simpler header holds the version, parent id, height, time, target, both roots, the miner's account and the nonce. The RandomX hash of the header and nonce, read as a big-endian number, must not exceed the target. The node hashes the header without its seal. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
 
 ### 3.2 Why RandomX
 
@@ -173,7 +173,7 @@ Anyone in the world can do any of these without identity papers, membership or a
 
 ### 3.5 Capacity
 
-Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. A 250-byte transaction gives roughly 35 transactions a second by size alone. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
+Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. By size alone, 250-byte transactions fit about 35 a second on the lab chain, and about 26 on the networked node, which keeps a quarter of each block free of ordinary transactions. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
 
 Adaptive block sizes, payment channels and rollups are **Later**, and only if sustained demand justifies them.
 
