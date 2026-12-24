@@ -50,3 +50,4 @@ Each one can still change before a public network exists. After that, changing a
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |
 | L | Which private payment system to build on? **Proposed:** Zcash's Orchard protocol as corrected for Ironwood. It is in Rust, live and machine-checked. Monero's FCMP++ is the alternative once it is live and audited. | Public testnet |
 | M | How do goods tokens move privately? **Proposed:** start with a one-time key for each unit, and move to private assets once a reviewed design is live. | Public testnet |
+| N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |

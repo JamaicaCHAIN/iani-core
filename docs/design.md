@@ -127,7 +127,7 @@ The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-cha
 | XRP Ledger | Routing trades through a native coin when it is cheaper [[13]](#references) | Trusted validator lists |
 | Sui | Sponsored fees, simple sign-in, assets as objects, several actions in one step [[14]](#references) [[15]](#references) | Stake-based consensus |
 | Polygon and Agglayer | One payment flow over many providers; limiting bridge damage [[16]](#references) [[17]](#references) | POL, shared settlement |
-| Midnight | Private inputs with public proofs [[18]](#references) | Federated block production, NIGHT and DUST |
+| Midnight | Private inputs with public proofs [[18]](#references), and a platform for private apps (section 11.2) | Federated block production, NIGHT and DUST |
 
 These networks' security and economics do not carry over, and naming them does not imply a partnership.
 
@@ -456,7 +456,18 @@ Midnight's mainnet has been live since March 2026. As of November 2026, its bloc
 
 IANI does not depend on Midnight and does not use its NIGHT or DUST tokens. Private payments are IANI's own (section 6). Midnight is for proving a fact about a person, which a private payment cannot do.
 
-### 11.2 First use: one claim per person
+### 11.2 A place to build apps
+
+Midnight is also where private apps around IANI can be built (**Later**, after the first claim below). Contracts are written in Compact, which is based on TypeScript, and the Midnight.js libraries deploy them and keep private state encrypted on the user's side [[70]](#references) [[71]](#references). This is the base for the creative layer: art, music and crafts as NFTs, tickets, private voting and community apps. IANI's own chain stays small and does not need general contracts for it.
+
+What has to be solved or said plainly:
+
+- An app on Midnight pays Midnight's fees in DUST, which comes from holding NIGHT. Someone has to cover that for users.
+- Paying in IANI inside such an app needs a safe link between the two networks. None exists yet, and section 10's rules for bridges apply (open question N).
+- Midnight runs an app's rules and proofs. Websites and large files still need hosting somewhere else.
+- These apps depend on Midnight. IANI does not.
+
+### 11.3 First use: one claim per person
 
 The first integration is a one-per-person airdrop (**Proposed**, milestone 6):
 
@@ -468,7 +479,7 @@ The first integration is a one-per-person airdrop (**Proposed**, milestone 6):
 
 A proof shows that a rule was met. It cannot show that the issuer told the truth, or stop an issuer giving one person two credentials. People without a capable phone need another route that is just as private.
 
-### 11.3 How an approval reaches IANI
+### 11.4 How an approval reaches IANI
 
 | Method | What is trusted | State |
 |---|---|---|
@@ -476,7 +487,7 @@ A proof shows that a rule was met. It cannot show that the issuer told the truth
 | A named verifier signs an approval for one campaign with a limited budget | That verifier, up to that budget | Proposed for milestone 6 |
 | The network checks the proof itself | The proof system and its audit | Later |
 
-### 11.4 Rules for private data
+### 11.5 Rules for private data
 
 - Prefer making proofs on the user's own device. A remote prover may see the private inputs [[32]](#references), so using one needs clear consent.
 - Keep private data out of logs, web addresses, analytics and crash reports.
@@ -610,6 +621,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 | L | Which private payment system to build on. **Proposed:** Zcash's corrected Orchard protocol. The alternative is Monero's FCMP++, once it is live and audited | Public testnet |
 | M | Do goods tokens start with one-time keys, or wait for private assets? **Proposed:** start with one-time keys | Public testnet |
+| N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |
 
 Answers are recorded in [decisions.md](decisions.md) and then written into this document.
 
@@ -721,6 +733,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 ### Midnight
 
 - **Proving a fact without showing the document** (**Proposed**, section 11) [[18]](#references).
+- **A platform for a decentralized web** (section 11.2). Apps whose rules run on a shared network and whose private data stays with the user [[70]](#references).
 - **Explicit disclosure.** A developer must say what becomes public [[29]](#references).
 - **Fees separated from the coin people hold.** Holding NIGHT generates DUST, which pays fees and cannot be transferred [[62]](#references). IANI reaches a similar goal with sponsored fees, without a second token.
 - **Familiar products on new rails.** Monument Bank's tokenized savings, announced in November 2026, mirror ordinary deposits, and the bank's own records stay official [[63]](#references). People should not need to understand the chain to use it.
@@ -803,3 +816,5 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 67. [Ironwood is live on Zcash](https://zodl.com/ironwood-is-live-on-zcash/)
 68. [ZIP 225, transaction format and sizes](https://zips.z.cash/zip-0225)
 69. [Zcash Shielded Assets, status](https://zechub.wiki/zcash-tech/zcash-shielded-assets)
+70. [Building on Midnight with Compact](https://midnight.network/blog/Developer-Experience)
+71. [Midnight.js](https://docs.midnight.network/sdks/official/midnight-js)

@@ -226,12 +226,13 @@ Three convictions decide what is taken:
 
 ##### Midnight (2026)
 
-- **The idea:** privacy is choosing what to show. A person can prove one fact without handing over the document behind it.
-- **What IANI takes:** private proofs for claiming a gift once without revealing who you are (*planned*), and for art, music and crafts made as NFTs (*planned*). Whatever becomes public must be stated openly.
-- **Why:** private payments hide who paid whom. They cannot show that someone finished a course or has not claimed before. That needs a proof about a fact.
-- **What it leaves out:** permissioned block producers and a second token for fees. IANI works without Midnight.
+- **The idea:** the internet can be rebuilt so that people own their part of it. Today an app's owner holds everyone's data and can shut anyone out. On Midnight, an app's rules run on a shared network, and private data stays on each person's own device. The app sees proof that a rule was met, not the data behind it.
+- **What IANI takes, as a place to build:** Midnight's infrastructure for a decentralized web (*planned*). Developers write private apps with its open tools, in a language close to one that web developers already know. People could use them with IANI as the money: a marketplace for art, music and crafts made as NFTs, a community that votes in private, a ticket that proves it is real without naming its holder.
+- **What IANI takes, as an idea:** privacy is choosing what to show. A person could claim a gift once without revealing who they are (*planned*). Whatever becomes public must be stated openly.
+- **Why:** money is only one part of a free internet. IANI keeps its own chain small and simple, so that it stays easy to mine and check, and apps can grow beside it on a network made for them.
+- **What it leaves out:** permissioned block producers and a second token for fees. Apps built on Midnight follow its rules and pay its fees, but IANI itself keeps working without it.
 
-Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Polkadot, Cardano and Ethereum shape how it is built, and the rest shape how it should feel, grow and protect people. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
+Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Polkadot, Cardano and Ethereum shape how it is built. Midnight offers a place to build a private web around it, and the rest shape how it should feel, grow and protect people. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
 
 These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
 
@@ -693,6 +694,9 @@ These are the only things a person can do on the network. There is no action tha
 - **Cross-Chain Integration**
   - Wallet access to other networks
   - Bridges with strict limits on what can be lost
+- **Decentralized Web**
+  - Private apps built on Midnight's infrastructure, with IANI as the money
+  - Sign-in with a key the person holds, in place of an account a company holds
 - **Culture and Commerce**
   - Art, music and crafts as NFTs, with private proofs through a network such as Midnight
   - Common formats for tickets and collectibles
