@@ -113,26 +113,66 @@ Blockchain technology is reshaping the global financial landscape, but mining ha
 - Cultural heritage
 - Local communities and sellers
 
-#### 1.2.3 What IANI Draws from Other Networks
+#### 1.2.3 Concepts Adapted from Other Networks
 
-| Network | What IANI takes from it |
-|---|---|
-| Bitcoin | Open mining, independent verification, predictable issuance |
-| Monero | RandomX, and mining on ordinary computers |
-| Bitcoin Cash | Difficulty that adjusts with every block |
-| Zcash | A slow start to issuance, without the founder reward |
-| Ethereum | Common token formats and readable signing |
-| Polkadot | A toolkit for building an independent chain |
-| Cardano | Written design reasons, and independent checks on the money rules |
-| Avalanche | Separate networks for special purposes, if ever needed |
-| TRON | Simple, familiar payments |
-| Stellar | Claimable gifts, and cash services run by independent providers |
-| XRP Ledger | A native coin as a bridge between other assets |
-| Sui | Fees paid by a sponsor, and assets as objects |
-| Polygon | One payment flow over many providers |
-| Midnight | Proving a fact without showing the document |
+IANI has its own consensus, coin and rules. It adapts several key concepts from the networks that came before it. Those marked *planned* are not in the current design and come later.
 
-These are inspirations, not partnerships. IANI shares no coin, security or miners with any of them.
+**Bitcoin (2009)** proved that strangers can agree on one ledger without a company in the middle. IANI adapts:
+
+- Mining open to anyone, with every node checking every rule
+- A public issuance schedule with halvings
+- A 100-block wait before mined coins can be spent
+- Public improvement proposals that node operators are free to refuse
+
+**Monero (2014)** kept mining within reach of ordinary computers. IANI adapts:
+
+- RandomX, a mining algorithm designed for general-purpose processors
+- A block about every two minutes
+- Shared mining without a pool operator (*planned*)
+
+IANI differs in that ordinary payments are public.
+
+**Zcash (2016)** began with small rewards that grew over its first weeks. IANI adapts the slow start, so the first people to hear of it do not take an outsized share. It leaves out the founder reward.
+
+**Bitcoin Cash (2017)** adopted ASERT, a formula that corrects difficulty at every block. IANI uses it so that blocks stay steady as miners come and go. Block size that adapts to demand is a subject for research.
+
+**Ethereum (2015)** showed the value of common standards. IANI adapts:
+
+- One common format for every goods token, so any wallet can show any seller's token
+- Approval screens that say in plain words what is being signed
+- Smart contracts and rollups remain possible later, if people need them
+
+IANI differs in using proof of work and burning no fees.
+
+**Polkadot (2020)** offers an open toolkit for building independent chains. IANI adapts its networking, storage and module system. It does not use Polkadot's shared security, coin or validators.
+
+**Cardano (2017)** treats design as something to be written down and checked. IANI adapts the habit of recording its reasons, and of checking its money rules with two independent implementations.
+
+**Stellar (2014)** connects digital money to everyday cash. IANI adapts:
+
+- Gifts that wait to be claimed and return to the sponsor if they are not (*planned*)
+- Independent local providers who turn coins into cash (*planned*)
+
+**XRP Ledger (2012)** uses its native coin as a bridge between other assets. IANI adapts the idea for goods: a jerk chicken token could be traded for an apple token through IANI when that is cheaper (*planned*).
+
+**TRON (2018)** made sending tokens feel simple and familiar. IANI adapts the idea that a business can cover its customers' fees (*planned*), without elected block producers.
+
+**Sui (2023)** made a person's first use of a blockchain easier. IANI adapts:
+
+- Fees paid by a sponsor (*planned*)
+- Several actions that succeed or fail together (*planned*)
+- Tickets and collectibles as objects with an owner and a history (*planned*)
+
+**Avalanche (2020)** lets a special purpose have its own network. IANI starts as one chain, because splitting a young mining community would weaken it. Separate networks remain an option if one is ever truly needed (*planned*).
+
+**Polygon (2020)** brings many payment providers into one simple flow, and works on limiting the damage when a connected chain fails. IANI adapts both ideas for checkout and for bridges (*planned*).
+
+**Midnight (2026)** lets a person prove a fact without showing the document behind it. IANI adapts:
+
+- Claiming a gift once without revealing who you are (*planned*)
+- Private proofs for art, music and crafts made as NFTs (*planned*)
+
+These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
 
 ## 2. Technical Architecture
 
