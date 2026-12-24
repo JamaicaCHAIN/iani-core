@@ -304,7 +304,7 @@ class CTransaction {
 };
 ```
 
-These fields are proposed. IANI will use an existing, reviewed proof system and will not invent its own.
+These fields are proposed. The proofs are to be built on Zcash's Orchard protocol, in the corrected form that went live in 2026. IANI does not invent its own cryptography.
 
 ### 2.2 Consensus Mechanism
 

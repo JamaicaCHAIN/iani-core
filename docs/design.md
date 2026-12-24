@@ -312,7 +312,7 @@ Every IANI payment hides its sender, receiver and amount, with no public option 
 |---|---|---|
 | Money | Separate private coins ("notes") in one pool that starts empty, instead of account balances | Decided |
 | Who paid | Hidden among every coin in the pool. A one-time marker stops double spending | Decided |
-| Base | Zcash's Orchard protocol as corrected for Ironwood: written in Rust, no trusted setup, live since July 28, 2026, supply rule machine-checked [[66]](#references) [[67]](#references) | Proposed (open question L) |
+| Base | Zcash's Orchard protocol as corrected for Ironwood: written in Rust, no trusted setup, live since July 28, 2026, supply rule machine-checked [[66]](#references) [[67]](#references) | Decided, subject to a trial of the library |
 | Mining reward | Paid as a private coin. The amount is public and checked against the schedule | Proposed |
 | Fee | Public, paid to the miner | Proposed |
 | Viewing keys | The holder can let someone see their payments without being able to spend | Proposed |
@@ -619,7 +619,6 @@ Goods tokens come before Midnight because they are the reason people would come.
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
 | J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | LIGNUM |
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
-| L | Which private payment system to build on. **Proposed:** Zcash's corrected Orchard protocol. The alternative is Monero's FCMP++, once it is live and audited | Public testnet |
 | M | Do goods tokens start with one-time keys, or wait for private assets? **Proposed:** start with one-time keys | Public testnet |
 | N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |
 
@@ -657,7 +656,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 ### Zcash
 
 - **Slow-start issuance** (**Built**), where the reward rises gradually at launch [[5]](#references).
-- **Shielded payments** that hide sender, receiver and amount (**Proposed** as the base for section 6).
+- **Shielded payments** that hide sender, receiver and amount (**Decided** as the base for section 6).
 - **A lesson about hidden supply.** A flaw in Zcash's Orchard pool from 2022 to 2026 could have created coins unseen. Its replacement, Ironwood, went live on July 28, 2026 with machine-checked proofs [[66]](#references).
 - **Different here:** no founder reward and no public addresses.
 
