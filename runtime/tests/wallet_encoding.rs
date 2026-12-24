@@ -180,12 +180,12 @@ fn events(who: &AccountId) -> Value {
     let failed = |dispatch_error| {
         RuntimeEvent::System(frame_system::Event::ExtrinsicFailed {
             dispatch_error,
-            dispatch_info: info.clone(),
+            dispatch_info: info,
         })
     };
     let worked = || {
         RuntimeEvent::System(frame_system::Event::ExtrinsicSuccess {
-            dispatch_info: info.clone(),
+            dispatch_info: info,
         })
     };
     use pallet_balances::Event as B;
