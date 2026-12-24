@@ -1,4 +1,4 @@
-//! JamaicaCHAIN consensus rules as plain functions over plain data.
+//! IANI consensus rules as plain functions over plain data.
 //!
 //! Nothing here does I/O, reads a clock, uses floating point or checks a
 //! signature. The lab chain runs these rules today; the networked node is
@@ -14,8 +14,11 @@ pub mod emission;
 pub mod goods;
 pub mod ledger;
 
-/// Atomic units in one JMC.
-pub const JMC: u128 = 100_000_000;
+/// Ticker of the native coin. No goods token may use it.
+pub const SYMBOL: &str = "IANI";
+
+/// Atomic units in one IANI.
+pub const COIN: u128 = 100_000_000;
 
 /// Raw ed25519 public key.
 pub type AccountId = [u8; 32];

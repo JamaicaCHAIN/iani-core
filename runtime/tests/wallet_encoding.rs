@@ -1,17 +1,17 @@
-//! JamWallet encodes transactions, storage keys and records by hand in
+//! LIGNUM encodes transactions, storage keys and records by hand in
 //! TypeScript. This writes down what the runtime expects, and `wallet/tests`
 //! must produce the same bytes. After a deliberate change, regenerate with:
 //!
-//! UPDATE=1 cargo test --release -p jamaica-runtime --test wallet_encoding
+//! UPDATE=1 cargo test --release -p iani-runtime --test wallet_encoding
 
 use codec::Encode;
 use frame_support::traits::Get;
-use jamaica_rules::goods::{Goods, Listing, Redemption};
-use jamaica_runtime::{
+use iani_rules::goods::{Goods, Listing, Redemption};
+use iani_runtime::{
     AccountId, Hash, Runtime, RuntimeCall, RuntimeEvent, SignedPayload, TxExtension,
     UncheckedExtrinsic, VERSION,
 };
-use pallet_jamaica_goods::{Call, Event};
+use pallet_iani_goods::{Call, Event};
 use serde_json::{json, Value};
 use sp_core::{ed25519::Pair, Pair as _};
 use sp_runtime::{generic::Era, DispatchError, MultiAddress, MultiSignature};
@@ -127,11 +127,11 @@ fn transactions(key: &Pair, other: &AccountId) -> Value {
 }
 
 fn storage(who: &AccountId) -> Value {
-    use pallet_jamaica_goods as goods;
+    use pallet_iani_goods as goods;
     json!({
         "account": raw(frame_system::Account::<Runtime>::hashed_key_for(who)),
         "events": raw([&b"System"[..], b"Events"].map(sp_io::hashing::twox_128).concat()),
-        "rules": raw(pallet_jamaica_mining::NetworkRules::<Runtime>::hashed_key().to_vec()),
+        "rules": raw(pallet_iani_mining::NetworkRules::<Runtime>::hashed_key().to_vec()),
         "window": raw(goods::RedemptionWindow::<Runtime>::hashed_key().to_vec()),
         "nextGoods": raw(goods::NextGoods::<Runtime>::hashed_key().to_vec()),
         "goods3": raw(goods::Goods::<Runtime>::hashed_key_for(3)),
@@ -232,13 +232,13 @@ fn events(who: &AccountId) -> Value {
         B::BurnedDebt { amount: 1 }.into(),
         B::Issued { amount: 1 }.into(),
         B::Rescinded { amount: 1 }.into(),
-        pallet_jamaica_mining::Event::Mined {
+        pallet_iani_mining::Event::Mined {
             miner: who(),
             subsidy: 1,
             fees: 1,
         }
         .into(),
-        pallet_jamaica_mining::Event::Matured {
+        pallet_iani_mining::Event::Matured {
             miner: who(),
             amount: 1,
         }
@@ -285,12 +285,12 @@ fn events(who: &AccountId) -> Value {
         fee(1_000),
         worked(),
     ];
-    let refusal = |error: pallet_jamaica_goods::Error<Runtime>| DispatchError::from(error);
+    let refusal = |error: pallet_iani_goods::Error<Runtime>| DispatchError::from(error);
     let by_transaction: Vec<Vec<RuntimeEvent>> = vec![
         busy,
         vec![
             fee(2_000),
-            failed(refusal(pallet_jamaica_goods::Error::SoldOut)),
+            failed(refusal(pallet_iani_goods::Error::SoldOut)),
         ],
         vec![
             fee(3_000),
@@ -303,7 +303,7 @@ fn events(who: &AccountId) -> Value {
     ];
     let mut all: Vec<EventRecord<RuntimeEvent, Hash>> = vec![EventRecord {
         phase: Phase::Initialization,
-        event: pallet_jamaica_mining::Event::Matured {
+        event: pallet_iani_mining::Event::Matured {
             miner: who(),
             amount: 9,
         }

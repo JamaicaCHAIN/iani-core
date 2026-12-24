@@ -1,10 +1,10 @@
-# JamaicaCHAIN
+# IANI
 
 **A proof-of-work network ordinary computers can mine, and tokens for real everyday goods**
 
 Whitepaper v2.3, revised December 24, 2026
 
-This paper is the source of truth for what JamaicaCHAIN is and how it is meant to work. Where another document in this repository disagrees with it, this paper wins. Where the code disagrees with it, one of the two has a bug. Nothing here is a launch announcement, an offer to sell anything, or a promise about price. No public network exists yet, and coins on any network built from this repository are worth nothing.
+This paper is the source of truth for what IANI is and how it is meant to work. Where another document in this repository disagrees with it, this paper wins. Where the code disagrees with it, one of the two has a bug. Nothing here is a launch announcement, an offer to sell anything, or a promise about price. No public network exists yet, and coins on any network built from this repository are worth nothing.
 
 Each part of the design is in one of four states:
 
@@ -24,8 +24,8 @@ Each part of the design is in one of four states:
 5. [Goods tokens](#5-goods-tokens)
 6. [Accounts, transactions and fees](#6-accounts-transactions-and-fees)
 7. [Implementation](#7-implementation)
-8. [JamWallet and applications](#8-jamwallet-and-applications)
-9. [Getting and exchanging JMC](#9-getting-and-exchanging-jmc)
+8. [LIGNUM and applications](#8-lignum-and-applications)
+9. [Getting and exchanging IANI](#9-getting-and-exchanging-iani)
 10. [SDKs and other networks](#10-sdks-and-other-networks)
 11. [Data sovereignty and Midnight](#11-data-sovereignty-and-midnight)
 12. [Infrastructure sovereignty](#12-infrastructure-sovereignty)
@@ -41,13 +41,17 @@ Each part of the design is in one of four states:
 
 ## Abstract
 
-JamaicaCHAIN is an independent Layer 1 blockchain secured by proof of work that favours ordinary CPUs. Its native coin, JMC (Jamaica Coin), is created only by mining. There is no premine, founder share, presale or stake requirement, and the price floats.
+IANI, said "I an' I", is an independent Layer 1 blockchain secured by proof of work that favours ordinary CPUs. Its native coin has the same name and is created only by mining. There is no premine, founder share, presale or stake requirement, and the price floats.
 
-On top of JMC, any seller can issue **goods tokens**: tradable claims on real everyday things, such as a plate of jerk chicken or a bag of apples. A goods token moves as freely as a memecoin, but every unit has JMC locked behind it. When the seller hands over the food, the token is burned and the seller is paid. If the listing expires first, the holder takes the locked JMC back.
+On top of IANI, any seller can issue **goods tokens**: tradable claims on real everyday things, such as a plate of jerk chicken or a bag of apples. A goods token moves as freely as a memecoin, but every unit has IANI locked behind it. When the seller hands over the food, the token is burned and the seller is paid. If the listing expires first, the holder takes the locked IANI back.
 
-People use the network through JamWallet, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no JMC to eat. Private eligibility proofs come later through Midnight, an external privacy network. JamaicaCHAIN does not depend on it, or on any other chain, exchange, bank or company.
+People use the network through LIGNUM, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no IANI to eat. Private eligibility proofs come later through Midnight, an external privacy network. IANI does not depend on it, or on any other chain, exchange, bank or company.
 
 The project puts Jamaica first through access, education and local commerce, and stays open to everyone. It should keep working after the people who started it are gone.
+
+### Names
+
+IANI is the name of the network, its coin and the coin's ticker (**Decided**). It is said "I an' I" and comes from the Rastafari "I and I", which speaks of people as one [[64]](#references). Where the difference matters, this paper says "the network" or "the coin". Until December 24, 2026 the network was called JamaicaCHAIN, the coin JMC and the wallet JamWallet.
 
 ## 1. Mission and principles
 
@@ -55,10 +59,10 @@ The 2024 manifesto called for technological independence, protection of Jamaican
 
 1. **Founder independence.** Anyone can inspect, build and run the protocol. Founders have no special power to mint, seize, pause, upgrade or produce blocks.
 2. **Jamaica first, not Jamaica only.** Local ownership comes from access, training and funding. Consensus never checks where someone is.
-3. **No stake barrier.** Mining does not require buying or locking JMC.
+3. **No stake barrier.** Mining does not require buying or locking IANI.
 4. **Self-custody.** People hold their own keys. No service in the middle can become mandatory.
 5. **Fixed, public money rules.** Issuance is part of consensus, and only a public rule change that node operators choose to run can alter it.
-6. **Use before speculation.** Wallets, meals, merchants and education matter whatever JMC trades at.
+6. **Use before speculation.** Wallets, meals, merchants and education matter whatever IANI trades at.
 7. **Privacy by design.** Names, identity documents, home addresses, location history and private agreements never go on the public ledger.
 8. **Explicit trust.** Anything that depends on a seller, a payment provider, another chain or a proof system says so, and says what happens when it fails.
 9. **Decentralisation is not an exemption.** The protocol and the businesses built on it have different responsibilities, and businesses still follow the law.
@@ -67,7 +71,7 @@ The 2024 manifesto called for technological independence, protection of Jamaican
 
 | Pillar | What a person gets | How |
 |---|---|---|
-| Economic | Hold and exchange value without asking permission | JMC, goods tokens, self-custody, open commerce |
+| Economic | Hold and exchange value without asking permission | IANI, goods tokens, self-custody, open commerce |
 | Data | Prove what is needed and disclose nothing else | Data kept on the user's device, selective disclosure, Midnight proofs |
 | Infrastructure | Run the systems they rely on | Independent nodes, open SDKs, verifiable releases, community mirrors |
 
@@ -81,29 +85,29 @@ Homes, land, vehicles, company shares and other titled property are out of scope
 
 | Part | What it does | Who controls it |
 |---|---|---|
-| JamaicaCHAIN | JMC, goods tokens, blocks, consensus | Independent miners and full nodes |
-| JamWallet | Keys, signing, payments, presenting tokens, discovery | The user; replaceable software |
+| IANI | The coin, goods tokens, blocks, consensus | Independent miners and full nodes |
+| LIGNUM | Keys, signing, payments, presenting tokens, discovery | The user; replaceable software |
 | Seller page | Listing goods, confirming handovers | Each seller |
 | JamExplorer | Blocks, transactions, tokens and seller records | Anyone who runs an indexer |
 | JamPay | Checkout button and SDK for websites | Merchants and their customers |
 | Sovereignty | The wider set of applications and chain-neutral SDKs built around the chain | Independent developers and users |
-| JamExchange, JamAnchors | Optional conversion between JMC and other money | Separately operated and authorised businesses |
+| JamExchange, JamAnchors | Optional conversion between IANI and other money | Separately operated and authorised businesses |
 | Community Fund | Airdrops, education, equipment | Independent stewards, using money they hold |
 
-JamPay, JamExchange and JamAnchors are working names. None of the parts below the first row has authority over consensus. If every one of them disappeared, a person with a node and a key could still send JMC and redeem a token.
+JamPay, JamExchange and JamAnchors are working names. None of the parts below the first row has authority over consensus. If every one of them disappeared, a person with a node and a key could still send IANI and redeem a token.
 
 ```text
    Buyers, sellers, sponsors, developers
                     |
-   JamWallet   Seller page   JamExplorer   JamPay
+   LIGNUM   Seller page   JamExplorer   JamPay
                     |
         SDKs and public node interfaces
                     |
    +----------------+-----------------+
    |                                  |
- JamaicaCHAIN                 Optional outside services
+ IANI                         Optional outside services
  RandomX proof of work        Midnight proofs
- JMC and goods tokens         Exchanges and cash services
+ IANI and goods tokens        Exchanges and cash services
  Independent nodes            Other chains
 ```
 
@@ -111,7 +115,7 @@ JamPay, JamExchange and JamAnchors are working names. None of the parts below th
 
 The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-chains) covers each chain in full.
 
-| Network | What JamaicaCHAIN takes | What it leaves |
+| Network | What IANI takes | What it leaves |
 |---|---|---|
 | Bitcoin | Permissionless mining, independent verification, predictable issuance, public improvement proposals | Hardware-specialised mining |
 | Monero | RandomX and a mining community built on ordinary computers [[2]](#references) [[3]](#references) | Default shielded transfers |
@@ -193,15 +197,15 @@ Each network ships its first block as a fixed file (**Decided**). Different comp
 
 | Property | Value |
 |---|---|
-| Coin | JMC (Jamaica Coin) |
-| Smallest unit | 1 JMC = 100,000,000 atomic units |
+| Coin | IANI |
+| Smallest unit | 1 IANI = 100,000,000 atomic units |
 | Supply at genesis | 0 |
 | Only source of new coins | Block rewards |
-| Full block reward | 250 JMC |
+| Full block reward | 250 IANI |
 | Slow start | Reward rises linearly over the first 43,200 blocks, about 60 days |
 | Halving | Every 2,000,000 blocks, about 7.61 years |
-| Total ever issued under this schedule | 994,600,124.69979200 JMC |
-| Hard ceiling | 1,000,000,000 JMC |
+| Total ever issued under this schedule | 994,600,124.69979200 IANI |
+| Hard ceiling | 1,000,000,000 IANI |
 | Founder, team or treasury share | None |
 | Fees | 100% to the miner of the block |
 
@@ -214,7 +218,7 @@ The slow start limits the windfall for whoever hears about the network first. Th
 For a block at height `h`, with genesis at height 0:
 
 ```text
-U = 100,000,000                    atomic units per JMC
+U = 100,000,000                    atomic units per IANI
 era(h)       = floor((h - 1) / 2,000,000)
 scheduled(h) = floor(250 * U / 2^era(h))
 subsidy(0)   = 0
@@ -224,7 +228,7 @@ subsidy(h)   = scheduled(h)                        when h > 43,200
 
 Issuance follows block height, not the calendar. The dates below assume blocks arrive exactly on target.
 
-| Milestone | Block | Reward in JMC | JMC in existence, rounded |
+| Milestone | Block | Reward in IANI | IANI in existence, rounded |
 |---|---:|---:|---:|
 | Genesis | 0 | 0 | 0 |
 | End of day 1 | 720 | 4.17 | 1,502 |
@@ -239,11 +243,11 @@ Two independent implementations, `crates/rules` in Rust and `tools/reference.py`
 
 ### 4.3 Price
 
-JMC floats (**Decided**). It is not pegged to the Jamaican dollar or anything else. The protocol makes no promise of a price floor, a return, redemption from a reserve or a buyback. Airdrops and payments move coins that already exist and never create new ones.
+IANI floats (**Decided**). It is not pegged to the Jamaican dollar or anything else. The protocol makes no promise of a price floor, a return, redemption from a reserve or a buyback. Airdrops and payments move coins that already exist and never create new ones.
 
 ### 4.4 Paying for security
 
-Miners are paid by new coins plus fees. Once new coins run out, only fees pay for security, and nobody can promise that will be enough. The alternative is a small permanent reward. Ten JMC a block, for example, would add about 2.6 million JMC a year and end the hard ceiling. The two policies cannot both be true, so the choice is made in public before a testnet opens. It is open question A.
+Miners are paid by new coins plus fees. Once new coins run out, only fees pay for security, and nobody can promise that will be enough. The alternative is a small permanent reward. Ten IANI a block, for example, would add about 2.6 million IANI a year and end the hard ceiling. The two policies cannot both be true, so the choice is made in public before a testnet opens. It is open question A.
 
 ## 5. Goods tokens
 
@@ -251,20 +255,20 @@ Miners are paid by new coins plus fees. Once new coins run out, only fees pay fo
 
 ### 5.1 What one is
 
-A goods token is a claim on one real everyday thing from one named seller. It is not a share, a loan or a claim on the network, and only the seller owes the goods. It differs from a memecoin in one way: JMC is locked behind every unit.
+A goods token is a claim on one real everyday thing from one named seller. It is not a share, a loan or a claim on the network, and only the seller owes the goods. It differs from a memecoin in one way: IANI is locked behind every unit.
 
 ### 5.2 Life of a token
 
-1. **List.** A seller publishes what one unit redeems for, the price in JMC, the share taken at sale, how many units exist and when the listing expires.
+1. **List.** A seller publishes what one unit redeems for, the price in IANI, the share taken at sale, how many units exist and when the listing expires.
 2. **Buy.** The buyer pays the listed price. The seller receives the share taken at sale, never more than half. The rest is locked with the token.
 3. **Send.** The holder can give, sell or trade the token to anyone.
 4. **Present.** At the counter, the holder presents the token. The unit is locked so it cannot be spent elsewhere.
-5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked JMC goes to the seller.
-6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked JMC.
+5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
+6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
 
 If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.
 
-**Example.** Miss P lists JERK: one quarter jerk chicken with festival, at 2 JMC, with 25% taken at sale. Ann buys one. Miss P gets 0.5 JMC towards ingredients and 1.5 JMC is locked. Ann presents the token at lunch, Miss P hands over the plate and confirms, the token is burned, and Miss P receives the 1.5 JMC. If Miss P never opened, Ann would get 1.5 JMC back after the listing expired and would be out 0.5 JMC.
+**Example.** Miss P lists JERK: one quarter jerk chicken with festival, at 2 IANI, with 25% taken at sale. Ann buys one. Miss P gets 0.5 IANI towards ingredients and 1.5 IANI is locked. Ann presents the token at lunch, Miss P hands over the plate and confirms, the token is burned, and Miss P receives the 1.5 IANI. If Miss P never opened, Ann would get 1.5 IANI back after the listing expired and would be out 0.5 IANI.
 
 ### 5.3 Rules
 
@@ -274,34 +278,34 @@ If a token is presented and the seller declines, the holder gets it back at once
 | A listing's price and terms never change; a new price is a new listing | Every unit of one token is worth the same, so they trade freely |
 | The item is described in up to 96 bytes of plain text on the chain | The buyer has the promise in writing |
 | Symbols are not unique; a token is identified by its id and its seller | Nobody can own the word JERK, and wallets must show who the seller is |
-| No token can be called JMC | Goods tokens are never mistaken for the native coin |
-| A listing lasts at most 525,600 blocks, about two years | Nobody's JMC is locked forever |
-| Locked JMC always equals what the outstanding units are owed | Checked by the chain's own audit after tests |
+| No token can be called IANI | Goods tokens are never mistaken for the native coin |
+| A listing lasts at most 525,600 blocks, about two years | Nobody's IANI is locked forever |
+| Locked IANI always equals what the outstanding units are owed | Checked by the chain's own audit after tests |
 
 ### 5.4 What the chain cannot do
 
 The chain cannot see whether food changed hands. It limits what a dishonest seller can take, and records how many units each seller sold, handed over and refunded. Buyers should know three things:
 
 - The share taken at sale is not refundable by the protocol. A buyer's worst case is losing that share.
-- A refund returns the locked JMC, not whatever the holder paid someone else for the token.
+- A refund returns the locked IANI, not whatever the holder paid someone else for the token.
 - A seller can confirm a handover that did not happen once a token has been presented, so holders present only at the counter.
 
-Sellers carry a risk too. JMC floats, so if its price falls, they still owe food they already sold. Short expiry dates limit this. Whether that is enough for real sellers is open question E, and the biggest one in the design.
+Sellers carry a risk too. IANI floats, so if its price falls, they still owe food they already sold. Short expiry dates limit this. Whether that is enough for real sellers is open question E, and the biggest one in the design.
 
 ### 5.5 Trading
 
-Trading goods tokens for JMC or for each other uses swap offers that complete in full or not at all (**Proposed**, milestone 4). Offers carry a price limit and a deadline, because a miner can see waiting transactions and choose their order [[20]](#references).
+Trading goods tokens for IANI or for each other uses swap offers that complete in full or not at all (**Proposed**, milestone 4). Offers carry a price limit and a deadline, because a miner can see waiting transactions and choose their order [[20]](#references).
 
 ## 6. Accounts, transactions and fees
 
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
-- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. JamWallet uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
-- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. JamWallet always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
+- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. LIGNUM uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
+- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. LIGNUM always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
 
 ### Sponsored fees
 
-A person holding a free meal token should not have to buy JMC to use it. A sponsor, usually the seller, can sign to pay the fee from JMC it already owns (**Proposed**, milestone 3). The holder still signs the action, and the sponsor signs for that exact action, a maximum fee and an expiry. A sponsor can limit its total spend and the actions it covers. It never gains control of the holder's tokens, and miners are paid as usual.
+A person holding a free meal token should not have to buy IANI to use it. A sponsor, usually the seller, can sign to pay the fee from IANI it already owns (**Proposed**, milestone 3). The holder still signs the action, and the sponsor signs for that exact action, a maximum fee and an expiry. A sponsor can limit its total spend and the actions it covers. It never gains control of the holder's tokens, and miners are paid as usual.
 
 ### Other assets and contracts
 
@@ -317,32 +321,32 @@ General-purpose smart contracts are **Later**. A coin and goods tokens do not ne
 | Mining library | RandomX reference implementation through a thin Rust wrapper | Built |
 | Client SDK | TypeScript first, for web and mobile | Proposed |
 
-Using the Polkadot SDK does not make JamaicaCHAIN part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[22]](#references). All three are removed and replaced with proof of work [[23]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
+Using the Polkadot SDK does not make IANI part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[22]](#references). All three are removed and replaced with proof of work [[23]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
 
 Given the same successful transactions, the lab chain and the networked node must end with the same balances. Tests cover these properties:
 
-- New JMC equals the schedule exactly, and nothing else creates any.
-- All balances, unspendable rewards and locked JMC add up to the coins issued.
+- New IANI equals the schedule exactly, and nothing else creates any.
+- All balances, unspendable rewards and locked IANI add up to the coins issued.
 - Each goods token is redeemed or refunded at most once.
 - A failed transaction changes nothing except, on the networked node, the fee. A reorganisation undoes everything it should.
 - Replayed, wrong-network and unauthorised transactions fail.
 
 No new cryptography is invented here. Dependencies are pinned, and public releases are reproducible, with checksums.
 
-## 8. JamWallet and applications
+## 8. LIGNUM and applications
 
-### 8.1 JamWallet
+### 8.1 LIGNUM
 
-JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). App sign-in and fingerprint unlock are still **Proposed**.
+LIGNUM is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). App sign-in and fingerprint unlock are still **Proposed**.
 
 - Keys are made and kept on the device, with backup and restore. No server receives them.
-- It shows JMC and goods tokens, with each token's seller, expiry and locked JMC.
+- It shows IANI and goods tokens, with each token's seller, expiry and locked IANI.
 - The holder presents a token by QR code, and the seller confirms. The code carries a signature that is good for two minutes, so the seller can tell the person who placed the order from someone who only knows its number.
 - Every approval shows the network, action, amount, recipient, fee and who pays it, in plain words.
 - Payments show as pending, included or confirmed. An unconfirmed payment is never shown as final, though a seller may choose to accept the risk on a small sale.
 - Users can switch to another node or run their own. The wallet believes what its node says about listings and balances, so the choice of node matters (open question K).
 
-Signing in to an app with JamWallet proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
+Signing in to an app with LIGNUM proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
 
 ### 8.2 Discover
 
@@ -356,19 +360,19 @@ These can follow once the wallet and goods tokens work (**Later**):
 - A simple business directory, so buyers can recognise a seller. It is not company registration.
 - Service agreements between people and AI agents, including through ScholarCal, with a scope, a budget and an expiry agreed before money is locked.
 
-## 9. Getting and exchanging JMC
+## 9. Getting and exchanging IANI
 
-People can get JMC by mining, by selling something for it, as a gift or airdrop, or by buying it from someone who has it. No exchange account is needed to own, mine, send or verify JMC.
+People can get IANI by mining, by selling something for it, as a gift or airdrop, or by buying it from someone who has it. No exchange account is needed to own, mine, send or verify IANI.
 
-Buying and selling JMC for cash is a separate, regulated business. It does not start before a security audit and advice from a Jamaican lawyer (**Decided**). When it does, these rules apply:
+Buying and selling IANI for cash is a separate, regulated business. It does not start before a security audit and advice from a Jamaican lawyer (**Decided**). When it does, these rules apply:
 
-- **JamExchange** is an optional business. It does not issue JMC and is not a central bank.
+- **JamExchange** is an optional business. It does not issue IANI and is not a central bank.
 - **JamAnchors** are independent authorised providers that take deposits and pay out cash under their own terms. Stellar's anchor interfaces are a useful model [[12]](#references).
-- Customers' money, the operator's own money and the operator's stock of JMC are accounted for separately. Customer deposits are not revenue.
-- A reserve held by an operator belongs to that operator. It gives JMC holders no claim, and the chain cannot prove it exists.
+- Customers' money, the operator's own money and the operator's stock of IANI are accounted for separately. Customer deposits are not revenue.
+- A reserve held by an operator belongs to that operator. It gives IANI holders no claim, and the chain cannot prove it exists.
 - Every quote shows the total cost, the amount received, who provides it and when it expires.
 
-For example, if a sponsor has J$50,000 and willing sellers ask J$10 for 1 JMC, it can buy up to 5,000 existing JMC before fees and give 100 people up to 50 JMC each. No coins are created.
+For example, if a sponsor has J$50,000 and willing sellers ask J$10 for 1 IANI, it can buy up to 5,000 existing IANI before fees and give 100 people up to 50 IANI each. No coins are created.
 
 Diaspora payments, stablecoin routes, Jamaica's JAM-DEX and card services all depend on providers agreeing and being licensed. None is assumed, and none is needed for the chain to work.
 
@@ -376,7 +380,7 @@ Diaspora payments, stablecoin routes, Jamaica's JAM-DEX and card services all de
 
 ### 10.1 SDKs
 
-- The **JamaicaCHAIN SDK** talks directly to a node: accounts, signing, blocks, balances and goods tokens. It needs no account or API key from anyone. JamPay's checkout button is built on it (**Proposed**, milestone 5).
+- The **IANI SDK** talks directly to a node: accounts, signing, blocks, balances and goods tokens. It needs no account or API key from anyone. JamPay's checkout button is built on it (**Proposed**, milestone 5).
 - The **Sovereignty SDK** gives applications one interface across several networks while showing which network they are on (**Later**).
 
 Assets are always identified by network and id, never by ticker alone. An unsupported route fails with an error instead of guessing.
@@ -388,8 +392,8 @@ All of this is **Later**. Four different things are often called "interoperabili
 | Kind | What happens | Main risk |
 |---|---|---|
 | External access | The wallet signs on another chain, with that chain's rules and fees | The other chain's own |
-| Native swap | Real JMC is exchanged for another chain's real coin | Swap service, liquidity, both chains reorganising |
-| Bridge | JMC is locked here and a stand-in is issued elsewhere | The bridge itself; bridges are frequent targets [[24]](#references) |
+| Native swap | Real IANI is exchanged for another chain's real coin | Swap service, liquidity, both chains reorganising |
+| Bridge | IANI is locked here and a stand-in is issued elsewhere | The bridge itself; bridges are frequent targets [[24]](#references) |
 | Message | An event on one chain authorises a limited action on another | Whoever or whatever verifies the event |
 
 **External access.** The wallet would hold a separate account on each network, always showing which one is in use. Ethereum's EIP-1193 and Sui's Wallet Standard are the interfaces to support [[25]](#references) [[26]](#references), with CAIP identifiers for networks and accounts [[27]](#references).
@@ -403,13 +407,13 @@ All of this is **Later**. Four different things are often called "interoperabili
 | XRP Ledger | Assets and liquidity available there |
 | Midnight | Private proofs (section 11) |
 
-**Payment routes.** A route might let a visitor pay in a stablecoin while the seller receives JMC that already exists, or let someone abroad pay a Jamaican seller through a local cash service. Quotes show the full cost, the minimum received and the deadline. No provider is assumed to support JMC.
+**Payment routes.** A route might let a visitor pay in a stablecoin while the seller receives IANI that already exists, or let someone abroad pay a Jamaican seller through a local cash service. Quotes show the full cost, the minimum received and the deadline. No provider is assumed to support IANI.
 
 ### 10.3 Bridges, messages and Agglayer
 
-A typical bridge locks JMC here and issues a stand-in on another chain, then burns the stand-in to unlock the original. The stand-in is a different asset with different risks. Any bridge must:
+A typical bridge locks IANI here and issues a stand-in on another chain, then burns the stand-in to unlock the original. The stand-in is a different asset with different risks. Any bridge must:
 
-- Prove that stand-ins never exceed locked JMC.
+- Prove that stand-ins never exceed locked IANI.
 - Wait long enough for proof-of-work reorganisations, and use each deposit once.
 - Cap the value at risk, and stop only its own funds when something fails.
 - Publish who or what verifies events, and how people get out if it closes.
@@ -426,7 +430,7 @@ A person should be able to prove one fact without handing over the document behi
 
 Midnight's mainnet has been live since March 2026. As of November 2026, its blocks were produced by permissioned operators, while anyone could deploy contracts [[30]](#references). Kingston-based Yaad Labs and the Midnight Jamaica community run developer education locally [[31]](#references). They are possible collaborators. No partnership exists.
 
-JamaicaCHAIN does not depend on Midnight, does not use its NIGHT or DUST tokens, and does not hide ordinary JMC transfers. JMC balances and payments are public.
+IANI does not depend on Midnight, does not use its NIGHT or DUST tokens, and does not hide ordinary transfers. Balances and payments are public.
 
 ### 11.2 First use: one claim per person
 
@@ -435,18 +439,18 @@ The first integration is a one-per-person airdrop (**Proposed**, milestone 6):
 1. An issuer the campaign trusts checks a fact, such as finishing a workshop, and gives the person a signed credential privately.
 2. The person approves a request that states what will be proved, to whom and for which campaign.
 3. Their device makes a proof, along with a one-time marker that works only for that campaign. The marker is never a hash of an ID number.
-4. The proof is checked, the marker is recorded, and the JMC or goods token already set aside is released to the recipient named in the claim.
+4. The proof is checked, the marker is recorded, and the IANI or goods token already set aside is released to the recipient named in the claim.
 5. Unclaimed funds go back to the sponsor after the deadline.
 
 A proof shows that a rule was met. It cannot show that the issuer told the truth, or stop an issuer giving one person two credentials. People without a capable phone need another route that is just as private.
 
-### 11.3 How an approval reaches JamaicaCHAIN
+### 11.3 How an approval reaches IANI
 
 | Method | What is trusted | State |
 |---|---|---|
 | The app checks the proof, and the sponsor pays separately | The app | Proposed for prototypes |
 | A named verifier signs an approval for one campaign with a limited budget | That verifier, up to that budget | Proposed for milestone 6 |
-| JamaicaCHAIN checks the proof itself | The proof system and its audit | Later |
+| The network checks the proof itself | The proof system and its audit | Later |
 
 ### 11.4 Rules for private data
 
@@ -471,7 +475,7 @@ Volunteers can mine, run a full node, host a mirror or teach. Only mining is pai
 
 ## 13. Community distribution
 
-Airdrops use JMC that has already been mined. A sponsor buys it, mines it or is given it, then locks it for a campaign. Each campaign publishes who can claim, how much, until when and what happens to the remainder. Unclaimed funds go back to the sponsor or to the use stated at the start, following the pattern of Stellar's claimable balances [[11]](#references).
+Airdrops use IANI that has already been mined. A sponsor buys it, mines it or is given it, then locks it for a campaign. Each campaign publishes who can claim, how much, until when and what happens to the remainder. Unclaimed funds go back to the sponsor or to the use stated at the start, following the pattern of Stellar's claimable balances [[11]](#references).
 
 Priorities:
 
@@ -482,7 +486,7 @@ Priorities:
 - Digitising cultural work, led by the artists.
 - Youth technology education without speculation, and without exposing children's finances or location.
 
-A community fund can control its own money through several signers. It has no power over the protocol or other people's coins. Later international users are not exit liquidity for early ones. Success means skills, working sellers and useful infrastructure, even if JMC never gains market value.
+A community fund can control its own money through several signers. It has no power over the protocol or other people's coins. Later international users are not exit liquidity for early ones. Success means skills, working sellers and useful infrastructure, even if IANI never gains market value.
 
 ## 14. Governance, upgrades and forks
 
@@ -494,9 +498,9 @@ There is no administrator key, pause, seizure, forced upgrade or mint call (**De
 
 Before a public network exists, a change to the design is a pull request that edits this paper, with the reason recorded in [docs/decisions.md](docs/decisions.md).
 
-After that, changing a consensus rule means a fork, so it goes through a JamaicaCHAIN Improvement Proposal (JIP), modelled on Bitcoin's process [[34]](#references). A JIP states the problem, alternatives, exact specification, security effects, test vectors and activation point. Editors keep the process tidy and have no power to approve rules. Each node operator chooses which rules to run. Token holdings give no vote.
+After that, changing a consensus rule means a fork, so it goes through an IANI Improvement Proposal (IIP), modelled on Bitcoin's process [[34]](#references). An IIP states the problem, alternatives, exact specification, security effects, test vectors and activation point. Editors keep the process tidy and have no power to approve rules. Each node operator chooses which rules to run. Token holdings give no vote.
 
-A change to coin issuance needs its own JIP and independent economic and security review.
+A change to coin issuance needs its own IIP and independent economic and security review.
 
 ### 14.3 Forks
 
@@ -508,7 +512,7 @@ Community groups can vote on their own budgets, one verified member to one vote 
 
 This section is not legal advice.
 
-Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to JamWallet, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
+Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to LIGNUM, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
 
 Proof of work and open-source code do not remove a business's legal duties. A business that must verify identities does so off the chain and keeps those records itself. Running a node, mining or holding a key requires no registration with any project business.
 
@@ -523,7 +527,7 @@ Personal data follows Jamaica's data protection standards [[38]](#references): c
 | Rented hash power | A young chain with little mining can be attacked cheaply, reversing recent payments | Measure attack cost, scale the value at risk to it, wait for more confirmations |
 | Hidden mining concentration | One party may control more than it appears to | Watch and publish estimates; treat 25% of observed work as a trigger to investigate |
 | Dishonest seller | Takes the share paid at sale and disappears | Half-price limit, public seller record, short expiry |
-| JMC price swings | Sellers owe goods worth more than they were paid | Short expiry; open question E |
+| IANI price swings | Sellers owe goods worth more than they were paid | Short expiry; open question E |
 | Transaction ordering | Miners can profit by reordering trades | Price limits and deadlines on swaps |
 | Lost or stolen keys | Nobody can reverse it | Tested backup and restore, clear signing screens |
 | Compromised software | A bad release reaches many users | Reproducible builds, signatures, more than one publisher |
@@ -558,7 +562,7 @@ The order is **Decided**. Dates are deliberately absent. Tasks for each mileston
 |---|---|
 | 1. Lab chain | Run mining, payments and the jerk chicken flow on one computer |
 | 2. Networked node | Mine one chain together from several computers |
-| 3. JamWallet and the counter | Redeem a plate of food from a phone, without owning JMC for fees |
+| 3. LIGNUM and the counter | Redeem a plate of food from a phone, without owning IANI for fees |
 | 4. Market and Discover | Trade JERK for APPLE, and find sellers nearby |
 | 5. Public testnet | Join from any parish |
 | 6. Midnight | Claim a one-per-person airdrop without revealing who they are |
@@ -571,21 +575,21 @@ Goods tokens come before Midnight because they are the reason people would come.
 |---|---|---|
 | A | Finite supply, or a small permanent reward to pay for security? | Public testnet |
 | B | Difficulty half-life: 6, 12, 24 or 48 hours? | Public testnet |
-| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | JamWallet |
+| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | LIGNUM |
 | D | Starting difficulty | Public testnet |
-| E | JMC floats, so a listing's price can drift from what the food costs. Is a short expiry enough for sellers? | Seller app |
+| E | IANI floats, so a listing's price can drift from what the food costs. Is a short expiry enough for sellers? | Seller app |
 | F | The final name for goods tokens | Seller app |
 | G | Block size, execution limit and fee weights, from measurements | Public testnet |
-| H | How a sponsor's approval is limited, and what happens if it runs out | JamWallet |
+| H | How a sponsor's approval is limited, and what happens if it runs out | LIGNUM |
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
-| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | JamWallet |
+| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | LIGNUM |
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 
 Answers are recorded in [docs/decisions.md](docs/decisions.md) and then written into this paper.
 
 ## 19. Conclusion
 
-JamaicaCHAIN lets people take part in a digital economy without an owner's permission or an entry fee. Ordinary computers secure it. JMC pays for that work and for what people buy. Goods tokens tie it to something anyone can check: whether lunch arrived.
+IANI lets people take part in a digital economy without an owner's permission or an entry fee. Ordinary computers secure it. Its coin pays for that work and for what people buy. Goods tokens tie it to something anyone can check: whether lunch arrived.
 
 The test of sovereignty is not whether the network makes its founders wealthy. It is whether people can use it, verify it, build on it and keep it running when its creators are no longer there.
 
@@ -593,14 +597,14 @@ Built by Jamaicans. Open to the world. Owned by no one.
 
 ## Appendix A. What we derive from other chains
 
-JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlier networks proved. This appendix lists each one, what is taken from it, and what is deliberately different. The section 1 labels apply here too. An idea without a label is **Later**.
+IANI has its own consensus, coin and rules, and it builds on what earlier networks proved. This appendix lists each one, what is taken from it, and what is deliberately different. The section 1 labels apply here too. An idea without a label is **Later**.
 
 ### Bitcoin
 
 - **Mining open to anyone, and every node checks every rule** (**Built**). Sections 3 and 6.
-- **A public, fixed issuance schedule with halvings** (**Built**). JMC halves every 2,000,000 blocks, against Bitcoin's 210,000, because blocks come every two minutes.
-- **Rewards that cannot be spent until buried** (**Built**). JMC uses the same 100-block wait [[39]](#references).
-- **A public improvement process** (**Decided**). JIPs follow the BIPs [[34]](#references). Editors organise; node operators decide.
+- **A public, fixed issuance schedule with halvings** (**Built**). IANI halves every 2,000,000 blocks, against Bitcoin's 210,000, because blocks come every two minutes.
+- **Rewards that cannot be spent until buried** (**Built**). IANI uses the same 100-block wait [[39]](#references).
+- **A public improvement process** (**Decided**). IIPs follow the BIPs [[34]](#references). Editors organise; node operators decide.
 - **Upgrade restraint.** SegWit's block-weight limit shows capacity can be counted by cost, not just bytes [[40]](#references). The networked node also limits size and execution separately.
 - **Different here:** RandomX in place of SHA-256, so ordinary computers can take part.
 
@@ -617,7 +621,7 @@ JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlie
 - **The two-minute block interval** (**Proposed**) [[3]](#references).
 - **P2Pool**, which lets small miners share rewards without a pool operator [[19]](#references).
 - **Tail emission**, the small permanent reward in open question A [[3]](#references).
-- **Different here:** ordinary JMC transfers are public. Private proofs are handled separately (section 11).
+- **Different here:** ordinary IANI transfers are public. Private proofs are handled separately (section 11).
 
 ### Zcash
 
@@ -628,8 +632,8 @@ JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlie
 
 - **Standard token interfaces.** ERC-20, ERC-721 and ERC-1155 show why wallets, markets and explorers should treat every token the same way [[43]](#references) [[44]](#references) [[45]](#references). Goods tokens follow one common format from the start.
 - **Readable signing** (**Proposed**). EIP-712 is the model for approvals that show the app, network and exact action [[46]](#references). Signing alone does not prevent replay, so counters and expiries are still needed.
-- **Sponsored fees** (**Proposed**). ERC-4337's paymasters show how someone else can pay a user's fee [[47]](#references). JamaicaCHAIN builds this in more simply (section 6).
-- **Contracts and their tools.** If contracts are added, Solidity code could run here with its own addresses, state and liquidity, paying fees in JMC. It would not be connected to the copy on Ethereum [[6]](#references).
+- **Sponsored fees** (**Proposed**). ERC-4337's paymasters show how someone else can pay a user's fee [[47]](#references). IANI builds this in more simply (section 6).
+- **Contracts and their tools.** If contracts are added, Solidity code could run here with its own addresses, state and liquidity, paying fees in IANI. It would not be connected to the copy on Ethereum [[6]](#references).
 - **Predictable fees.** EIP-1559 separates a base fee from a tip, which makes quotes clearer [[48]](#references). A similar quote could be used here, but the whole fee would still go to miners.
 - **Scaling by layers.** Rollups settle many payments in one transaction [[49]](#references). They need fraud or validity proofs, available data and a safe exit, and a separate chain that posts occasional records is not one.
 - **A lesson about rescues.** After a contract failed in 2016, the DAO fork changed Ethereum's history and left two networks [[50]](#references). Here, failed applications are repaired within the application.
@@ -667,13 +671,13 @@ JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlie
 - **Claimable balances** (**Proposed**). A sponsor locks funds, the recipient claims them, and unclaimed funds return [[11]](#references). This is the model for airdrops in section 13.
 - **Anchors** (**Proposed**). Independent businesses connect cash to the network through common interfaces for discovery, sign-in, identity checks, cross-border payment and quotes [[12]](#references). JamAnchors would follow this pattern.
 - **Path payments.** A customer pays in one asset and a seller receives another, using offers along the way [[53]](#references).
-- **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to JMC, and a wallet must show them.
+- **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to IANI, and a wallet must show them.
 - **Different here:** no supply created at launch, and no trusted validator lists.
 
 ### XRP Ledger
 
 - **Order books and pools working together**, with routes chosen by total cost [[55]](#references).
-- **A native coin as a bridge between other assets** [[13]](#references). Trading JERK for APPLE could route through JMC when that is cheaper, but would never be forced to.
+- **A native coin as a bridge between other assets** [[13]](#references). Trading JERK for APPLE could route through IANI when that is cheaper, but would never be forced to.
 - **Different here:** open mining in place of trusted validator lists.
 
 ### Sui
@@ -691,19 +695,19 @@ JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlie
 - **Existing stablecoin and Ethereum-style apps** through a wallet connection to Polygon Chain [[60]](#references).
 - **Containing damage.** Agglayer's pessimistic proof aims to stop a broken chain from withdrawing more than it deposited [[17]](#references). Any bridge here needs a limit like that.
 - **A lesson about endings.** Polygon shut down its zkEVM Mainnet Beta in July 2026 [[61]](#references). Every outside connection needs an exit plan.
-- **Different here:** POL is not needed for anything on JamaicaCHAIN.
+- **Different here:** POL is not needed for anything on IANI.
 
 ### Midnight
 
 - **Proving a fact without showing the document** (**Proposed**, section 11) [[18]](#references).
 - **Explicit disclosure.** A developer must say what becomes public [[29]](#references).
-- **Fees separated from the coin people hold.** Holding NIGHT generates DUST, which pays fees and cannot be transferred [[62]](#references). JamaicaCHAIN reaches a similar goal with sponsored fees, without a second token.
+- **Fees separated from the coin people hold.** Holding NIGHT generates DUST, which pays fees and cannot be transferred [[62]](#references). IANI reaches a similar goal with sponsored fees, without a second token.
 - **Familiar products on new rails.** Monument Bank's tokenized savings, announced in November 2026, mirror ordinary deposits, and the bank's own records stay official [[63]](#references). People should not need to understand the chain to use it.
 - **Different here:** open mining instead of permissioned block producers.
 
 ### What none of this means
 
-These are precedents, not partnerships. Copying an idea does not copy a network's security, liquidity or users, and no project named here has endorsed JamaicaCHAIN.
+These are precedents, not partnerships. Copying an idea does not copy a network's security, liquidity or users, and no project named here has endorsed IANI.
 
 ## References
 
@@ -772,3 +776,4 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 61. [Polygon zkEVM Mainnet Beta sunset notice](https://polygon.technology/polygon-zkevm)
 62. [Midnight DUST architecture](https://docs.midnight.network/concepts/dust-architecture)
 63. [Monument Bank, tokenized savings announcement](https://www.monument.co/blog/monument-launches-tokenised-savings)
+64. [Iyaric, on the meaning of "I and I"](https://en.wikipedia.org/wiki/Iyaric)

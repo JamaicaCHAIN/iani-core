@@ -1,5 +1,5 @@
 [package]
-name = "pallet-jamaica-goods"
+name = "pallet-iani-goods"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ rust-version.workspace = true
 codec = { workspace = true }
 frame-support = { workspace = true }
 frame-system = { workspace = true }
-jamaica-rules = { path = "../../crates/rules", default-features = false, features = ["scale-info"] }
+iani-rules = { path = "../../crates/rules", default-features = false, features = ["scale-info"] }
 scale-info = { workspace = true }
 sp-runtime = { workspace = true }
 
@@ -19,7 +19,7 @@ std = [
     "codec/std",
     "frame-support/std",
     "frame-system/std",
-    "jamaica-rules/std",
+    "iani-rules/std",
     "scale-info/std",
     "sp-runtime/std",
 ]

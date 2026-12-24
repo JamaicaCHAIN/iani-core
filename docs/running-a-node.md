@@ -5,15 +5,15 @@ The node joins several computers into one chain. It is new and for test networks
 You need [Rust](https://rustup.rs), which fetches the right version by itself, plus a C++ compiler, CMake and [protoc](https://github.com/protocolbuffers/protobuf/releases). On Windows you also need [Strawberry Perl](https://strawberryperl.com), which OpenSSL uses to build. The first build takes 10 to 20 minutes and about 6 GB of disk.
 
 ```sh
-cargo build --release -p jamaica-node
-./target/release/jamaica-node key generate                      # keep the secret phrase, copy the SS58 address
-./target/release/jamaica-node --mine YOUR_ADDRESS --allow-private-ip --no-telemetry
+cargo build --release -p iani-node
+./target/release/iani-node key generate                      # keep the secret phrase, copy the SS58 address
+./target/release/iani-node --mine YOUR_ADDRESS --allow-private-ip --no-telemetry
 ```
 
 It prints its identity (`12D3Koo...`) as it starts. On a second computer, add the first one's address:
 
 ```sh
-./target/release/jamaica-node --allow-private-ip --no-telemetry \
+./target/release/iani-node --allow-private-ip --no-telemetry \
   --bootnodes /ip4/FIRST_COMPUTER_IP/tcp/30333/ws/p2p/FIRST_COMPUTER_IDENTITY
 ```
 
@@ -21,24 +21,26 @@ Leave out `--mine` for a node that only checks blocks. Each mining thread uses a
 
 ## Sell and redeem something
 
-For a phone, use [JamWallet](jamwallet.md). From a terminal, these commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.
+For a phone, use [LIGNUM](jamwallet.md). From a terminal, these commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.
 
 ```sh
-# Seller: 10 units at 0.02 JMC, a quarter paid at sale, the rest locked until handover
-jamaica-node wallet --key-file seller.key list JERK "One quarter jerk chicken" 0.02 --units 10 --upfront 25
+# Seller: 10 units at 0.02 IANI, a quarter paid at sale, the rest locked until handover
+iani-node wallet --key-file seller.key list JERK "One quarter jerk chicken" 0.02 --units 10 --upfront 25
 # Buyer: buy 2 units of goods 0, then present one at the counter
-jamaica-node wallet --key-file buyer.key buy 0 2
-jamaica-node wallet --key-file buyer.key present 0 1
-# Seller: food handed over, so burn the unit and collect the locked JMC
-jamaica-node wallet --key-file seller.key fulfil 0
+iani-node wallet --key-file buyer.key buy 0 2
+iani-node wallet --key-file buyer.key present 0 1
+# Seller: food handed over, so burn the unit and collect the locked IANI
+iani-node wallet --key-file seller.key fulfil 0
 # Anyone: balance and goods
-jamaica-node wallet --key-file buyer.key show
+iani-node wallet --key-file buyer.key show
 ```
 
 `wallet --help` lists the rest. Every transaction expires after 64 blocks if no miner includes it.
 
 ## Which network you join
 
-Everyone starts from the same first block, stored in `node/chains/lab.json`. The first time a node starts it logs `Initializing Genesis block` with `header-hash: 0xa02d…0f07`. Any other hash is a different network.
+Everyone starts from the same first block, stored in `node/chains/lab.json`. The first time a node starts it logs `Initializing Genesis block` with `header-hash: 0xa02d…0f07`. Any other hash is a different network. This network started before the rename, so its files still say `jamaica_lab_1` and its runtime `jamaicachain`.
+
+A node built before the rename kept its data in a folder named after the old program, `jamaica-node`. To keep that data, pass the old folder with `--base-path`, or let the new program download the chain again.
 
 After changing `runtime/` or `pallets/`, run with `--chain lab-from-source` to try your version on a network of its own. To replace the shared lab network, export that chain with `export-chain-spec --raw`, give it a new `id` and `protocolId`, and commit it as `lab.json`.

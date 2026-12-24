@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use jamaica_runtime::{opaque::Block, AccountId, Balance, Nonce};
+use iani_runtime::{opaque::Block, AccountId, Balance, Nonce};
 use jsonrpsee::RpcModule;
 use pallet_transaction_payment_rpc::{TransactionPayment, TransactionPaymentApiServer};
 use pallet_transaction_payment_rpc_runtime_api::RuntimeDispatchInfo;

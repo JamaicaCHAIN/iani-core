@@ -1,10 +1,10 @@
 //! Goods tokens: a tradable token that is a claim on something real, such as
 //! one plate of jerk chicken or one bag of apples.
 //!
-//! What separates one from a memecoin is that every unit has JMC locked behind
+//! What separates one from a memecoin is that every unit has IANI locked behind
 //! it. Buying a unit locks its price; the seller is paid when the goods are
 //! handed over and the unit is burned; if the listing expires first, whoever
-//! holds the unit gets the locked JMC back.
+//! holds the unit gets the locked IANI back.
 
 use alloc::vec::Vec;
 use codec::{Decode, DecodeWithMemTracking, Encode};
@@ -32,7 +32,7 @@ pub const MAX_TEXT: usize = 96;
 /// Sellers may take at most this share at sale, to buy ingredients. The rest
 /// waits in escrow until the goods are handed over.
 pub const MAX_UPFRONT_BPS: u16 = 5_000;
-/// About two years of blocks. Stops a listing locking buyers' JMC forever.
+/// About two years of blocks. Stops a listing locking buyers' IANI forever.
 pub const MAX_LIFETIME: u64 = 525_600;
 
 /// What a seller publishes. Fixed for the life of the token: a new price or a
@@ -44,7 +44,7 @@ pub struct Listing {
     pub symbol: Vec<u8>,
     /// What one unit redeems for, in words a buyer can hold the seller to.
     pub redeems_for: Vec<u8>,
-    /// Atomic JMC per unit.
+    /// Atomic IANI per unit.
     pub price: u128,
     /// Share of the price paid to the seller at sale, in hundredths of a percent.
     pub upfront_bps: u16,
@@ -71,7 +71,7 @@ impl Listing {
                 .symbol
                 .iter()
                 .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
-            && self.symbol != b"JMC";
+            && self.symbol != crate::SYMBOL.as_bytes();
         let text_ok = !self.redeems_for.is_empty()
             && self.redeems_for.len() <= MAX_TEXT
             && core::str::from_utf8(&self.redeems_for).is_ok();
@@ -95,11 +95,11 @@ pub struct Goods<Id = AccountId> {
     pub redeemed: u64,
     /// Units burned because the listing expired and the holder was repaid.
     pub refunded: u64,
-    /// JMC locked behind every unit still in existence.
+    /// IANI locked behind every unit still in existence.
     pub escrow: u128,
 }
 
-/// What a purchase moves, in atomic JMC.
+/// What a purchase moves, in atomic IANI.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sale {
     /// Paid by the buyer.
@@ -108,7 +108,7 @@ pub struct Sale {
     pub upfront: u128,
 }
 
-/// Each method checks first and changes nothing when it refuses. Moving JMC
+/// Each method checks first and changes nothing when it refuses. Moving IANI
 /// and units between people is the caller's half of the job.
 impl<Id: PartialEq> Goods<Id> {
     pub fn list(issuer: Id, listing: Listing, height: u64) -> Result<Self, Refused> {
@@ -156,7 +156,7 @@ impl<Id: PartialEq> Goods<Id> {
         Ok(())
     }
 
-    /// Burns units the seller has honoured. Returns the JMC the seller is owed.
+    /// Burns units the seller has honoured. Returns the IANI the seller is owed.
     pub fn fulfil(&mut self, by: &Id, units: u64) -> Result<u128, Refused> {
         if *by != self.issuer {
             return Err(Refused::NotYours);
@@ -165,7 +165,7 @@ impl<Id: PartialEq> Goods<Id> {
         Ok(self.unlock(units))
     }
 
-    /// Burns expired units. Returns the JMC their holder is owed.
+    /// Burns expired units. Returns the IANI their holder is owed.
     pub fn refund(&mut self, height: u64, units: u64) -> Result<u128, Refused> {
         if units == 0 {
             return Err(Refused::NoUnits);

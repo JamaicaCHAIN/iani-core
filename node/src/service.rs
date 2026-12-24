@@ -4,7 +4,7 @@
 use std::{sync::Arc, time::Duration};
 
 use codec::Encode;
-use jamaica_runtime::{opaque::Block, AccountId, Hash, RuntimeApi};
+use iani_runtime::{opaque::Block, AccountId, Hash, RuntimeApi};
 use sc_consensus::{DefaultImportQueue, LongestChain};
 use sc_consensus_pow::PowBlockImport;
 use sc_network::{config::FullNetworkConfiguration, NetworkBackend, NetworkWorker};

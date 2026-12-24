@@ -34,7 +34,7 @@ Open the `https://` address it prints. The phone's camera can then scan codes li
 Mine to the wallet's address, found under **Receive**, or send it some from a node that mines:
 
 ```sh
-jamaica-node wallet --key-file miner.key pay WALLET_ADDRESS 1
+iani-node wallet --key-file miner.key pay WALLET_ADDRESS 1
 ```
 
 Sellers need a little JMC too, because each step costs a small fee. Letting a seller pay the customer's fee comes later.
@@ -53,7 +53,7 @@ The code changes every 30 seconds and stops working after two minutes, so a phot
 - The wallet makes 12 words on the device. They are the only backup.
 - The words are stored in that browser, encrypted with your password (scrypt, then XChaCha20-Poly1305). Clearing the browser's data deletes them. Safari can also clear a site's data after some days without a visit.
 - The wallet locks when the page reloads and after five minutes without a touch.
-- The same words give the same account in `jamaica-node key inspect --scheme ed25519`. The command-line wallet uses sr25519, so there the same words are a **different** account.
+- The same words give the same account in `iani-node key inspect --scheme ed25519`. The command-line wallet uses sr25519, so there the same words are a **different** account.
 
 ## What it trusts
 
@@ -67,4 +67,4 @@ npx playwright install chromium   # once
 npm run test:e2e                  # a full sale between two phone-sized browsers on a real mining node
 ```
 
-The last one needs `cargo build --release -p jamaica-node` and `npm run build` first, and takes several minutes because it waits for real blocks. Its screenshots go to `target/wallet-shots`.
+The last one needs `cargo build --release -p iani-node` and `npm run build` first, and takes several minutes because it waits for real blocks. Its screenshots go to `target/wallet-shots`.

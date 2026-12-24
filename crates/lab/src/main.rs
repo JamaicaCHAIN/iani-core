@@ -1,20 +1,20 @@
-//! `jamaica-lab demo` tells the jerk chicken story on a real chain.
+//! `iani-lab demo` tells the jerk chicken story on a real chain.
 
 use std::{process::ExitCode, time::Instant};
 
-use jamaica_lab::{
+use iani_lab::{
     chain::{Chain, Spec},
     pow::{Algorithm, Hasher},
     wallet::{SignedTx, Wallet},
 };
-use jamaica_rules::{emission, goods::Listing, ledger::Call, JMC};
+use iani_rules::{emission, goods::Listing, ledger::Call, COIN, SYMBOL};
 
 const USAGE: &str = "\
-jamaica-lab: JamaicaCHAIN on one machine. Coins here are worth nothing.
+iani-lab: IANI on one machine. Coins here are worth nothing.
 
-  jamaica-lab demo      mine JMC, sell jerk chicken and apples, redeem, refund
-  jamaica-lab supply    how many JMC exist over time
-  jamaica-lab bench     RandomX speed of this computer, one thread, light mode";
+  iani-lab demo      mine IANI, sell jerk chicken and apples, redeem, refund
+  iani-lab supply    how many IANI exist over time
+  iani-lab bench     RandomX speed of this computer, one thread, light mode";
 
 fn main() -> ExitCode {
     match std::env::args().nth(1).as_deref() {
@@ -29,8 +29,8 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn jmc(amount: u128) -> String {
-    format!("{}.{:08} JMC", amount / JMC, amount % JMC)
+fn coins(amount: u128) -> String {
+    format!("{}.{:08} {SYMBOL}", amount / COIN, amount % COIN)
 }
 
 struct Demo {
@@ -76,7 +76,7 @@ fn demo() {
         chain: Chain::new(Spec::lab()),
     };
 
-    println!("1. Kemar and Tanya mine on ordinary CPUs. Nobody starts with any JMC.");
+    println!("1. Kemar and Tanya mine on ordinary CPUs. Nobody starts with any IANI.");
     let started = Instant::now();
     for i in 0..60 {
         d.mine(if i % 3 == 0 { &tanya } else { &kemar }, &[]);
@@ -85,16 +85,16 @@ fn demo() {
     println!(
         "  60 blocks in {:.1}s, {} created, Kemar can spend {}\n",
         started.elapsed().as_secs_f32(),
-        jmc(s.issued),
-        jmc(s.free(&kemar.id()))
+        coins(s.issued),
+        coins(s.free(&kemar.id()))
     );
 
-    println!("2. Kemar shares coins he mined. An airdrop moves JMC; it never makes any.");
+    println!("2. Kemar shares coins he mined. An airdrop moves IANI; it never makes any.");
     for (who, name, amount) in [
-        (&ann, "Ann", 3 * JMC),
-        (&cook, "Miss P", JMC / 100),
-        (&farmer, "Devon", JMC / 100),
-        (&ben, "Ben", JMC / 100),
+        (&ann, "Ann", 3 * COIN),
+        (&cook, "Miss P", COIN / 100),
+        (&farmer, "Devon", COIN / 100),
+        (&ben, "Ben", COIN / 100),
     ] {
         let call = Call::Transfer {
             to: who.id(),
@@ -104,7 +104,7 @@ fn demo() {
             &kemar,
             &tanya,
             call,
-            &format!("{name} receives {}", jmc(amount)),
+            &format!("{name} receives {}", coins(amount)),
         );
     }
 
@@ -123,21 +123,21 @@ fn demo() {
     let jerk = listing(
         "JERK",
         "One quarter jerk chicken with festival",
-        2 * JMC,
+        2 * COIN,
         2_500,
     );
     d.act(
         &cook,
         &tanya,
         jerk,
-        "Miss P lists JERK at 2 JMC, 25% paid at sale",
+        "Miss P lists JERK at 2 IANI, 25% paid at sale",
     );
-    let apple = listing("APPLE", "One bag of six otaheite apples", JMC / 4, 0);
+    let apple = listing("APPLE", "One bag of six otaheite apples", COIN / 4, 0);
     d.act(
         &farmer,
         &tanya,
         apple,
-        "Devon lists APPLE at 0.25 JMC, all held until pickup",
+        "Devon lists APPLE at 0.25 IANI, all held until pickup",
     );
 
     println!("\n4. Ann buys, and passes a token on like any other coin.");
@@ -152,7 +152,7 @@ fn demo() {
     d.act(&ann, &tanya, gift, "Ann sends 1 APPLE to Ben");
     println!(
         "  held in escrow: {}",
-        jmc(d.chain.state().goods.values().map(|g| g.escrow).sum())
+        coins(d.chain.state().goods.values().map(|g| g.escrow).sum())
     );
 
     println!("\n5. Lunch.");
@@ -171,7 +171,7 @@ fn demo() {
         "Miss P hands over the food: token burned, escrow paid",
     );
 
-    println!("\n6. Devon never shows up. The listing expires and Ben gets his JMC back.");
+    println!("\n6. Devon never shows up. The listing expires and Ben gets his IANI back.");
     while d.chain.height() < expires_at {
         d.mine(&kemar, &[]);
     }
@@ -180,7 +180,7 @@ fn demo() {
     d.act(&ben, &tanya, refund, "Ben returns the expired APPLE");
     println!(
         "  Ben's balance went up by {}",
-        jmc(d.chain.state().free(&ben.id()) - before)
+        coins(d.chain.state().free(&ben.id()) - before)
     );
 
     println!("\n7. A second node checks every block from the start.");
@@ -199,12 +199,12 @@ fn demo() {
     println!(
         "  same tip {}, same balances, {} in existence, all from mining",
         hex::encode(&second.tip()[..6]),
-        jmc(second.state().issued)
+        coins(second.state().issued)
     );
 }
 
 fn supply() {
-    println!("{:<22}{:>12}  {:>18}", "", "block", "JMC in existence");
+    println!("{:<22}{:>12}  {:>18}", "", "block", "IANI in existence");
     for (label, height) in [
         ("Day 1", 720),
         ("Slow start ends", emission::SLOW_START),
@@ -219,7 +219,7 @@ fn supply() {
         } else {
             height.to_string()
         };
-        let whole = emission::issued_through(height) / JMC;
+        let whole = emission::issued_through(height) / COIN;
         println!("{label:<22}{block:>12}  {whole:>18}");
     }
 }

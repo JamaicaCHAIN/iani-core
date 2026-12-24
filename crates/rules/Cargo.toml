@@ -1,6 +1,6 @@
 [package]
-name = "jamaica-rules"
-description = "JamaicaCHAIN consensus rules as pure, no_std functions: emission, difficulty, ledger and goods tokens"
+name = "iani-rules"
+description = "IANI consensus rules as pure, no_std functions: emission, difficulty, ledger and goods tokens"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

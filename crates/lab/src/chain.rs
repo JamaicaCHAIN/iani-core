@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use codec::Encode;
-use jamaica_rules::{
+use iani_rules::{
     asert,
     ledger::{self, State, Tx},
     AccountId,
@@ -40,7 +40,7 @@ impl Spec {
     /// Every number here is still open for review.
     pub fn candidate() -> Self {
         Self {
-            name: "jamaica-candidate",
+            name: "iani-candidate",
             algorithm: Algorithm::RandomX,
             ledger: ledger::Params {
                 maturity: 100,
@@ -59,7 +59,7 @@ impl Spec {
     /// The candidate rules with short waits, for demos.
     pub fn lab() -> Self {
         let mut spec = Self::candidate();
-        spec.name = "jamaica-lab";
+        spec.name = "iani-lab";
         spec.ledger.maturity = 10;
         spec.ledger.redemption_window = 5;
         spec

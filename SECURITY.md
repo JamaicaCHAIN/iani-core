@@ -8,4 +8,4 @@ Don't open a public issue with the details. Use [Report a vulnerability](https:/
 
 Include what an attacker could do, the steps or code to reproduce it, and the commit you tested.
 
-The most serious problems let someone create JMC, spend another person's coins or tokens, take locked JMC, make nodes disagree or crash nodes remotely.
+The most serious problems let someone create IANI, spend another person's coins or tokens, take locked IANI, make nodes disagree or crash nodes remotely.

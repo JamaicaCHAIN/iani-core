@@ -1,15 +1,15 @@
-//! A small command-line wallet, for trying the chain before JamWallet exists.
+//! A small command-line wallet, for trying the chain before LIGNUM exists.
 //! It signs here and only sends finished transactions to the node.
 
 use std::{fmt, path::PathBuf, time::Duration};
 
 use codec::{Decode, Encode};
 use frame_system::{EventRecord, Phase};
-use jamaica_rules::{
+use iani_rules::{
     goods::{self, Listing},
-    JMC,
+    COIN, SYMBOL,
 };
-use jamaica_runtime::{
+use iani_runtime::{
     AccountId, Hash, Runtime, RuntimeCall, RuntimeError, RuntimeEvent, SignedPayload, TxExtension,
     UncheckedExtrinsic, VERSION,
 };
@@ -18,7 +18,7 @@ use jsonrpsee::{
     http_client::{HttpClient, HttpClientBuilder},
     rpc_params,
 };
-use pallet_jamaica_goods::{Call as Goods, Event};
+use pallet_iani_goods::{Call as Goods, Event};
 use serde_json::Value;
 use sp_core::{crypto::Ss58Codec, sr25519, Pair};
 use sp_runtime::{generic::Era, MultiAddress, MultiSignature};
@@ -44,9 +44,9 @@ pub struct Wallet {
 
 #[derive(Debug, clap::Subcommand)]
 enum Action {
-    /// Show your address, JMC and goods tokens.
+    /// Show your address, IANI and goods tokens.
     Show,
-    /// Send JMC.
+    /// Send IANI.
     Pay { to: String, amount: Amount },
     /// Offer something real for sale as a token.
     List {
@@ -54,7 +54,7 @@ enum Action {
         symbol: String,
         /// What one unit gets you, such as "One quarter jerk chicken".
         redeems_for: String,
-        /// Price of one unit in JMC.
+        /// Price of one unit in IANI.
         price: Amount,
         /// How many units exist.
         #[arg(long)]
@@ -77,11 +77,11 @@ enum Action {
     Fulfil { redemption: u64 },
     /// Call off an order that was presented.
     Cancel { redemption: u64 },
-    /// Swap expired units for the JMC locked behind them.
+    /// Swap expired units for the IANI locked behind them.
     Refund { goods: u64, units: u64 },
 }
 
-/// JMC, written with up to eight decimal places.
+/// IANI, written with up to eight decimal places.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Amount(u128);
 
@@ -97,14 +97,14 @@ impl std::str::FromStr for Amount {
         }
         let part: u128 = format!("{part:0<8}").parse().map_err(|_| WRONG)?;
         let whole: u128 = whole.parse().map_err(|_| WRONG)?;
-        let total = whole.checked_mul(JMC).and_then(|n| n.checked_add(part));
+        let total = whole.checked_mul(COIN).and_then(|n| n.checked_add(part));
         total.map(Self).ok_or(WRONG)
     }
 }
 
 impl fmt::Display for Amount {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}.{:08} JMC", self.0 / JMC, self.0 % JMC)
+        write!(f, "{}.{:08} {SYMBOL}", self.0 / COIN, self.0 % COIN)
     }
 }
 
@@ -228,17 +228,17 @@ impl Node {
 
         let count: u64 = self
             .read(
-                pallet_jamaica_goods::NextGoods::<Runtime>::hashed_key().to_vec(),
+                pallet_iani_goods::NextGoods::<Runtime>::hashed_key().to_vec(),
                 at,
             )
             .await?
             .unwrap_or_default();
         for id in 0..count {
-            let key = pallet_jamaica_goods::Goods::<Runtime>::hashed_key_for(id);
+            let key = pallet_iani_goods::Goods::<Runtime>::hashed_key_for(id);
             let Some(g) = self.read::<goods::Goods<AccountId>>(key, at).await? else {
                 continue;
             };
-            let key = pallet_jamaica_goods::Holdings::<Runtime>::hashed_key_for(id, who);
+            let key = pallet_iani_goods::Holdings::<Runtime>::hashed_key_for(id, who);
             let held: u64 = self.read(key, at).await?.unwrap_or_default();
             println!(
                 "Goods {id}: {} ({}), {} each. You hold {held}. Sold {} of {}, handed over {}, refunded {}, locked {}",
@@ -407,9 +407,9 @@ mod tests {
     #[test]
     fn amounts_are_exact() {
         for (text, atomic) in [
-            ("12", 12 * JMC),
-            ("0.5", JMC / 2),
-            ("1.00000001", JMC + 1),
+            ("12", 12 * COIN),
+            ("0.5", COIN / 2),
+            ("1.00000001", COIN + 1),
             ("0", 0),
         ] {
             assert_eq!(text.parse(), Ok(Amount(atomic)));
@@ -431,7 +431,7 @@ mod tests {
         assert!("999999999999999999999999999999999999999"
             .parse::<Amount>()
             .is_err());
-        assert_eq!(Amount(JMC + 1).to_string(), "1.00000001 JMC");
+        assert_eq!(Amount(COIN + 1).to_string(), "1.00000001 IANI");
     }
 
     #[test]

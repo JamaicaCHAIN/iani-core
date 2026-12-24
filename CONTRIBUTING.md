@@ -1,5 +1,5 @@
-Contributing to JamaicaCHAIN Core
-=================================
+Contributing to IANI Core
+=========================
 
 Anyone can contribute by writing, reviewing or testing. No permission or membership is needed, and nobody's pull request skips review.
 
@@ -19,7 +19,7 @@ The whitepaper is the source of truth. To change how the network works:
 2. Add a row with the reason to [docs/decisions.md](docs/decisions.md), or answer one of its open questions.
 3. Change the code and tests to match, in the same pull request if the code already exists.
 
-Once a public network exists, changes to consensus rules go through a JamaicaCHAIN Improvement Proposal, described in section 14 of the whitepaper.
+Once a public network exists, changes to consensus rules go through an IANI Improvement Proposal, described in section 14 of the whitepaper.
 
 Pull requests
 -------------

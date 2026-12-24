@@ -9,14 +9,14 @@ Each one can still change before a public network exists. After that, changing a
 | # | Decision | Why |
 |---|---|---|
 | 1 | Goods tokens come first. Homes, vehicles and other titled property are out of scope. | They need courts and registries. A plate of food needs a cook. |
-| 2 | Every unit of a goods token is backed by JMC in escrow, at least half its price. | This is what makes it more than a memecoin: a seller who vanishes cannot take everything. |
+| 2 | Every unit of a goods token is backed by IANI in escrow, at least half its price. | This is what makes it more than a memecoin: a seller who vanishes cannot take everything. |
 | 3 | A listing's price and terms never change. A new price is a new listing. | All units of one token stay worth the same, so they can trade freely. |
 | 4 | Redeeming takes two steps: the holder presents, the seller confirms. | The seller sees the units locked before handing over food; the holder can withdraw if the seller goes silent. |
 | 5 | Rules live in one pure crate with no clock, network or signature code. | The lab chain and the networked node can run the same transactions and must agree. |
 | 6 | An invalid transaction makes its block invalid. | Nobody pays for failed transactions, and there are no half-applied states. The networked node differs: it charges the fee for a failed call and undoes the rest, because the SDK has no other way to stop free spam. |
 | 7 | Exact ties in work go to the lower block id. | Nodes that saw the two blocks in a different order still agree. The node compares the hash of the proof of work, which it knows sooner. |
 | 8 | No admin key, pause, or mint call exists. | The network has to outlive the people who started it. |
-| 9 | JMC floats. It is not pegged to the Jamaican dollar. | A peg needs a reserve and someone in charge of it. |
+| 9 | IANI floats. It is not pegged to the Jamaican dollar. | A peg needs a reserve and someone in charge of it. |
 | 10 | Goods tokens are built before the Midnight integration. | They are the reason people would come. |
 | 11 | `WHITEPAPER.md` is the source of truth. Older designs are in `docs/history/`. | One place to look, for people and for coding agents. |
 | 12 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
@@ -24,19 +24,22 @@ Each one can still change before a public network exists. After that, changing a
 | 14 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
 | 15 | Each network ships as a fixed file with its first block. | A Mac and a Windows PC compiled the same runtime to different bytes, which put them on separate chains. |
 | 16 | THORChain is left out of the design for now. | It is a swap protocol more than a chain to learn from. |
+| 17 | The network and its coin share one name, IANI, with nothing added. It replaces JamaicaCHAIN and JMC. | It is "I an' I", from the Rastafari "I and I", and it names a technology, not an organisation or a country. INI, the first idea, is already the ticker of another proof-of-work chain, InitVerse. |
+| 18 | The wallet is called LIGNUM. It replaces JamWallet. | Lignum vitae is a very hard, strong wood. |
+| 19 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
 
 ## Open
 
 | # | Question | Needed by |
 |---|---|---|
-| A | Finite supply (current: 994.6M JMC, under a 1B ceiling) or a small permanent reward to pay for security? | Public testnet |
+| A | Finite supply (current: 994.6M IANI, under a 1B ceiling) or a small permanent reward to pay for security? | Public testnet |
 | B | Difficulty half-life. Candidate is 12 hours; compare 6, 24 and 48 under sudden loss of miners. | Public testnet |
-| C | Signature type. The lab uses ed25519. The node accepts ed25519, sr25519 and secp256k1 for now; the wallet has to pick one default. **Proposed:** Ed25519, which JamWallet uses. The lab chain uses it too, audited JavaScript code exists for it, and hardware wallets support it. | JamWallet |
+| C | Signature type. The lab uses ed25519. The node accepts ed25519, sr25519 and secp256k1 for now; the wallet has to pick one default. **Proposed:** Ed25519, which LIGNUM uses. The lab chain uses it too, audited JavaScript code exists for it, and hardware wallets support it. | LIGNUM |
 | D | Starting difficulty. The lab's is trivially easy. | Public testnet |
-| E | JMC's price floats, so a listing priced in JMC can drift from what the food costs. Short expiry limits this. Is that enough for sellers? | Seller app |
+| E | IANI's price floats, so a listing priced in IANI can drift from what the food costs. Short expiry limits this. Is that enough for sellers? | Seller app |
 | F | Final name for the "goods token" idea. | Seller app |
 | G | Block size, execution limit and fee weights, from measurements. | Public testnet |
-| H | How is a fee sponsor's approval limited, and what happens if it runs out? | JamWallet |
+| H | How is a fee sponsor's approval limited, and what happens if it runs out? | LIGNUM |
 | I | Which verifier, credential and claim design to use with Midnight? | Midnight |
-| J | On the node, an account emptied to exactly zero JMC is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. JamWallet already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | JamWallet |
+| J | On the node, an account emptied to exactly zero IANI is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. LIGNUM already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | LIGNUM |
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |
