@@ -28,6 +28,7 @@ Each one can still change before a public network exists. After that, changing a
 | 18 | Small amounts are written in iyah, 1,000 to an IANI. IANI and iyah are never plural: 2 IANI, 500 iyah. | Prices stay easy to say. It is not the atomic unit, because 500 of those are worth less than the fee to send them. The size is proposed and can change before a public network; it is only a way of writing amounts, not a rule of the chain. |
 | 19 | The wallet is called LIGNUM. It replaces JamWallet. | Lignum vitae is a very hard, strong wood. |
 | 20 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
+| 22 | IANI's main languages are Rust and Haskell. Rust runs the node. Haskell is a second version of the rules, outside the node, and every change is tested by giving both the same random transactions. | A mistake in the money rules has to be made twice, in two very different languages, to go unnoticed. Joining both inside the node would make it slower and harder to build. |
 
 ## Open
 
