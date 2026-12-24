@@ -18,12 +18,12 @@ Coin schedule, ASERT difficulty, RandomX, signed transactions, fork choice, good
 Goal: Several computers mine one chain together.
 Exit: Three nodes and two miners on separate machines stay in agreement through a disconnect and a reorganisation.
 
-### node — JamaicaCHAIN node
+### node — IANI node
 A standalone Polkadot SDK node with proof of work in place of its default Aura, GRANDPA and Sudo.
 - `M:spike:chain` Boot the pinned SDK release and list every privileged call that must go.
 - `L:feature:chain` RandomX in `sc-consensus-pow`, with ASERT and most-work fork choice.
-- `M:feature:money` Block rewards, maturity and fees from `jamaica-rules`.
-- `M:feature:money` Goods tokens as a pallet that calls `jamaica-rules`.
+- `M:feature:money` Block rewards, maturity and fees from `iani-rules`.
+- `M:feature:money` Goods tokens as a pallet that calls `iani-rules`.
 - `M:test:chain` Feed the same random transactions to the node and the lab chain; balances must match.
 
 ### ops — Running it
@@ -32,14 +32,14 @@ Depends on: node
 - `M:feature:infra` Release builds for Windows, macOS and Linux with checksums.
 - `S:test:infra` Measure memory, disk and hash rate on older desktops.
 
-## M3 — JamWallet and the counter
+## M3 — LIGNUM and the counter
 Goal: Someone who has never used crypto redeems a plate of food from a phone.
 Exit: A buyer and a seller complete the full jerk chicken flow by QR code on the test network.
 
-### wallet — JamWallet
+### wallet — LIGNUM
 Depends on: node
 - `L:feature:sec` Keys created and kept on the device, with backup and restore.
-- `M:feature:web` Send, receive, and show goods tokens with their expiry and locked JMC.
+- `M:feature:web` Send, receive, and show goods tokens with their expiry and locked IANI.
 - `M:feature:web` Present by QR code.
 
 ### seller — Seller page
@@ -47,10 +47,10 @@ Depends on: node
 - `M:feature:web` List an item, see what is sold, confirm a handover.
 - `S:feature:web` Public seller record: units sold, handed over, refunded.
 
-### gasless — No JMC needed to eat
+### gasless — No IANI needed to eat
 Depends on: node
 - `M:feature:money` A seller or sponsor can pay the network fee for a customer.
-- `M:feature:money` Airdrops: a sponsor locks JMC or goods tokens for people to claim; unclaimed ones go back.
+- `M:feature:money` Airdrops: a sponsor locks IANI or goods tokens for people to claim; unclaimed ones go back.
 
 ### explorer — JamExplorer
 Depends on: node
@@ -65,7 +65,7 @@ Depends on: wallet
 - `M:feature:money` Swap offers that complete in full or not at all.
 - `M:feature:web` Prices, volume and holders for each token.
 
-### discover — JamWallet Discover
+### discover — LIGNUM Discover
 Depends on: wallet
 - `L:feature:web` Map of sellers who opted in. Searching never sends or stores an exact location.
 - `M:feature:web` Quests: visit three sellers, unlock a sponsored meal.
@@ -88,8 +88,8 @@ Exit: A person claims a one-per-person airdrop on the test network using a Midni
 Depends on: gasless
 - `M:spike:web3` Run Midnight's own example locally and record versions.
 - `L:feature:sec` Compact contract: valid credential, one claim per campaign, nothing personal published.
-- `M:feature:sec` Carry an approved claim to JamaicaCHAIN with a limited budget.
+- `M:feature:sec` Carry an approved claim to IANI with a limited budget.
 
 ## Not before outside review
 
-A network with real value, buying or selling JMC for cash, a JMD reserve, and bridges to other chains. Each needs a security audit and advice from a Jamaican lawyer on the 2026 virtual asset rules first.
+A network with real value, buying or selling IANI for cash, a JMD reserve, and bridges to other chains. Each needs a security audit and advice from a Jamaican lawyer on the 2026 virtual asset rules first.

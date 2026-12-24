@@ -26,9 +26,9 @@ This skips the node, which pulls in the whole Polkadot SDK.
 ## Commands
 
 ```sh
-cargo run --release --locked -p jamaica-lab -- demo      # the jerk chicken story, start to finish
-cargo run --release --locked -p jamaica-lab -- supply    # how many JMC exist over time
-cargo run --release --locked -p jamaica-lab -- bench     # RandomX speed of this computer, one thread
+cargo run --release --locked -p iani-lab -- demo      # the jerk chicken story, start to finish
+cargo run --release --locked -p iani-lab -- supply    # how many IANI exist over time
+cargo run --release --locked -p iani-lab -- bench     # RandomX speed of this computer, one thread
 ```
 
 Use `--release`. RandomX is much slower without it.
@@ -42,16 +42,16 @@ python3 tools/reference.py --check
 cargo fmt --all --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
-cargo build -p jamaica-rules --no-default-features --locked
-cargo run --release --locked -p jamaica-lab -- demo
+cargo build -p iani-rules --no-default-features --locked
+cargo run --release --locked -p iani-lab -- demo
 ```
 
 If you changed `node/`, `runtime/` or `pallets/`, also run these. They need the extra tools in [Run a node](running-a-node.md), and the first build takes 10 to 20 minutes:
 
 ```sh
 SKIP_WASM_BUILD=1 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo build --release --locked -p jamaica-node
-cargo test --release --locked -p jamaica-runtime -p jamaica-node
+cargo build --release --locked -p iani-node
+cargo test --release --locked -p iani-runtime -p iani-node
 ```
 
-The wallet's checks are in [JamWallet](jamwallet.md#checks).
+The wallet's checks are in [LIGNUM](jamwallet.md#checks).

@@ -1,5 +1,5 @@
 {
- "name": "JamaicaCHAIN Lab 1",
+ "name": "IANI Lab 1",
  "id": "jamaica_lab_1",
  "chainType": "Development",
  "bootNodes": [],
@@ -7,7 +7,7 @@
  "protocolId": "jmc-lab-1",
  "properties": {
   "tokenDecimals": 8,
-  "tokenSymbol": "JMC"
+  "tokenSymbol": "IANI"
  },
  "codeSubstitutes": {},
  "genesis": {

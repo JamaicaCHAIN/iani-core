@@ -1,18 +1,18 @@
 [package]
-name = "jamaica-lab"
-description = "Single-machine reference chain for JamaicaCHAIN. Test coins only."
+name = "iani-lab"
+description = "Single-machine reference chain for IANI. Test coins only."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "jamaica-lab"
+name = "iani-lab"
 path = "src/main.rs"
 
 [dependencies]
-jamaica-pow = { path = "../pow" }
-jamaica-rules = { path = "../rules" }
+iani-pow = { path = "../pow" }
+iani-rules = { path = "../rules" }
 codec = { workspace = true, features = ["std"] }
 primitive-types = { workspace = true, features = ["std"] }
 ed25519-dalek = "2"

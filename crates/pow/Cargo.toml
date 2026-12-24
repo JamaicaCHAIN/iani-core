@@ -1,6 +1,6 @@
 [package]
-name = "jamaica-pow"
-description = "RandomX proof of work for JamaicaCHAIN"
+name = "iani-pow"
+description = "RandomX proof of work for IANI"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

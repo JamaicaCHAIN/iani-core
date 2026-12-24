@@ -1,6 +1,6 @@
 # History
 
-Nothing in this folder describes what is being built. It is kept as a record and left as it was written. The current design is the [whitepaper](../../WHITEPAPER.md), and the current order of work is the [roadmap](../roadmap.md).
+Nothing in this folder describes what is being built. It is kept as a record and left as it was written, so it uses the names from before December 24, 2026: JamaicaCHAIN and JMC, now IANI, and JamWallet, now LIGNUM. The current design is the [whitepaper](../../WHITEPAPER.md), and the current order of work is the [roadmap](../roadmap.md).
 
 | Document | Date | Why it is no longer current |
 |---|---|---|

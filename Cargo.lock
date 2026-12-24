@@ -3443,6 +3443,111 @@ dependencies = [
 ]
 
 [[package]]
+name = "iani-lab"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "hex",
+ "iani-pow",
+ "iani-rules",
+ "parity-scale-codec",
+ "primitive-types",
+ "randomx-rs",
+]
+
+[[package]]
+name = "iani-node"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "frame-system",
+ "futures",
+ "iani-pow",
+ "iani-rules",
+ "iani-runtime",
+ "jsonrpsee",
+ "log",
+ "pallet-balances",
+ "pallet-iani-goods",
+ "pallet-iani-mining",
+ "pallet-transaction-payment",
+ "pallet-transaction-payment-rpc",
+ "pallet-transaction-payment-rpc-runtime-api",
+ "parity-scale-codec",
+ "sc-basic-authorship",
+ "sc-cli",
+ "sc-client-api",
+ "sc-consensus",
+ "sc-consensus-pow",
+ "sc-executor",
+ "sc-network",
+ "sc-service",
+ "sc-transaction-pool",
+ "sc-transaction-pool-api",
+ "serde_json",
+ "sp-api",
+ "sp-block-builder",
+ "sp-blockchain",
+ "sp-consensus-pow",
+ "sp-core",
+ "sp-io",
+ "sp-runtime",
+ "sp-timestamp",
+ "substrate-build-script-utils",
+ "substrate-frame-rpc-system",
+ "tokio",
+]
+
+[[package]]
+name = "iani-pow"
+version = "0.1.0"
+dependencies = [
+ "blake2 0.10.6",
+ "randomx-rs",
+]
+
+[[package]]
+name = "iani-rules"
+version = "0.1.0"
+dependencies = [
+ "parity-scale-codec",
+ "primitive-types",
+ "scale-info",
+]
+
+[[package]]
+name = "iani-runtime"
+version = "0.1.0"
+dependencies = [
+ "frame-executive",
+ "frame-support",
+ "frame-system",
+ "frame-system-rpc-runtime-api",
+ "iani-rules",
+ "pallet-balances",
+ "pallet-iani-goods",
+ "pallet-iani-mining",
+ "pallet-timestamp",
+ "pallet-transaction-payment",
+ "pallet-transaction-payment-rpc-runtime-api",
+ "parity-scale-codec",
+ "scale-info",
+ "serde_json",
+ "sp-api",
+ "sp-block-builder",
+ "sp-consensus-pow",
+ "sp-core",
+ "sp-genesis-builder",
+ "sp-inherents",
+ "sp-io",
+ "sp-runtime",
+ "sp-session",
+ "sp-transaction-pool",
+ "sp-version",
+ "substrate-wasm-builder",
+]
+
+[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3850,111 +3955,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "jamaica-lab"
-version = "0.1.0"
-dependencies = [
- "ed25519-dalek",
- "hex",
- "jamaica-pow",
- "jamaica-rules",
- "parity-scale-codec",
- "primitive-types",
- "randomx-rs",
-]
-
-[[package]]
-name = "jamaica-node"
-version = "0.1.0"
-dependencies = [
- "clap",
- "frame-system",
- "futures",
- "jamaica-pow",
- "jamaica-rules",
- "jamaica-runtime",
- "jsonrpsee",
- "log",
- "pallet-balances",
- "pallet-jamaica-goods",
- "pallet-jamaica-mining",
- "pallet-transaction-payment",
- "pallet-transaction-payment-rpc",
- "pallet-transaction-payment-rpc-runtime-api",
- "parity-scale-codec",
- "sc-basic-authorship",
- "sc-cli",
- "sc-client-api",
- "sc-consensus",
- "sc-consensus-pow",
- "sc-executor",
- "sc-network",
- "sc-service",
- "sc-transaction-pool",
- "sc-transaction-pool-api",
- "serde_json",
- "sp-api",
- "sp-block-builder",
- "sp-blockchain",
- "sp-consensus-pow",
- "sp-core",
- "sp-io",
- "sp-runtime",
- "sp-timestamp",
- "substrate-build-script-utils",
- "substrate-frame-rpc-system",
- "tokio",
-]
-
-[[package]]
-name = "jamaica-pow"
-version = "0.1.0"
-dependencies = [
- "blake2 0.10.6",
- "randomx-rs",
-]
-
-[[package]]
-name = "jamaica-rules"
-version = "0.1.0"
-dependencies = [
- "parity-scale-codec",
- "primitive-types",
- "scale-info",
-]
-
-[[package]]
-name = "jamaica-runtime"
-version = "0.1.0"
-dependencies = [
- "frame-executive",
- "frame-support",
- "frame-system",
- "frame-system-rpc-runtime-api",
- "jamaica-rules",
- "pallet-balances",
- "pallet-jamaica-goods",
- "pallet-jamaica-mining",
- "pallet-timestamp",
- "pallet-transaction-payment",
- "pallet-transaction-payment-rpc-runtime-api",
- "parity-scale-codec",
- "scale-info",
- "serde_json",
- "sp-api",
- "sp-block-builder",
- "sp-consensus-pow",
- "sp-core",
- "sp-genesis-builder",
- "sp-inherents",
- "sp-io",
- "sp-runtime",
- "sp-session",
- "sp-transaction-pool",
- "sp-version",
- "substrate-wasm-builder",
 ]
 
 [[package]]
@@ -5787,24 +5787,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "pallet-jamaica-goods"
+name = "pallet-iani-goods"
 version = "0.1.0"
 dependencies = [
  "frame-support",
  "frame-system",
- "jamaica-rules",
+ "iani-rules",
  "parity-scale-codec",
  "scale-info",
  "sp-runtime",
 ]
 
 [[package]]
-name = "pallet-jamaica-mining"
+name = "pallet-iani-mining"
 version = "0.1.0"
 dependencies = [
  "frame-support",
  "frame-system",
- "jamaica-rules",
+ "iani-rules",
  "pallet-timestamp",
  "parity-scale-codec",
  "scale-info",

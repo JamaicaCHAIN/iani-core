@@ -1,6 +1,6 @@
 //! Pays whoever mined each block and says how hard the next one is.
 //!
-//! This is the only code in the runtime that creates JMC.
+//! This is the only code in the runtime that creates IANI.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -26,13 +26,13 @@ pub mod pallet {
         PalletId,
     };
     use frame_system::pallet_prelude::*;
-    use jamaica_rules::{asert, emission};
+    use iani_rules::{asert, emission};
     use sp_consensus_pow::POW_ENGINE_ID;
     use sp_core::U256;
     use sp_runtime::traits::{AccountIdConversion, SaturatedConversion, UniqueSaturatedInto};
 
     /// Holds rewards until they mature.
-    pub const POT: PalletId = PalletId(*b"jmc/mine");
+    pub const POT: PalletId = PalletId(*b"mine/pot");
 
     #[pallet::pallet]
     pub struct Pallet<T>(_);
@@ -113,7 +113,7 @@ pub mod pallet {
     #[pallet::event]
     #[pallet::generate_deposit(pub(super) fn deposit_event)]
     pub enum Event<T: Config> {
-        /// `subsidy` is new JMC; `fees` came from this block's transactions.
+        /// `subsidy` is new IANI; `fees` came from this block's transactions.
         Mined {
             miner: T::AccountId,
             subsidy: u128,
@@ -210,7 +210,7 @@ pub mod pallet {
 
     #[cfg(any(feature = "std", test))]
     impl<T: Config> Pallet<T> {
-        /// JMC owed to miners must equal what the pot holds.
+        /// IANI owed to miners must equal what the pot holds.
         pub fn unpaid() -> (u128, u128) {
             let owed = Immature::<T>::iter_values().map(|(_, v)| v).sum();
             (owed, T::Currency::total_balance(&Self::pot()))

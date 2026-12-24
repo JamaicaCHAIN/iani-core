@@ -1,16 +1,16 @@
-JamaicaCHAIN Core
-=================
+IANI Core
+=========
 
 A proof-of-work Layer 1 that ordinary computers can mine, and tokens for real everyday goods.
 
 **Read the [whitepaper](WHITEPAPER.md).** It is the source of truth for the design.
 
-What is JamaicaCHAIN?
----------------------
+What is IANI?
+-------------
 
-JamaicaCHAIN is an independent blockchain with its own coin, JMC. Every JMC comes from mining. There is no premine, founder share or presale, and the price floats.
+IANI is said "I an' I". It comes from the Rastafari "I and I": you and me, as one. It is the name of an independent blockchain and of the coin it runs on. Every IANI comes from mining. There is no premine, founder share or presale, and the price floats.
 
-Sellers can issue goods tokens: claims on real things such as a plate of jerk chicken or a bag of apples. They trade like a memecoin, but each one has JMC locked behind it and is burned when the goods are handed over.
+Sellers can issue goods tokens: claims on real things such as a plate of jerk chicken or a bag of apples. They trade like a memecoin, but each one has IANI locked behind it and is burned when the goods are handed over.
 
 Status: early development. No public network exists, and coins on any network built from this repository are worth nothing.
 
@@ -23,11 +23,11 @@ This repository holds the whitepaper, the consensus rules, a reference chain tha
 | [`crates/lab`](crates/lab) | One-machine reference chain: RandomX mining, signatures, fork choice |
 | [`crates/pow`](crates/pow) | RandomX hashing, shared by the lab chain and the node |
 | [`node`](node), [`runtime`](runtime), [`pallets`](pallets) | The networked node, built on the Polkadot SDK |
-| [`wallet`](wallet) | JamWallet and the seller's counter, for a phone browser |
+| [`wallet`](wallet) | LIGNUM and the seller's counter, for a phone browser |
 | [`tools/reference.py`](tools/reference.py) | Second implementation of the coin schedule and difficulty, used to check the first |
 | [`vectors`](vectors) | Test vectors both implementations must match |
-| [`mobile`](mobile) | [JamWallet as an Android app](docs/jamwallet-app.md) |
-| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [using JamWallet](docs/jamwallet.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
+| [`mobile`](mobile) | [LIGNUM as an Android app](docs/jamwallet-app.md) |
+| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [using LIGNUM](docs/jamwallet.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
 
 Getting started
 ---------------
@@ -35,15 +35,15 @@ Getting started
 With [Rust](https://rustup.rs), CMake and a C++ compiler installed:
 
 ```sh
-cargo run --release --locked -p jamaica-lab -- demo
+cargo run --release --locked -p iani-lab -- demo
 ```
 
-The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers. With a node running, [JamWallet](docs/jamwallet.md) sells and redeems from a phone.
+The demo mines IANI on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers. With a node running, [LIGNUM](docs/jamwallet.md) sells and redeems from a phone.
 
 License
 -------
 
-JamaicaCHAIN Core is released under the terms of the MIT license. See [LICENSE](LICENSE) for more information.
+IANI Core is released under the terms of the MIT license. See [LICENSE](LICENSE) for more information.
 
 Development process
 -------------------

@@ -1,9 +1,9 @@
 //! The life of a goods token, and a random walk over every transaction type.
 
-use jamaica_rules::{
+use iani_rules::{
     goods::{Listing, Refused},
     ledger::{Call, Error, Params, State, Tx},
-    AccountId, JMC,
+    AccountId, COIN,
 };
 
 const CHAIN: [u8; 32] = [7; 32];
@@ -67,7 +67,7 @@ fn funded() -> State {
             MINER,
             Call::Transfer {
                 to: who,
-                amount: JMC,
+                amount: COIN,
             },
         )
         .unwrap();
@@ -163,7 +163,7 @@ fn bad_listings_are_refused() {
     let good = jerk_chicken(s.height + 50);
     let bad = [
         Listing {
-            symbol: b"JMC".to_vec(),
+            symbol: iani_rules::SYMBOL.into(),
             ..good.clone()
         },
         Listing {
@@ -231,7 +231,7 @@ fn overselling_and_overspending_are_refused() {
         send(&mut s, ANN, buy(0, 0)),
         Err(Error::Goods(Refused::NoUnits))
     );
-    assert_eq!(send(&mut s, ANN, buy(1, 1)), Err(Error::InsufficientJmc));
+    assert_eq!(send(&mut s, ANN, buy(1, 1)), Err(Error::InsufficientFunds));
     assert_eq!(
         send(&mut s, ANN, buy(1, 2)),
         Err(Error::Goods(Refused::Overflow))
@@ -247,7 +247,7 @@ fn overselling_and_overspending_are_refused() {
                 amount: all
             }
         ),
-        Err(Error::InsufficientJmc),
+        Err(Error::InsufficientFunds),
         "nothing left for the fee"
     );
 }

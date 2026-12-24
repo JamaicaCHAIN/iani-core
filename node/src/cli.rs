@@ -1,5 +1,5 @@
 use clap::Parser;
-use jamaica_runtime::{AccountId, CANDIDATE, LAB, WASM_BINARY};
+use iani_runtime::{AccountId, CANDIDATE, LAB, WASM_BINARY};
 use sc_cli::SubstrateCli;
 use sc_service::{ChainSpec, ChainType, GenericChainSpec, PartialComponents};
 use sp_core::crypto::Ss58Codec;
@@ -45,7 +45,7 @@ enum Subcommand {
 
 impl SubstrateCli for Cli {
     fn impl_name() -> String {
-        "JamaicaCHAIN node".into()
+        "IANI node".into()
     }
 
     fn impl_version() -> String {
@@ -57,7 +57,7 @@ impl SubstrateCli for Cli {
     }
 
     fn author() -> String {
-        "JamaicaCHAIN contributors".into()
+        "IANI contributors".into()
     }
 
     fn support_url() -> String {
@@ -77,16 +77,17 @@ impl SubstrateCli for Cli {
                 let shipped = include_bytes!("../chains/lab.json");
                 return Ok(Box::new(<GenericChainSpec>::from_json_bytes(&shipped[..])?));
             }
-            LAB_FROM_SOURCE => ("JamaicaCHAIN Lab from source", LAB),
-            CANDIDATE => ("JamaicaCHAIN Candidate", CANDIDATE),
+            LAB_FROM_SOURCE => ("IANI Lab from source", LAB),
+            CANDIDATE => ("IANI Candidate", CANDIDATE),
             path => return Ok(Box::new(<GenericChainSpec>::from_json_file(path.into())?)),
         };
         let code = WASM_BINARY.ok_or("this node was built without its runtime")?;
-        let properties = serde_json::json!({ "tokenSymbol": "JMC", "tokenDecimals": 8 });
+        let properties =
+            serde_json::json!({ "tokenSymbol": iani_rules::SYMBOL, "tokenDecimals": 8 });
         let spec = <GenericChainSpec>::builder(code, None)
             .with_name(name)
-            .with_id(&format!("jamaica_{preset}"))
-            .with_protocol_id(&format!("jmc-{preset}"))
+            .with_id(&format!("iani_{preset}"))
+            .with_protocol_id(&format!("iani-{preset}"))
             .with_chain_type(ChainType::Development)
             .with_properties(properties.as_object().expect("is an object").clone())
             .with_genesis_config_preset_name(preset)

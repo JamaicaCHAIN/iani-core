@@ -1,6 +1,6 @@
 [package]
-name = "jamaica-runtime"
-description = "The state transition of the networked JamaicaCHAIN node"
+name = "iani-runtime"
+description = "The state transition of the networked IANI node"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,8 +13,8 @@ frame-support = { workspace = true }
 frame-system = { workspace = true }
 frame-system-rpc-runtime-api = { workspace = true }
 pallet-balances = { workspace = true }
-pallet-jamaica-goods = { path = "../pallets/goods", default-features = false }
-pallet-jamaica-mining = { path = "../pallets/mining", default-features = false }
+pallet-iani-goods = { path = "../pallets/goods", default-features = false }
+pallet-iani-mining = { path = "../pallets/mining", default-features = false }
 pallet-timestamp = { workspace = true }
 pallet-transaction-payment = { workspace = true }
 pallet-transaction-payment-rpc-runtime-api = { workspace = true }
@@ -31,7 +31,7 @@ sp-transaction-pool = { workspace = true }
 sp-version = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]
-jamaica-rules = { path = "../crates/rules" }
+iani-rules = { path = "../crates/rules" }
 sp-consensus-pow = { workspace = true }
 sp-io = { workspace = true }
 
@@ -47,8 +47,8 @@ std = [
     "frame-system-rpc-runtime-api/std",
     "frame-system/std",
     "pallet-balances/std",
-    "pallet-jamaica-goods/std",
-    "pallet-jamaica-mining/std",
+    "pallet-iani-goods/std",
+    "pallet-iani-mining/std",
     "pallet-timestamp/std",
     "pallet-transaction-payment-rpc-runtime-api/std",
     "pallet-transaction-payment/std",

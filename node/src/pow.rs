@@ -3,10 +3,10 @@
 use std::sync::{mpsc, Arc};
 
 use codec::{Decode, Encode};
-use jamaica_pow::{blake2_256, key_height, Algorithm, Hasher};
-use jamaica_rules::asert;
-use jamaica_runtime::{opaque::Block, Hash};
-use pallet_jamaica_mining::MiningApi;
+use iani_pow::{blake2_256, key_height, Algorithm, Hasher};
+use iani_rules::asert;
+use iani_runtime::{opaque::Block, Hash};
+use pallet_iani_mining::MiningApi;
 use sc_consensus_pow::{Error, PowAlgorithm};
 use sp_api::ProvideRuntimeApi;
 use sp_blockchain::HeaderBackend;

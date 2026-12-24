@@ -23,8 +23,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-      - run: cargo build -p jamaica-rules --no-default-features --locked
-      - run: cargo run --release --locked -p jamaica-lab -- demo
+      - run: cargo build -p iani-rules --no-default-features --locked
+      - run: cargo run --release --locked -p iani-lab -- demo
 
   wallet:
     runs-on: ubuntu-latest
@@ -70,9 +70,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
         env:
           SKIP_WASM_BUILD: 1
-      - run: cargo build --release --locked -p jamaica-node
+      - run: cargo build --release --locked -p iani-node
       # In release, so it reuses the build above.
-      - run: cargo test --release --locked -p jamaica-runtime -p jamaica-node
+      - run: cargo test --release --locked -p iani-runtime -p iani-node
       # A full sale between two phone-sized browsers, on a node that mines.
       - uses: actions/setup-node@v4
         with:
