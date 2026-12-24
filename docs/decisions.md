@@ -14,9 +14,9 @@ Each one can still change before a public network exists. After that, changing a
 | 6 | An invalid transaction makes its block invalid. | Nobody pays for failed transactions, and there are no half-applied states. The networked node differs: it charges the fee for a failed call and undoes the rest, because the SDK has no other way to stop free spam. |
 | 7 | Exact ties in work go to the lower block id. | Nodes that saw the two blocks in a different order still agree. The node compares the hash of the proof of work, which it knows sooner. |
 | 8 | No admin key, pause, or mint call exists. | The network has to outlive the people who started it. |
-| 9 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
-| 10 | Difficulty is measured from block 1, not from a launch date in the genesis file. | A late launch does not make the first blocks free. |
-| 11 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
+| 12 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
+| 13 | Difficulty is measured from block 1, not from a launch date in the genesis file. | A late launch does not make the first blocks free. |
+| 14 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
 
 ## Open
 
@@ -28,3 +28,4 @@ Each one can still change before a public network exists. After that, changing a
 | D | Starting difficulty. The lab's is trivially easy. | Public testnet |
 | E | JMC's price floats, so a listing priced in JMC can drift from what the food costs. Short expiry limits this. Is that enough for sellers? | Seller app |
 | F | Final name for the "goods token" idea. | Seller app |
+| J | On the node, an account emptied to exactly zero JMC is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? | JamWallet |
