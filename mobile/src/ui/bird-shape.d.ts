@@ -1,0 +1,21 @@
+type Drawn = [path: string, fill: string];
+type Point = [x: number, y: number];
+export type Feather = { rest: Point[]; curl: Point[]; root: Point };
+
+export const BEAT: number;
+export const SWING: number;
+export const SIZE: number;
+export const PLACE: { x: number; y: number; scale: number };
+export const WINGS: Drawn[];
+export const JOINT: Point;
+export const TAIL: Drawn[];
+export const LAG: number[];
+export const BODY: Drawn[];
+export const EYE: [cx: number, cy: number, r: number, fill: string][];
+export const FEATHERS: Feather[];
+export function wingTurn(beat: number, index: number): number;
+export function outline(shape: Feather, curled: number, turn: number): string;
+export function tailCurl(swing: number, index: number): number;
+export function tailTurn(swing: number, index: number): number;
+export function lift(swing: number): number;
+export function tip(swing: number): number;
