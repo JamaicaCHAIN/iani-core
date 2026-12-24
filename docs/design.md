@@ -286,7 +286,7 @@ A goods token is a claim on one real everyday thing from one named seller. It is
 - The seller's phone checks the signature and that the token is still held, then sends the order. The chain checks both again, burns the units and pays the seller the locked IANI less the network fee.
 - The holder needs no IANI and makes no private payment. The seller's side needs no private proof either.
 - An order works only once. It carries a number the chain remembers until the order expires, so a seller cannot send it again to burn other units under the same key. It lasts at most 10 blocks, about 20 minutes (**Proposed**). If the locked IANI is less than the fee, the order is refused.
-- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. LIGNUM lets each seller set that limit (**Proposed**).
+- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. Each seller chooses that limit in their own wallet (**Proposed**).
 - Once the seller has the order, they could send it without handing over the goods, as they can today with a presented token.
 
 If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.
@@ -364,7 +364,7 @@ What this changes and costs:
 - The fee for collecting comes out of the amount, so nobody needs other IANI first (**Proposed**).
 - A held amount never lapses (**Proposed**). It takes up space until it is collected.
 - After every block, the private pool, the IANI locked in listings and everything held must add up to the coins issued. This shows if more left the pool than went in. It does not show fake coins still inside it.
-- The amount is visible until it is collected, and so is the time. Collecting several at once shows that they belong together, so LIGNUM should collect rewards and refunds one at a time (**Proposed**).
+- The amount is visible until it is collected, and so is the time. Collecting several at once shows that they belong together, so a wallet should collect rewards and refunds one at a time (**Proposed**).
 
 **Goods tokens.** Listings stay public, because they are offers to everyone, and so do each seller's counts of units sold, handed over and refunded. The locked IANI is public per listing, so it can still be checked. Who bought is hidden (**Decided**). Hiding how a unit moves between holders is harder. Zcash's extension for other assets, ZIP 226, is specified but was not live in November 2026 [[69]](#references). A simpler start is a fresh one-time key for each unit, which hides the person but shows that the unit moved (open question M).
 

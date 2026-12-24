@@ -447,7 +447,7 @@ class CBlockHeader {
     // Added by IANI
     uint32_t nHeight;            // position in the chain
     uint256  hashStateRoot;      // fingerprint of the ledger after this block
-    uint256  minerReward;        // the reward, sealed as a private coin
+    uint256  minerReward;        // the one-time key that can collect the reward
 };
 
 class CBlock {
@@ -471,7 +471,7 @@ The miner's reward and the nonce are stored in the header's digest, a list of sh
 
 IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much.
 
-There are no public balances. Money is held as separate private coins, much like cash in a pocket:
+There are no public account balances. Money is held as separate private coins, much like cash in a pocket:
 
 - **A coin** is recorded only as a sealed commitment. Its owner and amount are encrypted, and only the receiver can open them.
 - **Spending** publishes a one-time marker. It stops the coin from being spent twice, and does not say which coin it was.
