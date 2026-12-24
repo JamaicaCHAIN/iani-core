@@ -280,6 +280,15 @@ A goods token is a claim on one real everyday thing from one named seller. It is
 5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
 6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
 
+**One scan at the counter** (**Decided**, not built). Steps 4 and 5 can be one action, `redeem`:
+
+- The holder's phone signs an order naming the network, the listing, the units, the seller and the last block at which it is valid. It shows this as a code. Nothing is sent yet.
+- The seller's phone checks the signature and that the token is still held, then sends the order. The chain checks both again, burns the units and pays the seller the locked IANI less the network fee.
+- The holder needs no IANI and makes no private payment. The seller's side needs no private proof either.
+- An order works only once. It carries a number the chain remembers until the order expires, so a seller cannot send it again to burn other units under the same key. It lasts at most 10 blocks, about 20 minutes (**Proposed**). If the locked IANI is less than the fee, the order is refused.
+- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. LIGNUM lets each seller set that limit (**Proposed**).
+- Once the seller has the order, they could send it without handing over the goods, as they can today with a presented token.
+
 If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.
 
 **Example.** Miss P lists JERK: one quarter jerk chicken with festival, at 2 IANI, with 25% taken at sale. Ann buys one. Miss P gets 0.5 IANI towards ingredients and 1.5 IANI is locked. Ann presents the token at lunch, Miss P hands over the plate and confirms, the token is burned, and Miss P receives the 1.5 IANI. If Miss P never opened, Ann would get 1.5 IANI back after the listing expired and would be out 0.5 IANI.
@@ -345,6 +354,8 @@ What this changes and costs:
 ### Sponsored fees
 
 A person holding a free meal token should not have to buy IANI to use it. A sponsor, usually the seller, can sign to pay the fee from IANI it already owns (**Proposed**, milestone 3). The holder still signs the action, and the sponsor signs for that exact action, a maximum fee and an expiry. A sponsor can limit its total spend and the actions it covers. It never gains control of the holder's tokens, and miners are paid as usual.
+
+At the counter no sponsor is needed: in a one-scan handover (section 5.2) the fee comes out of the locked IANI. Sponsors remain for other actions, such as giving a token to someone else.
 
 ### Other assets and contracts
 

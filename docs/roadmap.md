@@ -41,6 +41,7 @@ Depends on: node
 - `L:feature:sec` Keys created and kept on the device, with backup and restore.
 - `M:feature:web` Send, receive, and show goods tokens with their expiry and locked IANI.
 - `M:feature:web` Present by QR code.
+- `M:feature:money` Redeem with one scan: the holder signs, the seller sends, and the fee comes out of the locked IANI.
 
 ### seller — Seller page
 Depends on: node
