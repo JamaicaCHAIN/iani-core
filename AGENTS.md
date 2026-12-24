@@ -87,4 +87,4 @@ npx playwright install chromium && npm run test:e2e
 - Report what you ran and what you did not.
 - Never commit keys, seed phrases, passwords or personal information.
 - Don't claim partnerships, prices, returns, legal approval or security that the project does not have.
-- Write in plain words. The network and its coin are both called IANI (said "I an' I"), never "IANI coin" or "IANI chain". The wallet is LIGNUM. Until 2026-12-24 they were JamaicaCHAIN, JMC and JamWallet, and some code and `docs/history/` still say so.
+- Write in plain words. The network and its coin are both called IANI (said "I an' I"), never "IANI coin" or "IANI chain". Small amounts are in iyah, 1,000 to an IANI. Neither takes an s: 2 IANI, 500 iyah. The wallet is LIGNUM. Until 2026-12-24 they were JamaicaCHAIN, JMC and JamWallet, and some code and `docs/history/` still say so.
