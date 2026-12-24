@@ -112,5 +112,5 @@ createServer((request, response) => {
   const work = path === '/rpc' ? rpc(request, response) : file(request, response, path);
   work.catch(() => response.destroy());
 }).listen(Number(options.port), options.host, () => {
-  console.log(`JamWallet: http://${options.host}:${options.port} using the node at ${options.node}`);
+  console.log(`LIGNUM: http://${options.host}:${options.port} using the node at ${options.node}`);
 });

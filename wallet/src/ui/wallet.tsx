@@ -1,11 +1,13 @@
 // The buyer's side: balance, tokens, paying, buying and presenting.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatJmc, parseJmc, parseUnits } from '../amount.ts';
-import { CONFIRMATIONS, settled, type Entry } from '../activity.ts';
-import { lockedPerUnit, type Listing, type Network, type Snapshot } from '../chain/node.ts';
-import { fromAddress, type Account } from '../keys.ts';
+import { formatIani, parseIani, parseUnits } from '../amount.ts';
+import { settled, type Entry } from '../activity.ts';
+import * as asks from '../asks.ts';
+import type { Network, Snapshot } from '../chain/node.ts';
+import type { Account } from '../keys.ts';
 import { prove, read } from '../links.ts';
+import { find, plural, record, status } from '../words.ts';
 import {
   Copy,
   Field,
@@ -17,7 +19,7 @@ import {
   useClock,
   who,
 } from './parts.tsx';
-import { calls, set, useStore } from './store.ts';
+import { set, useStore } from './store.ts';
 
 /** What every page needs once the wallet is open and connected. */
 export interface Live {
@@ -25,9 +27,6 @@ export interface Live {
   network: Network;
   snapshot: Snapshot;
 }
-
-export const find = (snapshot: Snapshot, id: bigint) => snapshot.listings.find((l) => l.id === id);
-const plural = (units: bigint, symbol: string) => `${units} ${symbol}`;
 
 export function Home(live: Live) {
   const { snapshot, network, account } = live;
@@ -38,7 +37,7 @@ export function Home(live: Live) {
     <main>
       <section class="balance">
         <span class="label">Balance</span>
-        <strong data-testid="balance">{formatJmc(snapshot.balance)}</strong>
+        <strong data-testid="balance">{formatIani(snapshot.balance)}</strong>
         <nav>
           <a class="button" href="#/scan">
             Scan
@@ -94,8 +93,8 @@ export function Home(live: Live) {
                 </a>
               </>
             ) : (
-              <button onClick={() => refund(listing, snapshot.held.get(listing.id)!)}>
-                Take back locked JMC
+              <button onClick={() => set({ ask: asks.refund(listing, snapshot.held.get(listing.id)!) })}>
+                Take back locked IANI
               </button>
             )}
           </Ticket>
@@ -105,38 +104,6 @@ export function Home(live: Live) {
       <Activity entries={activity} height={snapshot.height} />
     </main>
   );
-}
-
-function refund(listing: Listing, units: bigint) {
-  set({
-    ask: {
-      title: `Return ${plural(units, listing.symbol)}`,
-      button: 'Take back my JMC',
-      rows: [
-        ['Return', `${plural(units, listing.symbol)} (listing ${listing.id})`],
-        ['You get back', formatJmc(lockedPerUnit(listing) * units)],
-      ],
-      note: 'This listing expired, so the JMC locked behind it is yours to take back.',
-      call: calls.refund(listing.id, units),
-      cost: 0n,
-      next: () => '#/',
-    },
-  });
-}
-
-const STATES: Record<Entry['state'], string> = {
-  pending: 'Waiting for a miner',
-  included: 'In a block',
-  confirmed: 'Confirmed',
-  expired: 'Never included, nothing was spent',
-};
-
-export function status(entry: Entry, height: number): string {
-  if (entry.error) return `Refused: ${entry.error}`;
-  if (entry.state === 'included' && entry.block) {
-    return `In a block, ${Math.max(height - entry.block.height + 1, 1)} of ${CONFIRMATIONS} confirmations`;
-  }
-  return STATES[entry.state];
 }
 
 export function Activity(props: { entries: Entry[]; height: number }) {
@@ -150,7 +117,7 @@ export function Activity(props: { entries: Entry[]; height: number }) {
             <span>{entry.title}</span>
             <small>
               {status(entry, props.height)}
-              {entry.fee && `. Fee ${formatJmc(BigInt(entry.fee))}`}
+              {entry.fee && `. Fee ${formatIani(BigInt(entry.fee))}`}
             </small>
           </li>
         ))}
@@ -162,7 +129,7 @@ export function Activity(props: { entries: Entry[]; height: number }) {
 export function Receive({ account }: Live) {
   return (
     <Page title="Receive" back="#/">
-      <p>Show this to someone who is paying you JMC or giving you a token.</p>
+      <p>Show this to someone who is paying you IANI or giving you a token.</p>
       <QrCode link={{ page: 'pay', to: account.address }} label="Your address as a QR code" />
       <p class="address" data-testid="address">
         {account.address}
@@ -196,7 +163,7 @@ export function Pay(props: Live & { to?: string }) {
   const { snapshot } = props;
   const { to, field } = useAddress(props.to);
   const [text, setText] = useState('');
-  const amount = parseJmc(text);
+  const amount = parseIani(text);
   const error = !text
     ? null
     : amount === null
@@ -207,26 +174,13 @@ export function Pay(props: Live & { to?: string }) {
   return (
     <Page title="Pay" back="#/">
       {field}
-      <Field label="Amount in JMC" hint={`You have ${formatJmc(snapshot.balance)}`} error={error}>
+      <Field label="Amount in IANI" hint={`You have ${formatIani(snapshot.balance)}`} error={error}>
         <input inputMode="decimal" value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </Field>
       <button
         disabled={!to || !amount || !!error}
         onClick={() =>
-          set({
-            ask: {
-              title: `Pay ${formatJmc(amount!)}`,
-              button: `Pay ${formatJmc(amount!)}`,
-              rows: [
-                ['Amount', formatJmc(amount!)],
-                ['To', to!],
-              ],
-              note: 'Payments cannot be reversed.',
-              call: calls.pay(fromAddress(to!)!, amount!),
-              cost: amount!,
-              next: () => '#/',
-            },
-          })
+          set({ ask: asks.pay(to!, amount!) })
         }
       >
         Review
@@ -267,17 +221,6 @@ export function Shop({ snapshot, network }: Live) {
   );
 }
 
-/** Everything this seller has ever sold, handed over and refunded. */
-export function record(snapshot: Snapshot, seller: Uint8Array) {
-  const theirs = snapshot.listings.filter((l) => same(l.seller, seller));
-  const sum = (pick: (l: Listing) => bigint) => theirs.reduce((n, l) => n + pick(l), 0n);
-  return {
-    sold: sum((l) => l.sold),
-    redeemed: sum((l) => l.redeemed),
-    refunded: sum((l) => l.refunded),
-  };
-}
-
 export function Record(props: { snapshot: Snapshot; seller: Uint8Array }) {
   const r = record(props.snapshot, props.seller);
   return (
@@ -312,7 +255,6 @@ export function Goods(props: Live & { id: bigint }) {
   if (!listing) return <Missing what="There is no listing with that number on this network." />;
   const open = listing.expiresAt >= snapshot.height && left > 0n;
   const cost = units ? listing.price * units : null;
-  const locked = units ? lockedPerUnit(listing) * units : 0n;
   return (
     <Page title={listing.symbol} back="#/shop">
       <Ticket listing={listing} height={snapshot.height} spacing={network.spacing} />
@@ -331,28 +273,10 @@ export function Goods(props: Live & { id: bigint }) {
           <button
             disabled={cost === null}
             onClick={() =>
-              set({
-                ask: {
-                  title: `Buy ${plural(units!, listing.symbol)}`,
-                  button: `Pay ${formatJmc(cost!)}`,
-                  rows: [
-                    ['Buy', `${plural(units!, listing.symbol)} (listing ${listing.id})`],
-                    ['Each one gets you', listing.redeemsFor],
-                    ['Seller', who(listing.seller)],
-                    ['You pay', formatJmc(cost!)],
-                    ['Seller gets now', formatJmc(cost! - locked)],
-                    ['Locked until handover', formatJmc(locked)],
-                    ['Use it within', span(listing.expiresAt - snapshot.height + 1, network.spacing)],
-                  ],
-                  note: `If the seller never hands it over, you can take back ${formatJmc(locked)} after it expires. The rest is not refundable.`,
-                  call: calls.buy(listing.id, units!),
-                  cost: cost!,
-                  next: () => '#/',
-                },
-              })
+              set({ ask: asks.buy(listing, units!, snapshot.height, network) })
             }
           >
-            {cost === null ? 'Buy' : `Buy for ${formatJmc(cost)}`}
+            {cost === null ? 'Buy' : `Buy for ${formatIani(cost)}`}
           </button>
         </>
       ) : (
@@ -382,20 +306,7 @@ export function Give(props: Live & { id: bigint }) {
       <button
         disabled={!to || !units}
         onClick={() =>
-          set({
-            ask: {
-              title: `Give ${plural(units!, listing.symbol)}`,
-              button: 'Give it',
-              rows: [
-                ['Give', `${plural(units!, listing.symbol)} (listing ${listing.id})`],
-                ['To', to!],
-              ],
-              note: 'They can use it, pass it on or refund it. You cannot take it back.',
-              call: calls.send(listing.id, fromAddress(to!)!, units!),
-              cost: 0n,
-              next: () => '#/',
-            },
-          })
+          set({ ask: asks.give(listing, to!, units!) })
         }
       >
         Review
@@ -420,27 +331,13 @@ export function Use(props: Live & { id: bigint }) {
       />
       <p class="notice">
         <strong>Only do this at the counter.</strong> Once you place the order, the seller can
-        collect the locked JMC.
+        collect the locked IANI.
       </p>
       {field}
       <button
         disabled={!units}
         onClick={() =>
-          set({
-            ask: {
-              title: `Order ${plural(units!, listing.symbol)}`,
-              button: "I'm at the counter",
-              rows: [
-                ['Present', `${plural(units!, listing.symbol)} (listing ${listing.id})`],
-                ['You should receive', listing.redeemsFor],
-                ['From', who(listing.seller)],
-              ],
-              note: `If the seller doesn't answer, you can take the order back after ${span(network.window, network.spacing)}.`,
-              call: calls.present(listing.id, units!),
-              cost: 0n,
-              next: (hash) => `#/placing/${hash}/${listing.id}`,
-            },
-          })
+          set({ ask: asks.present(listing, units!, network) })
         }
       >
         Place the order
@@ -530,16 +427,7 @@ export function MyOrder(props: Live & { id: bigint }) {
         <button
           class="second"
           onClick={() =>
-            set({
-              ask: {
-                title: `Take back order ${order.id}`,
-                button: 'Take it back',
-                rows: [['Returns to you', plural(order.units, listing?.symbol ?? '')]],
-                call: calls.cancel(order.id),
-                cost: 0n,
-                next: () => '#/',
-              },
-            })
+            set({ ask: asks.takeBack(order, listing?.symbol ?? '') })
           }
         >
           Take the order back

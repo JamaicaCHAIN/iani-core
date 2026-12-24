@@ -1,4 +1,4 @@
-# JamWallet and the counter
+# LIGNUM and the counter
 
 A web page for buying, giving and redeeming goods tokens, and for selling them. Buyers and sellers use the same page; sellers open the **Counter** tab.
 
@@ -29,7 +29,7 @@ Open the `https://` address it prints. The phone's camera can then scan codes li
 
 **On the same Wi-Fi.** Run `npm start -- --host 0.0.0.0` and open `http://COMPUTER_IP:8080` on the phone. Browsers block live scanning on pages without https, so take a photo of the code or use the phone's camera app. Anyone on that Wi-Fi can open the page, and someone who controls the Wi-Fi could change it, so use this only on a network you trust.
 
-## Get some test JMC
+## Get some test IANI
 
 Mine to the wallet's address, found under **Receive**, or send it some from a node that mines:
 
@@ -37,7 +37,7 @@ Mine to the wallet's address, found under **Receive**, or send it some from a no
 iani-node wallet --key-file miner.key pay WALLET_ADDRESS 1
 ```
 
-Sellers need a little JMC too, because each step costs a small fee. Letting a seller pay the customer's fee comes later.
+Sellers need a little IANI too, because each step costs a small fee. Letting a seller pay the customer's fee comes later.
 
 ## A sale
 

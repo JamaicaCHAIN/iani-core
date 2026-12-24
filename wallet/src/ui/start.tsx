@@ -14,7 +14,7 @@ export function Welcome() {
   return (
     <main class="welcome">
       <img src="./icon.svg" alt="" width="72" height="72" />
-      <h1>JamWallet</h1>
+      <h1>LIGNUM</h1>
       <p>Buy a plate of food, show your code, eat. Your keys stay on this device.</p>
       <button onClick={() => setStep('create')}>Make a new wallet</button>
       <button class="second" onClick={() => setStep('restore')}>

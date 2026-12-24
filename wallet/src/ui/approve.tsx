@@ -2,9 +2,10 @@
 // the amounts, the fee and who pays it.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatJmc } from '../amount.ts';
+import { formatIani } from '../amount.ts';
+import type { Ask } from '../asks.ts';
 import { go, networkName } from './parts.tsx';
-import { explain, quoteFee, send, set, useStore, type Ask } from './store.ts';
+import { explain, quoteFee, send, set, useStore } from './store.ts';
 
 export function Approve({ ask }: { ask: Ask }) {
   const { network, snapshot } = useStore();
@@ -32,7 +33,7 @@ export function Approve({ ask }: { ask: Ask }) {
   // forgotten, along with the counter that stops old transactions replaying.
   const short =
     fee !== null && snapshot && ask.cost + fee >= snapshot.balance
-      ? `You need a little more than ${formatJmc(ask.cost + fee)} and have ${formatJmc(snapshot.balance)}.`
+      ? `You need a little more than ${formatIani(ask.cost + fee)} and have ${formatIani(snapshot.balance)}.`
       : '';
 
   const approve = async () => {
@@ -41,7 +42,7 @@ export function Approve({ ask }: { ask: Ask }) {
     try {
       const hash = await send(ask);
       set({ ask: null });
-      go(ask.next(hash));
+      go('#' + ask.next(hash));
     } catch (e) {
       setError(explain(e));
       setBusy(false);
@@ -50,7 +51,7 @@ export function Approve({ ask }: { ask: Ask }) {
 
   const rows: [string, string][] = [
     ...ask.rows,
-    ['Fee, paid by you', fee === null ? '…' : formatJmc(fee)],
+    ['Fee, paid by you', fee === null ? '…' : formatIani(fee)],
     ['Network', network ? networkName(network) : '…'],
   ];
   return (

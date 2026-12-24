@@ -1,4 +1,4 @@
-# JamWallet logo
+# LIGNUM logo
 
 The J bird is the doctor bird, Jamaica's national bird. Its bill, body and two long tail streamers make a J. The wing and tail repeat in fading steps, like a wingbeat too fast to see.
 
@@ -46,4 +46,4 @@ Copy `app/` into the Expo project's `assets/`, then in `app.json`:
 }
 ```
 
-The PNG files are drawn from the SVG files. If the logo changes, change both, and the copies in `wallet/public/`.
+The PNG files are drawn from the SVG files. If the logo changes, change both, and the copies in `wallet/public/` and `mobile/assets/`. The moving bird in `mobile/src/ui/bird.tsx` has the same drawing.

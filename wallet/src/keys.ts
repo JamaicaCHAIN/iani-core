@@ -56,7 +56,7 @@ export interface Account {
 }
 
 /**
- * The same key `jamaica-node key inspect --scheme ed25519` derives from the
+ * The same key `iani-node key inspect --scheme ed25519` derives from the
  * phrase. The SDK stretches the phrase's entropy, not its text as BIP39 does.
  */
 export function accountFrom(entropy: Uint8Array): Account {

@@ -26,6 +26,7 @@ This repository holds the whitepaper, the consensus rules, a reference chain tha
 | [`wallet`](wallet) | LIGNUM and the seller's counter, for a phone browser |
 | [`tools/reference.py`](tools/reference.py) | Second implementation of the coin schedule and difficulty, used to check the first |
 | [`vectors`](vectors) | Test vectors both implementations must match |
+| [`mobile`](mobile) | [LIGNUM as an Android app](docs/jamwallet-app.md) |
 | [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [using LIGNUM](docs/jamwallet.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
 
 Getting started

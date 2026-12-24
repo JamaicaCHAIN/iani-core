@@ -42,6 +42,23 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            wallet/package-lock.json
+            mobile/package-lock.json
+      # The app shares the web page's code, so its types need both.
+      - run: npm ci
+        working-directory: wallet
+      - run: npm ci && npm run check
+        working-directory: mobile
+
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -64,8 +81,6 @@ jobs:
         working-directory: wallet
       - run: npm run test:e2e
         working-directory: wallet
-        env:
-          JAMAICA_NODE: ${{ github.workspace }}/target/release/iani-node
       - uses: actions/upload-artifact@v4
         if: always()
         with:

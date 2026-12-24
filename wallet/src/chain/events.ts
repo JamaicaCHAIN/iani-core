@@ -35,7 +35,7 @@ function dispatchError(r: Reader): string {
     }
     case 7:
       r.u8();
-      return 'There is not enough JMC in the account.';
+      return 'There is not enough IANI in the account.';
     case 8:
     case 9:
     case 14:

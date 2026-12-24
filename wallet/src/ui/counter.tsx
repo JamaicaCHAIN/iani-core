@@ -1,13 +1,16 @@
 // The seller's side: list something, see orders come in, confirm a handover.
 
 import { useState } from 'preact/hooks';
-import { formatJmc, parseJmc, parseUnits } from '../amount.ts';
+import { formatIani, parseIani, parseUnits } from '../amount.ts';
+import * as asks from '../asks.ts';
+import { COIN_NAMES } from '../chain/calls.ts';
 import { utf8 } from '../chain/codec.ts';
-import { lockedPerUnit, type Order } from '../chain/node.ts';
+import { lockedPerUnit } from '../chain/node.ts';
 import { check, type Proof } from '../links.ts';
-import { Field, Page, QrCode, same, span, Ticket, useClock, who } from './parts.tsx';
-import { calls, set, useStore } from './store.ts';
-import { Activity, find, Record, type Live } from './wallet.tsx';
+import { find } from '../words.ts';
+import { Field, Page, QrCode, same, Ticket, useClock, who } from './parts.tsx';
+import { set, useStore } from './store.ts';
+import { Activity, Record, type Live } from './wallet.tsx';
 
 export function Counter({ snapshot, network, account }: Live) {
   const { activity } = useStore();
@@ -78,7 +81,7 @@ export function MyListing(props: Live & { id: bigint }) {
         <dt>Still owed to customers</dt>
         <dd>{outstanding.toString()}</dd>
         <dt>Locked, yours on handover</dt>
-        <dd>{formatJmc(listing.escrow)}</dd>
+        <dd>{formatIani(listing.escrow)}</dd>
         <dt>Left to sell</dt>
         <dd>{left.toString()}</dd>
       </dl>
@@ -108,48 +111,30 @@ export function NewListing({ snapshot, network }: Live) {
 
   const errors = {
     symbol:
-      symbol === 'JMC'
-        ? 'JMC is the coin. Choose another name.'
+      COIN_NAMES.includes(symbol)
+        ? `${symbol} is a name for the coin. Choose another.`
         : symbol && !/^[A-Z0-9]+$/.test(symbol)
           ? 'Use letters and digits only.'
           : null,
     text:
       utf8(text.trim()).length > MAX_TEXT ? `Shorten it to ${MAX_TEXT} characters or fewer.` : null,
-    price: price && !parseJmc(price) ? 'Write an amount like 2 or 0.5.' : null,
+    price: price && !parseIani(price) ? 'Write an amount like 2 or 0.5.' : null,
     units: units && !parseUnits(units) ? 'Write a whole number.' : null,
   };
   const ready =
-    symbol && text.trim() && parseJmc(price) && parseUnits(units) && !Object.values(errors).some(Boolean);
+    symbol && text.trim() && parseIani(price) && parseUnits(units) && !Object.values(errors).some(Boolean);
 
   const review = () => {
     const blocks = Math.min(Math.ceil(length / network.spacing), MAX_LIFETIME);
     const listing = {
       symbol,
       redeemsFor: text.trim(),
-      price: parseJmc(price)!,
+      price: parseIani(price)!,
       upfrontBps: upfront * 100,
       maxUnits: parseUnits(units)!,
       expiresAt: BigInt(snapshot.height + blocks),
     };
-    const locked = lockedPerUnit(listing);
-    set({
-      ask: {
-        title: `List ${symbol}`,
-        button: 'Put it on sale',
-        rows: [
-          ['Sell', `${units} ${symbol}`],
-          ['Each one gets the buyer', listing.redeemsFor],
-          ['Price each', formatJmc(listing.price)],
-          ['You get at sale', formatJmc(listing.price - locked)],
-          ['You get on handover', formatJmc(locked)],
-          ['Open for', span(blocks, network.spacing)],
-        ],
-        note: 'The price and the promise can never be changed. JMC can rise or fall, and you still owe whatever you have sold.',
-        call: calls.list(listing),
-        cost: 0n,
-        next: () => '#/counter',
-      },
-    });
+    set({ ask: asks.list(listing, blocks, network.spacing) });
   };
 
   return (
@@ -166,7 +151,7 @@ export function NewListing({ snapshot, network }: Live) {
         <input value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </Field>
       <div class="pair">
-        <Field label="Price in JMC" error={errors.price}>
+        <Field label="Price in IANI" error={errors.price}>
           <input inputMode="decimal" value={price} onInput={(e) => setPrice(e.currentTarget.value)} />
         </Field>
         <Field label="How many" error={errors.units}>
@@ -186,7 +171,7 @@ export function NewListing({ snapshot, network }: Live) {
           onInput={(e) => setUpfront(Number(e.currentTarget.value))}
         />
       </Field>
-      <Field label="Open for" hint="Shorter is safer for you, because the price of JMC moves.">
+      <Field label="Open for" hint="Shorter is safer for you, because the price of IANI moves.">
         <select value={length} onChange={(e) => setLength(Number(e.currentTarget.value))}>
           {LENGTHS.map(([label, seconds]) => (
             <option value={seconds} key={seconds}>
@@ -255,7 +240,7 @@ export function CheckOrder(props: Live & { id: bigint; proof: Proof | null }) {
           <code>{who(order.holder)}</code>
         </dd>
         <dt>You will receive</dt>
-        <dd>{formatJmc(lockedPerUnit(listing) * order.units)}</dd>
+        <dd>{formatIani(lockedPerUnit(listing) * order.units)}</dd>
         <dt>Confirmations</dt>
         <dd>{Math.max(depth, 1)}</dd>
       </dl>
@@ -267,46 +252,14 @@ export function CheckOrder(props: Live & { id: bigint; proof: Proof | null }) {
       {verdict !== 'wrong' && (
         <button
           class={verdict === 'good' ? '' : 'second'}
-          onClick={() => confirm(order, listing.symbol, lockedPerUnit(listing) * order.units)}
+          onClick={() => set({ ask: asks.handOver(order, listing) })}
         >
           {verdict === 'good' ? 'Food handed over' : 'Hand over without checking'}
         </button>
       )}
-      <button class="plain" onClick={() => decline(order, listing.symbol)}>
+      <button class="plain" onClick={() => set({ ask: asks.decline(order, listing.symbol) })}>
         I can't serve this order
       </button>
     </Page>
   );
-}
-
-function confirm(order: Order, symbol: string, paid: bigint) {
-  set({
-    ask: {
-      title: `Hand over order ${order.id}`,
-      button: 'Yes, they have it',
-      rows: [
-        ['Handed over', `${order.units} ${symbol}`],
-        ['To', who(order.holder)],
-        ['You receive', formatJmc(paid)],
-      ],
-      note: 'Only confirm once the customer has the goods. This cannot be undone.',
-      call: calls.fulfil(order.id),
-      cost: 0n,
-      next: () => '#/counter',
-    },
-  });
-}
-
-function decline(order: Order, symbol: string) {
-  set({
-    ask: {
-      title: `Decline order ${order.id}`,
-      button: 'Give it back',
-      rows: [['Returns to customer', `${order.units} ${symbol}`]],
-      note: 'They get their token back and can use it another time.',
-      call: calls.cancel(order.id),
-      cost: 0n,
-      next: () => '#/counter',
-    },
-  });
 }
