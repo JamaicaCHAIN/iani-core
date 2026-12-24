@@ -70,7 +70,10 @@ export async function look(seen: Seen, now: Now, blocks: Blocks): Promise<Seen> 
       const hash = await blocks.hashAt(height);
       if (!hash) return null;
       // A block the node has dropped can't be read. The balance is still right.
-      const events = await blocks.events(hash).catch(() => null);
+      const events = await blocks.events(hash).catch((error: Error) => {
+        if (/reach the node/.test(error.message)) throw error;
+        return null;
+      });
       const found = events ? incoming(events, now.me, sells) : [];
       return {
         block: { height, hash },
