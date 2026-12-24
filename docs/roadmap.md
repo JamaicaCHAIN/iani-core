@@ -74,8 +74,17 @@ Depends on: wallet
 Goal: People across Jamaica run it without us.
 Exit: 60 days of public operation, the last 30 without a critical fault; at least 20 independent miners in five parishes.
 
-### testnet — Open network
+### private — Private payments
 Depends on: node, wallet
+- `L:spike:sec` Run Zcash's Orchard library alone: licence, proof time on a cheap phone, checking time on an old desktop.
+- `L:feature:chain` A pool of private coins in place of public accounts, with mining rewards paid into it.
+- `M:feature:chain` Count blocks and fees by weight, with a separate limit on proof checking time.
+- `L:feature:sec` Wallet keys, scanning, proofs and viewing keys.
+- `M:feature:money` Buying goods from the private pool without showing the buyer.
+- `M:test:chain` Try to create coins, spend one twice, and link payments.
+
+### testnet — Open network
+Depends on: node, wallet, private
 - `M:test:chain` Attack drills: rented hash power, bad clocks, network splits.
 - `M:feature:sdk` JavaScript SDK and a checkout button for websites (JamPay).
 - `S:docs:docs` Workshop kit for schools and community centres.

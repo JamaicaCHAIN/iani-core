@@ -1,782 +1,1241 @@
-# IANI
-
-**A proof-of-work network ordinary computers can mine, and tokens for real everyday goods**
-
-Whitepaper v2.3, revised December 24, 2026
-
-This paper is the source of truth for what IANI is and how it is meant to work. Where another document in this repository disagrees with it, this paper wins. Where the code disagrees with it, one of the two has a bug. Nothing here is a launch announcement, an offer to sell anything, or a promise about price. No public network exists yet, and coins on any network built from this repository are worth nothing.
-
-Each part of the design is in one of four states:
-
-| Label | Meaning |
-|---|---|
-| **Built** | Implemented and tested in this repository |
-| **Decided** | Chosen, and changed only by editing this paper |
-| **Proposed** | The current default, still to be tested or measured |
-| **Later** | Worth studying, not on the path to a first network |
-
-## Contents
-
-1. [Mission and principles](#1-mission-and-principles)
-2. [System overview](#2-system-overview)
-3. [Consensus and mining](#3-consensus-and-mining)
-4. [Monetary policy](#4-monetary-policy)
-5. [Goods tokens](#5-goods-tokens)
-6. [Accounts, transactions and fees](#6-accounts-transactions-and-fees)
-7. [Implementation](#7-implementation)
-8. [LIGNUM and applications](#8-lignum-and-applications)
-9. [Getting and exchanging IANI](#9-getting-and-exchanging-iani)
-10. [SDKs and other networks](#10-sdks-and-other-networks)
-11. [Data sovereignty and Midnight](#11-data-sovereignty-and-midnight)
-12. [Infrastructure sovereignty](#12-infrastructure-sovereignty)
-13. [Community distribution](#13-community-distribution)
-14. [Governance, upgrades and forks](#14-governance-upgrades-and-forks)
-15. [Law and personal data](#15-law-and-personal-data)
-16. [Security and launch gates](#16-security-and-launch-gates)
-17. [Roadmap](#17-roadmap)
-18. [Open questions](#18-open-questions)
-19. [Conclusion](#19-conclusion)
-20. [Appendix A. What we derive from other chains](#appendix-a-what-we-derive-from-other-chains)
-21. [References](#references)
+# IANI: A Decentralized Digital Infrastructure for Everyone's Economic Future
 
 ## Abstract
 
-IANI, said "I an' I", is an independent Layer 1 blockchain secured by proof of work that favours ordinary CPUs. Its native coin has the same name and is created only by mining. There is no premine, founder share, presale or stake requirement, and the price floats.
+This white paper introduces IANI, said "I an' I", a modified Bitcoin-based blockchain infrastructure designed to accelerate digital transformation and give people everywhere an equal place in the digital economy. It includes:
 
-On top of IANI, any seller can issue **goods tokens**: tradable claims on real everyday things, such as a plate of jerk chicken or a bag of apples. A goods token moves as freely as a memecoin, but every unit has IANI locked behind it. When the seller hands over the food, the token is burned and the seller is paid. If the listing expires first, the holder takes the locked IANI back.
+- Proof of work that ordinary computers can mine
+- Payments that are private for everyone
+- A base for a decentralized web
+- Cultural heritage preservation
+- Tokens that can be redeemed for real, everyday goods
 
-People use the network through LIGNUM, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no IANI to eat. Private eligibility proofs come later through Midnight, an external privacy network. IANI does not depend on it, or on any other chain, exchange, bank or company.
+IANI is the name of the network and of its coin. It comes from the Rastafari "I and I", which speaks of people as one.
 
-The project puts Jamaica first through access, education and local commerce, and stays open to everyone. It should keep working after the people who started it are gone.
+## Table of Contents
 
-### Names
+- [Founding Declaration](#founding-declaration)
+- [1. Introduction](#1-introduction)
+- [2. Technical Architecture](#2-technical-architecture)
+- [3. Key Features](#3-key-features)
+- [4. Economic Model](#4-economic-model)
+- [5. Security Considerations](#5-security-considerations)
+- [6. Governance](#6-governance)
+- [7. Technical Specifications](#7-technical-specifications)
+- [8. Future Development](#8-future-development)
+- [9. Conclusion](#9-conclusion)
+- [References](#references)
+- [Appendix](#appendix)
 
-IANI is the name of the network, its coin and the coin's ticker (**Decided**). It is said "I an' I" and comes from the Rastafari "I and I", which speaks of people as one [[64]](#references). Where the difference matters, this paper says "the network" or "the coin". Until December 24, 2026 the network was called JamaicaCHAIN, the coin JMC and the wallet JamWallet.
+## Founding Declaration
 
-## 1. Mission and principles
+This is the declaration IANI began from, written on December 1, 2024, when the project was called JamaicaChain. Its words are kept exactly as they were.
 
-The 2024 manifesto called for technological independence, protection of Jamaican culture, equal access to the digital economy and a voice for all fourteen parishes [[1]](#references). That mission stands. The means have changed: accessible mining replaces delegated stake, and voluntary distribution replaces fixed allocations to a team and a public sale.
-
-1. **Founder independence.** Anyone can inspect, build and run the protocol. Founders have no special power to mint, seize, pause, upgrade or produce blocks.
-2. **Jamaica first, not Jamaica only.** Local ownership comes from access, training and funding. Consensus never checks where someone is.
-3. **No stake barrier.** Mining does not require buying or locking IANI.
-4. **Self-custody.** People hold their own keys. No service in the middle can become mandatory.
-5. **Fixed, public money rules.** Issuance is part of consensus, and only a public rule change that node operators choose to run can alter it.
-6. **Use before speculation.** Wallets, meals, merchants and education matter whatever IANI trades at.
-7. **Privacy by design.** Names, identity documents, home addresses, location history and private agreements never go on the public ledger.
-8. **Explicit trust.** Anything that depends on a seller, a payment provider, another chain or a proof system says so, and says what happens when it fails.
-9. **Decentralisation is not an exemption.** The protocol and the businesses built on it have different responsibilities, and businesses still follow the law.
-
-### Three kinds of sovereignty
-
-| Pillar | What a person gets | How |
-|---|---|---|
-| Economic | Hold and exchange value without asking permission | IANI, goods tokens, self-custody, open commerce |
-| Data | Prove what is needed and disclose nothing else | Data kept on the user's device, selective disclosure, Midnight proofs |
-| Infrastructure | Run the systems they rely on | Independent nodes, open SDKs, verifiable releases, community mirrors |
-
-The network does not claim absolute anonymity, guaranteed uptime or independence from internet providers and electricity.
-
-### Out of scope
-
-Homes, land, vehicles, company shares and other titled property are out of scope (**Decided**). They need courts, registries and legal wrappers. A plate of food needs a cook. An earlier concept built on tokenized property has been set aside.
-
-## 2. System overview
-
-| Part | What it does | Who controls it |
-|---|---|---|
-| IANI | The coin, goods tokens, blocks, consensus | Independent miners and full nodes |
-| LIGNUM | Keys, signing, payments, presenting tokens, discovery | The user; replaceable software |
-| Seller page | Listing goods, confirming handovers | Each seller |
-| JamExplorer | Blocks, transactions, tokens and seller records | Anyone who runs an indexer |
-| JamPay | Checkout button and SDK for websites | Merchants and their customers |
-| Sovereignty | The wider set of applications and chain-neutral SDKs built around the chain | Independent developers and users |
-| JamExchange, JamAnchors | Optional conversion between IANI and other money | Separately operated and authorised businesses |
-| Community Fund | Airdrops, education, equipment | Independent stewards, using money they hold |
-
-JamPay, JamExchange and JamAnchors are working names. None of the parts below the first row has authority over consensus. If every one of them disappeared, a person with a node and a key could still send IANI and redeem a token.
+The declaration speaks of a genesis block and a launch, but neither has happened yet. IANI has no genesis block today. It will be created when the public network starts.
 
 ```text
-   Buyers, sellers, sponsors, developers
-                    |
-   LIGNUM   Seller page   JamExplorer   JamPay
-                    |
-        SDKs and public node interfaces
-                    |
-   +----------------+-----------------+
-   |                                  |
- IANI                         Optional outside services
- RandomX proof of work        Midnight proofs
- IANI and goods tokens        Exchanges and cash services
- Independent nodes            Other chains
+██████████████████████████
+  ██                          ██
+██      ████████    ████████    ██
+██      ██ ○○ ██    ██ ○○ ██    ██
+██      ████████    ████████    ██
+██          ████████████        ██
+██            ██████            ██
+██          ██▀▀▀▀██           ██
+  ██      ████████████       ██
+    ██     ▄▄▄▄▄▄▄▄     ██
+      ██              ██
+        ████████████████
 ```
 
-### What we derive from other chains
+**December 1, 2024**
 
-The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-chains) covers each chain in full.
+> In the digital dawn of our nation's future, we establish JamaicaChain not merely as a blockchain, but as a declaration of Jamaica's technological independence. For too long have our artists lost their rightful claims to their creations, our people paid excessive fees to move their own money, and our cultural heritage remained vulnerable to the tides of time.
+>
+> We hold these truths to be self-evident: that all Jamaicans deserve equal access to the digital economy, that our culture is our strength, and that technology should serve the people, not control them.
+>
+> Through this genesis block, we lay the foundation for:
+> - A future where every parish has a voice
+> - A system where artists truly own their creations
+> - An economy where value flows freely within our shores
+> - A platform where our culture is preserved eternally
+> - A network built by Jamaicans, for Jamaicans
+>
+> Let it be known that on this day, we did not simply launch a blockchain - we ignited a digital revolution. From Port Royal to Portland, from Kingston to Montego Bay, this network shall stand as testament to Jamaica's innovation, preservation of our cultural sovereignty, and our unwavering march toward a digital future of our own design.
+>
+> For our artists, for our people, for our future.
+>
+> Out of many blocks, one chain.  
+> One people, one chain, one destiny.
+>
+> Created by Ethan  
+> In the spirit of Marcus Garvey's vision of self-reliance  
+> And Bob Marley's dream of unity  
+> We move forward, unstoppable  
+> 🇯🇲
 
-| Network | What IANI takes | What it leaves |
-|---|---|---|
-| Bitcoin | Permissionless mining, independent verification, predictable issuance, public improvement proposals | Hardware-specialised mining |
-| Monero | RandomX and a mining community built on ordinary computers [[2]](#references) [[3]](#references) | Default shielded transfers |
-| Bitcoin Cash | ASERT difficulty adjustment [[4]](#references) | Large blocks at launch |
-| Zcash | Slow-start issuance [[5]](#references) | Founder reward |
-| Ethereum | Token interfaces, readable signing, contract tooling as a later option [[6]](#references) | Proof of stake, fee burning |
-| Polkadot | A Rust SDK for building a standalone chain [[7]](#references) | Relay chain, DOT staking, token voting |
-| Cardano | Written design reasons, money rules checked against independent models [[8]](#references) | Unspent-output accounting, stake pools |
-| Avalanche | Special-purpose networks, if ever needed [[9]](#references) | Several chains at launch |
-| TRON | Simple payments and one common token format [[10]](#references) | Elected block producers |
-| Stellar | Claimable balances and cash-service interfaces [[11]](#references) [[12]](#references) | Pre-issued supply |
-| XRP Ledger | Routing trades through a native coin when it is cheaper [[13]](#references) | Trusted validator lists |
-| Sui | Sponsored fees, simple sign-in, assets as objects, several actions in one step [[14]](#references) [[15]](#references) | Stake-based consensus |
-| Polygon and Agglayer | One payment flow over many providers; limiting bridge damage [[16]](#references) [[17]](#references) | POL, shared settlement |
-| Midnight | Private inputs with public proofs [[18]](#references) | Federated block production, NIGHT and DUST |
+## 1. Introduction
 
-These networks' security and economics do not carry over, and naming them does not imply a partnership.
+### 1.1 Vision
 
-## 3. Consensus and mining
+IANI aims to create a robust digital infrastructure that powers the transition into a blockchain economy while preserving unique cultural identities and fostering financial inclusion.
 
-### 3.1 Parameters
+It rests on three kinds of sovereignty:
 
-| Parameter | Value | State |
-|---|---|---|
-| Consensus | Nakamoto-style proof of work | Decided |
-| Hash function | RandomX, unmodified reference implementation | Decided |
-| Chain choice | Most total valid work, never block count | Decided |
-| Exact tie in work | The lower hash wins, so all nodes agree | Decided |
-| Block interval | 120 seconds on average | Proposed |
-| Difficulty | ASERT, adjusted every block, 12-hour half-life | Proposed |
-| Timestamp floor | Later than the parent block | Proposed |
-| Timestamp ceiling | At most 600 seconds ahead of the checking node's clock | Proposed |
-| RandomX key | Id of an earlier block; changes every 2,048 blocks after a 64-block delay | Proposed |
-| Mining reward maturity | 100 blocks, about 200 minutes | Proposed |
-| Block size | At most 1 MiB, plus a separate execution limit on the networked node | Proposed |
-| Empty blocks | Valid | Decided |
-| Finality | Probabilistic; more confirmations lower the risk but never remove it | Decided |
+- **Economic sovereignty.** Independently control and exchange value.
+- **Data sovereignty.** Prove rights and eligibility without unnecessary disclosure.
+- **Infrastructure sovereignty.** Participate in operating the systems people rely on.
 
-The lab chain implements every row except the separate execution limit (**Built**). The networked node charges for execution using placeholder costs until they are measured. There is no finality vote, because a vote needs a fixed set of voters. Section 3.6 lists where the networked node differs.
+### 1.2 Background
 
-A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header and nonce, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
+The evolution of digital currency and blockchain technology represents a four-decade journey of innovation, from which IANI draws key foundational principles:
 
-### 3.2 Why RandomX
+#### 1.2.1 Historical Foundations
 
-RandomX is designed around what general-purpose processors do well. Miners can use a fast mode needing about 2,080 MiB of shared memory, while nodes can verify in a light mode using 256 MiB. Both give the same result [[2]](#references). This keeps a household desktop useful. It does not make every CPU equal, make mining profitable or rule out specialised hardware forever.
+**Digital Privacy and Authentication (1983)**
 
-### 3.3 Difficulty
+David Chaum's groundbreaking work on blind signatures established the foundational cryptographic techniques that enable modern blockchain privacy. IANI's identity management system builds upon these principles: a person can prove what is needed without revealing who they are.
 
-ASERT sets each target from how far the chain is ahead of or behind schedule since block 1, using integer arithmetic only [[4]](#references). At the 12-hour candidate setting, falling 12 hours behind makes mining twice as easy. Before a public testnet, the 6, 12, 24 and 48-hour settings are compared under sudden changes from 0.1x to 10x hash power, dishonest clocks and network splits. No difficulty rule creates blocks if everybody stops mining.
+**Digital Currency Pioneers (1996)**
 
-### 3.4 Who does what
+E-gold demonstrated the first successful implementation of digital currency backed by physical assets, processing billions in transactions during its peak. While E-gold ultimately faced regulatory challenges, and could be stopped because one company ran it, it provided valuable lessons that inform IANI's approach to:
 
-- **Miners** propose blocks and earn the block reward and fees.
-- **Full nodes** check every rule and relay valid blocks. They earn nothing for this, and they are what stops a dishonest miner from printing coins.
-- **Light clients** check headers and proofs, with their limits shown to the user.
+- Secure asset backing mechanisms, with IANI locked behind every goods token
+- Having no company in charge and no central reserve to seize
+- Rules that anyone can check, instead of an operator's books
 
-Anyone in the world can do any of these without identity papers, membership or a stake. Someone mining in Florida follows the same rules as someone mining in Kingston. Independent pools and pool-free designs such as P2Pool are encouraged [[19]](#references), and no official pool should control the network. Published figures on parishes, nodes and mining concentration are estimates, never consensus facts.
+**Decentralized Consensus Innovation (1998)**
 
-### 3.5 Capacity
+Nick Szabo's Bit Gold proposed the first decentralized digital currency system using proof-of-work, predating Bitcoin. IANI adapts several key concepts from Bit Gold:
 
-Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. A 250-byte transaction gives roughly 35 transactions a second by size alone. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
+- The importance of unforgeable costliness
+- Secure property titles (applied to goods and cultural assets)
+- Decentralized consensus mechanisms (modified for household computers)
 
-Adaptive block sizes, payment channels and rollups are **Later**, and only if sustained demand justifies them.
+#### 1.2.2 Modern Context
 
-### 3.6 Lab chain and networked node
+As blockchain technology reshapes the global financial landscape, communities everywhere stand at a crucial junction. By building on these historical foundations while introducing accessible mining, redeemable goods and cultural preservation mechanisms, IANI creates a bridge between:
 
-Both chains share the coin schedule, difficulty and goods-token rules. They differ in two places:
+- Traditional blockchain principles
+- Modern financial requirements
+- Unique cultural heritage
+- Community structures
 
-| Rule | Lab chain | Networked node |
-|---|---|---|
-| Exact tie in work | Lower block id | Lower hash of the proof-of-work seal, which the node knows sooner |
-| Transaction that fails | Makes its block invalid; no fee is paid | Its changes are undone; the fee is still paid, which stops free spam |
+#### 1.2.3 Concepts Adapted from Other Networks
 
-Each network ships its first block as a fixed file (**Decided**). Different computers can compile the same rules to slightly different bytes, which would otherwise put them on separate chains.
+IANI has its own consensus, coin and rules, but it did not begin from nothing. The objective is to adopt proven design patterns without reproducing an entire existing blockchain.
 
-## 4. Monetary policy
+Three convictions decide what is taken:
 
-### 4.1 Supply
+- **Work over wealth.** Power over the network is earned by doing work that anyone can do. It is not bought by holding coins.
+- **Rules over rulers.** What can be written as a rule and checked by everyone should not depend on trusting someone.
+- **Use over speculation.** A coin is worth having when it can get a person something real, such as a plate of food.
 
-| Property | Value |
+They stand on these principles:
+
+- **No stake barrier.** Mining does not require purchasing or immobilizing IANI.
+- **Founder independence.** Anyone may independently implement, inspect, verify and run the protocol. Founders have no exclusive minting, seizure, upgrade or block-production privilege.
+- **Real utility before speculation.** Wallets, redeemable goods, merchant services and independently useful education are priorities regardless of IANI's market price.
+
+| Network | Lesson |
 |---|---|
-| Coin | IANI |
-| Smallest unit | 1 IANI = 100,000,000 atomic units |
-| Everyday unit | 1 IANI = 1,000 iyah, so 1 iyah = 100,000 atomic units |
-| Supply at genesis | 0 |
-| Only source of new coins | Block rewards |
-| Full block reward | 250 IANI |
-| Slow start | Reward rises linearly over the first 43,200 blocks, about 60 days |
-| Halving | Every 2,000,000 blocks, about 7.61 years |
-| Total ever issued under this schedule | 994,600,124.69979200 IANI |
-| Hard ceiling | 1,000,000,000 IANI |
-| Founder, team or treasury share | None |
-| Fees | 100% to the miner of the block |
+| Bitcoin | Permissionless work, independent rule verification, predictable issuance and public improvement proposals |
+| Monero | General-purpose CPU-oriented RandomX mining and community-operated miners |
+| Zcash | Shielded payments, viewing keys and a slow start to mining rewards |
+| Bitcoin Cash | Scaling disagreements can produce permanent forks; adaptive capacity and ASERT are researched precedents |
+| Ethereum | General-purpose execution, composable asset standards, wallet authentication, gas accounting and Layer 2 settlement |
+| Cardano | Explicit design rationale, rigorous engineering, documented governance and coordinated upgrades |
+| Polkadot | Rust SDK, FRAME runtime modules, pluggable consensus, interoperability standards |
+| XRP Ledger | Order books, AMMs and routing through intermediary liquidity assets |
+| Stellar | Anchors, payment-provider standards, cross-asset paths, claimable balances and asset-issuer controls |
+| TRON | Standard token interfaces, resource accounting and accessible payment UX |
+| Sui | Typed objects, programmable transaction blocks, isolated execution, sponsored fees, modern wallet UX and state economics |
+| Avalanche | Application-specific L1s and modular infrastructure |
+| Polygon | EVM-compatible payment network, integrated payment orchestration, modular chain architectures and bridge risk isolation |
+| Midnight | Programmable privacy, private/public state separation, selective disclosure, privacy-oriented dApp development |
 
-Zero genesis supply, mining as the only source and no founder share are **Decided** and **Built**. The numbers are **Proposed** and also built. Whether supply should be finite at all is an open question (section 4.4).
+The rest of this section says what each network does, and what IANI adapts from it.
 
-**Iyah** is the word for small amounts, so a patty at 0.5 IANI can be priced as "500 iyah". It is only a way of writing an amount. The chain counts in atomic units and knows nothing about it. The word is settled (**Decided**); the size of 1,000 to an IANI is **Proposed**, because nobody knows yet what everyday things will cost. Both words are written the same for any amount: 2 IANI, 500 iyah.
+**The foundation: who may write the ledger, and how money is made**
 
-The slow start limits the windfall for whoever hears about the network first. The gap between the schedule and the ceiling can never be minted by anyone.
+##### Bitcoin (2009)
 
-### 4.2 Formula
+Bitcoin is digital money with no company behind it. Miners compete to solve a puzzle about every ten minutes. The winner adds a block of payments to a public ledger and is paid in new bitcoin. Every node checks every block for itself and follows the chain with the most work. The reward halves every 210,000 blocks, so there will never be more than 21 million. Since 2017 it has measured blocks by weight: signatures, which are only needed to check a payment, count for a quarter of what other data does. It proved that strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
 
-For a block at height `h`, with genesis at height 0:
+**The idea:** trust can come from proof instead of permission. Strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
+
+IANI adapts:
+
+- Open mining, where the chain with the most total work wins
+- Full nodes that check every rule and are free to refuse a change
+- A public issuance schedule that halves, every 2,000,000 blocks
+- A 100-block wait before mined coins can be spent
+- Block weight, where the proofs and signatures count for a quarter of other data
+- Changes proposed and argued in public
+- Restraint about upgrades, and capacity counted by cost instead of bytes alone
+
+**Why:** nobody can print, freeze or confiscate money when nobody is in charge of it.
+
+Bitcoin's own puzzle now needs specialised machines, so IANI uses a different one.
+
+##### Monero (2014)
+
+Monero is private digital cash. Every payment hides three things. One-time addresses hide who received it. Ring signatures mix the real sender with 15 decoys. The amount is encrypted, with a proof that nothing was created. Privacy is on for everyone, so using it makes nobody stand out. Its mining algorithm, RandomX, runs small random programs that suit an ordinary processor, and a block arrives about every two minutes.
+
+**The idea:** a network belongs to the people who can afford to run it. If only factories can mine, only factories decide.
+
+IANI adapts:
+
+- RandomX, so that a laptop can mine
+- The two-minute block
+- Privacy for every payment, with no public option
+- Shared mining without a pool operator
+- A RandomX key that changes every 2,048 blocks
+- The small permanent reward, as one possible answer to how miners are paid in the far future
+
+**On privacy:** privacy belongs to everyone or it protects no one. If there were a public option, the few people who chose the private one would stand out.
+
+**Why:** a laptop should be able to earn IANI, so that the first way to get the coin is to take part.
+
+Instead of ring signatures, IANI hides the sender among every private coin on the network, not a group of 16.
+
+##### Zcash (2016)
+
+Zcash brought zero-knowledge proofs to money. Its shielded payments are encrypted, and a short proof shows that the sender had the coins, had not spent them before and created none. Nodes can check the proof without seeing who paid, who was paid or how much. Zcash also offers public addresses, so privacy there is a choice. Its mining rewards started near zero and grew over the first weeks, and part of the early rewards went to its founders.
+
+**The idea:** a fair launch is about time as well as rules. The first days of a network are when it is easiest to mine and fewest people have heard of it.
+
+IANI adapts:
+
+- Shielded coins and proofs as the way every payment works
+- Viewing keys, which let someone show their own payments to a person they choose
+- The slow start: the reward climbs evenly to 250 IANI over the first 43,200 blocks, about 60 days
+
+**Why:** hearing about IANI a week late should not cost someone their chance. For privacy, Zcash's proofs hide the sender, receiver and amount together, need no secret setup, and have been checked by machine for flaws that would let someone create coins.
+
+IANI has no public addresses, and no founders' share.
+
+##### Bitcoin Cash (2017)
+
+Bitcoin Cash split from Bitcoin on August 1, 2017, after a long argument about how to handle more payments. It chose larger blocks, to keep everyday payments cheap on the main chain. In 2020 it adopted ASERT, a formula that sets each block's difficulty from how far the chain is ahead of or behind its schedule. In 2024 it let its block limit adjust to demand.
+
+**The idea:** a network should stay steady even when its miners do not.
+
+IANI adapts:
+
+- ASERT, with a 12-hour half-life, so blocks stay steady when miners come and go
+- The lesson of the split: people must be free to disagree and leave
+- Block size that follows demand, as a research subject
+- Whole-number arithmetic, so every computer gets the same answer
+
+**Why:** a young network can lose half its miners overnight. Blocks should recover quickly, without anyone stepping in.
+
+IANI limits its blocks by weight, so that household computers can keep up.
+
+**The craft: how the network is built and checked**
+
+##### Ethereum (2015)
+
+Ethereum is a shared computer. Anyone can put a program on it, called a smart contract, and every node runs it the same way. Common standards came out of it: ERC-20 for tokens that are all alike, and ERC-721 for one-of-a-kind items, or NFTs. Because of them, any wallet or market can handle any token. Rollups settle many payments on it at once. Ethereum used proof of work until September 2022, when it moved to proof of stake, and it burns part of every fee.
+
+**The idea:** a ledger can hold agreements as well as money, and common standards let strangers' software work together.
+
+IANI adapts:
+
+- One common format for every goods token, so any wallet can show any seller's token
+- Approval screens that say in plain words what is being signed
+- A clear quote of the fee before anyone signs, though the whole fee goes to the miner and none is burned
+- Fees that someone else can pay for a user
+- Price limits and deadlines on trades, because whoever builds a block can choose the order of the trades in it
+- Standard wallet connections, so one wallet can use apps on several networks while each account stays separate
+- Smart contracts that developers can write with Ethereum's familiar tools, and rollups, if people need them
+- Counters and expiry dates on approvals, so an old one cannot be used again
+
+**Why:** a shared format lets a small seller appear everywhere without asking each app.
+
+When a contract failed in 2016, Ethereum changed its history to repair it, and the network split. IANI does not rewrite its history to rescue an application.
+
+**What it leaves out:** proof of stake, and burning fees.
+
+##### Cardano (2017)
+
+Cardano is a proof-of-stake network built from published, peer-reviewed research. Its core is written in Haskell, a language suited to checking that a program does what its mathematics says. It records money as separate unspent pieces instead of account balances, and it moves from one set of rules to the next through planned, rehearsed transitions.
+
+**The idea:** software that holds people's money should be argued for in writing and checked like a proof.
+
+IANI adapts:
+
+- Reasons written down next to every decision
+- Money rules written twice, independently, and required to agree exactly
+- Upgrades that are rehearsed before they are used
+- Money rules checked against independent models
+
+**Why:** a mistake in money rules cannot be quietly undone once people rely on them.
+
+IANI has no stake pools.
+
+##### Polkadot (2020)
+
+Polkadot connects many blockchains. A central relay chain, secured by staked coins, protects the chains attached to it and lets them exchange messages. To make building those chains easier, it offers an open toolkit in Rust, with networking, storage, a transaction queue and modules that fit together. The toolkit can also build a chain that stands alone.
+
+**The idea:** a new chain should be free to make its own rules without rebuilding everything beneath them.
+
+IANI adapts:
+
+- The toolkit, for its networking, storage and module system
+- Separate modules for mining rewards and goods tokens, each tested by itself
+- A common format for messages between chains
+- Versioned upgrades with checks, which node operators still choose for themselves
+
+**Why:** proven parts leave more care for the parts that are new.
+
+IANI stands alone. It does not use Polkadot's shared security, coin, validators or voting by coins held.
+
+**The experience: what it feels like to use**
+
+##### XRP Ledger (2012)
+
+The XRP Ledger settles payments in seconds and has an exchange built into it. People can trade any asset issued there through order books and shared pools. When two assets rarely trade with each other, the ledger can route the trade through its own coin, XRP, if that is cheaper. Agreement comes from lists of validators that each participant trusts, not from mining, and all XRP was created at the start.
+
+**The idea:** one coin in the middle can connect many things that would never trade directly.
+
+IANI adapts:
+
+- The coin as a bridge between goods: a jerk chicken token swapped for an apple token through IANI, when that route is cheaper
+- Order books and shared pools working together, with the full cost shown before anyone agrees to a trade
+- Routes that are never forced through IANI
+
+**Why:** it gives the coin a job, and small goods a market.
+
+IANI has open mining, and no coins existed before it.
+
+##### Stellar (2014)
+
+Stellar was made to move money across borders. Independent businesses called anchors connect it to local money. For example, someone in Europe can pay in euros, and the person in Nigeria or Kenya can receive naira or shillings, with Stellar carrying the value between them in seconds for a tiny fee. Its path payments let the sender pay in one currency while the receiver gets another. Its claimable balances let money wait for someone who has not opened an account yet. Payment companies use it to reach regions such as Africa, where sending small amounts has long been slow and expensive.
+
+**The idea:** money should be able to reach someone before they are ready for it.
+
+IANI adapts:
+
+- Payments that ignore borders. A payment from the Caribbean to West Africa works like one across the street, with no added charge for the distance
+- Paying with one thing while the other side receives another
+- Anchors: independent local businesses that trade IANI for local money at each end, with no power over the network
+- One common way for anchors to quote a price, so the sender sees the full cost and what arrives before agreeing
+- Gifts that wait to be claimed, and return to the sponsor if they are not
+- Controls that an issuer can place only on its own asset, never on IANI, and that a wallet must show
+
+**Why:** a meal can be given to someone who has never held a coin, and a promise can be kept without a company holding the money.
+
+Stellar created its whole supply at the start and relies on validators that participants choose to trust. IANI does neither.
+
+##### TRON (2018)
+
+TRON carries a very large share of the world's everyday stablecoin payments. Its TRC-20 tokens follow one familiar format. Instead of a plain fee, each action uses bandwidth and energy, which people get by locking up coins, and an app can cover them for its users. Twenty-seven elected representatives produce its blocks.
+
+**The idea:** most people want to send something and be done. The chain should stay out of the way.
+
+IANI adapts:
+
+- Plain, familiar token payments
+- Businesses that can cover their customers' fees
+- Predictable costs
+
+**Why:** a customer at a counter should not have to think about fees.
+
+IANI has no elected block producers, and nobody locks up coins to earn cheaper use.
+
+##### Sui (2023)
+
+Sui treats everything on the ledger as an object with its own identity, owner and history, much like a thing in the real world. One transaction can string many steps together, and either all of them happen or none do. An app can pay a user's fees, and a person can sign in with an account they already have. Transactions that do not touch the same objects run side by side.
+
+**The idea:** digital things should behave like things. Each has an owner and a history, and can be handed over.
+
+IANI adapts:
+
+- Tickets and collectibles as objects of their own
+- Several actions that succeed or fail together
+- Fees paid by a sponsor
+- Easy sign-in, without making any one company's login necessary
+- Clearing away offers that have ended, so the ledger does not grow forever
+- Running unrelated transactions side by side, as a research subject
+- Paying for what stays stored
+
+**Why:** paying and receiving should be one step, with no moment when one side has everything.
+
+Sui agrees by stake. IANI agrees by work.
+
+**What it leaves out:** consensus by stake, and its contract language.
+
+**The edges: growing, connecting and keeping private**
+
+##### Avalanche (2020)
+
+Avalanche is a network of networks. A game, a company or an institution can run its own chain on it, with its own rules and validators, and still connect to the others. Its validators agree quickly by repeatedly asking small random groups of each other what they have seen.
+
+**The idea:** one chain does not have to do every job.
+
+IANI adapts:
+
+- A separate network for a special purpose, when one is truly needed
+
+Proof of work is only as strong as the miners behind it. Splitting a young community would make every part easier to attack, so IANI starts as one chain.
+
+##### Polygon (2020)
+
+Polygon runs a low-cost network that works with Ethereum's apps and tools, and is widely used for payments. It also builds Agglayer, which links separate chains together. Agglayer keeps an account for each chain, so one that fails cannot take out more than was put into it.
+
+**The idea:** connect to other chains, but assume that one of them will fail.
+
+IANI adapts:
+
+- A hard limit on any bridge, so a failure somewhere else does not become a loss here
+- One simple payment flow for a shop, whatever happens behind it
+- Wallet access to the apps and stablecoins already there
+- A way out of every connection, because networks do close. Polygon shut down one of its own in July 2026
+- Payment providers that are each named, so people know who they are relying on
+
+**Why:** a failure somewhere else should not become a loss here.
+
+IANI does not need Polygon's coin, and does not settle on another chain.
+
+##### Midnight (2026)
+
+Midnight is a platform for private apps, and a base for a decentralized web. On most of the internet, an app's owner holds everyone's data and can shut anyone out. On Midnight, an app's rules run on a shared network, while private data stays on each person's own device. The app receives a proof that a rule was met, not the data behind it. Developers write these apps in Compact, a language based on TypeScript, which many web developers already know. Compact makes them declare anything that becomes public.
+
+**The idea:** the internet can be rebuilt so that people own their part of it.
+
+IANI adapts:
+
+- Midnight's infrastructure as a place to build private apps with IANI as the money, such as a marketplace for art, music and crafts made as NFTs, private community votes, and tickets that do not name their holder
+- Proof of a single fact, such as claiming a gift once without revealing who you are
+- Credentials that a trusted issuer signs and the person keeps, such as proof of finishing a workshop
+- Private agreements, where payment is released when agreed terms are met and the terms stay between the two sides
+- The rule that an app must say openly what it makes public
+- Apps that feel familiar, so nobody has to understand the chain to use it
+- Privacy as choosing what to show
+- Fees kept apart from the coin people hold, which IANI does with sponsors instead of a second token
+
+**Why:** money is only one part of a free internet. IANI keeps its own chain small and simple, so that it stays easy to mine and check, and apps can grow beside it on a network made for them.
+
+This keeps IANI's own chain small and easy to mine, while apps grow beside it on a network made for them. Midnight has its own fees and approved block producers. IANI uses neither, and keeps working without it.
+
+Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Ethereum, Cardano and Polkadot shape how it is built. The rest shape how it should feel, reach across borders, grow and connect. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
+
+These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
+
+## 2. Technical Architecture
+
+### 2.1 Core Implementation
+
+IANI builds upon Bitcoin's proven architecture while introducing several key modifications:
+
+- RandomX mining in place of SHA-256
+- A new difficulty target for every block
+- Private coins in place of public balances
+- Goods tokens built into the protocol
+- A fingerprint of the whole ledger in every header
+
+#### 2.1.1 Block Structure
+
+```cpp
+class CBlockHeader {
+    // Kept from Bitcoin
+    uint256  hashPrevBlock;      // the block before this one
+    uint256  hashMerkleRoot;     // everything listed in this block
+    uint64_t nNonce;             // the number a miner searches for
+
+    // Added by IANI
+    uint32_t nHeight;            // position in the chain
+    uint256  hashStateRoot;      // fingerprint of the ledger after this block
+    uint256  minerReward;        // the reward, sealed as a private coin
+};
+
+class CBlock {
+    CBlockHeader header;
+    uint64_t     nTime;          // the first entry in every block, in milliseconds
+    vector<CTransaction> transactions;
+};
+```
+
+Three fields of Bitcoin's header are kept elsewhere:
+
+| Bitcoin's field | Where IANI keeps it |
+|---|---|
+| `nVersion` | In the network's rules. Every transaction is signed for one version of them |
+| `nTime` | The first entry inside the block, so `hashMerkleRoot` covers it |
+| `nBits` | Not written in the block. Every node works the target out for itself |
+
+The miner's reward and the nonce are stored in the header's digest, a list of short records at its end. The nonce is added last, as the seal. The header says nothing about who or where the miner is. The amount of the reward stays public, so anyone can check it against the schedule.
+
+#### 2.1.2 Private Transactions
+
+IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much.
+
+There are no public balances. Money is held as separate private coins, much like cash in a pocket:
+
+- **A coin** is recorded only as a sealed commitment. Its owner and amount are encrypted, and only the receiver can open them.
+- **Spending** publishes a one-time marker. It stops the coin from being spent twice, and does not say which coin it was.
+- **A proof** shows that the coins spent exist, that the sender may spend them, and that no more comes out than went in.
+
+```cpp
+class CTransaction {
+    uint32_t nVersion;           // which rules it follows
+    uint32_t nExpiry;            // the block after which it is void
+    uint256  hashAnchor;         // the ledger the proof was made against
+    vector<uint256> markers;     // one for each coin spent, never repeated
+    vector<SealedCoin> outputs;  // new coins, encrypted to their receivers
+    uint64_t nFee;               // public, paid to the miner
+    Action   action;             // optional goods action, from the list in 7.3
+    Proof    proof;              // shows all of the above is honest
+    vector<Signature> signatures;
+};
+```
+
+The proofs are built on Zcash's Orchard protocol, in the corrected form that went live in 2026. IANI does not invent its own cryptography.
+
+### 2.2 Consensus Mechanism
+
+IANI implements a Proof of Work (PoW) consensus mechanism with open participation. Miners compete to find a valid block, every node checks it, and the chain with the most total work is the one everybody follows.
+
+#### 2.2.1 Proof of Work Implementation
+
+- **Miners:** anyone, with no limit on number and no approval
+- **Algorithm:** RandomX, designed for general-purpose processors
+- **Block time:** 120 seconds on average
+- **Difficulty:** adjusted every block by the ASERT formula, with a 12-hour half-life
+- **Stake requirement:** none
+- **What is hashed:** the header without its seal, together with the nonce. The result must not exceed the target
+- **RandomX key:** the hash of an earlier block, changed every 2,048 blocks
+- **Choosing between chains:** most total work, never the number of blocks. An exact tie goes to the block whose nonce hashes lower
+
+#### 2.2.2 Open Participation
+
+- **Miners** propose blocks and earn the reward and fees.
+- **Full nodes** check every rule for themselves. They are what stops a dishonest miner from printing coins.
+- **Users** hold their own keys and sign their own transactions.
+
+Nobody needs permission, membership or coins to take part, and the rules are the same wherever someone is.
+
+#### 2.2.3 Mining Rewards
+
+```cpp
+struct MiningParameters {
+    uint64_t blockReward     = 250 * COIN;   // full reward
+    uint32_t slowStart       = 43200;        // blocks to reach it, about 60 days
+    uint32_t halvingInterval = 2000000;      // blocks, about 7.6 years
+    uint32_t maturity        = 100;          // blocks before a reward can be spent
+    uint64_t minStake        = 0;            // mining needs no stake
+};
+```
+
+#### 2.2.4 Validation Process
+
+```cpp
+bool ValidateBlock(const CBlock& block) {
+    // It extends a block we already know, at the next height
+    if (!ExtendsKnownBlock(block)) return false;
+
+    // At least a second after its parent, and at most 10 minutes ahead of our clock
+    if (!CheckTime(block)) return false;
+
+    // The work meets the target we calculate ourselves
+    uint256 target = NextTarget(block.header.hashPrevBlock);
+    uint256 key    = RandomXKey(block.header.hashPrevBlock);
+    if (RandomX(key, HashWithoutSeal(block.header), block.header.nNonce) > target)
+        return false;
+
+    // Every proof is valid, no marker is repeated, and every fee is paid
+    if (!ApplyTransactions(block)) return false;
+
+    // The miner is owed exactly the reward and fees, and the results match
+    PayMiner(block.header.minerReward);
+    return StateRoot() == block.header.hashStateRoot;
+}
+```
+
+A transaction that is valid but cannot be completed, such as buying something sold out, changes nothing. Its fee is still paid, which keeps the network from being flooded for free.
+
+## 3. Key Features
+
+### 3.1 Identity Management System
+
+A built-in identity management system facilitates:
+
+- Secure digital identity verification
+- Privacy-preserving transaction validation
+
+It is cryptographic. An identity is a pair of keys that a person makes and holds, and nothing else:
+
+- **Keys.** Anyone can make an identity on their own device, without asking, registering or being online. A person can have as many as they like.
+- **Addresses.** An address can be shared safely. It carries no name, and nobody can use it to look up a balance or a payment.
+- **Viewing keys.** A person can let someone they choose, such as an accountant, see their payments without being able to spend.
+- **Signatures.** Only the private key can sign for its address, and every node checks every signature.
+- **Self-custody.** Nobody can sign for someone else, freeze their account or recover a lost key.
+
+Private payments rest on zero-knowledge proofs. The same kind of proof lets a person show one fact, such as "I have not claimed this yet", without showing who is asking.
+
+### 3.2 Cultural Heritage Integration
+
+Cultural records on the ledger enable:
+
+- Digital preservation of cultural assets
+- NFT creation for art, music and crafts
+- Cultural token economics, where creators sell their own work
+- Heritage-based smart contracts
+- Tickets and passes sold by the artist
+- A public, dated record that a work existed, unchanged
+- Support for the communities a work comes from
+
+A record proves that a file existed. It does not prove who made it or transfer copyright.
+
+### 3.3 Goods Tokens
+
+A goods token is a claim on one real thing from one seller: a plate of jerk chicken, a bag of apples. It moves as freely as a memecoin, with one difference. IANI is locked behind every unit.
+
+1. A seller lists an item, its price, how many there are and when the offer ends.
+2. A buyer pays. The seller receives part of the price now, never more than half. The rest is locked with the token.
+3. The holder keeps it, gives it away or trades it.
+4. At the counter, the holder presents the token and the seller hands over the goods.
+5. The token is burned and the locked IANI goes to the seller.
+6. If the offer ends first, the holder takes the locked IANI back.
+
+The network cannot see whether food changed hands. It limits what a dishonest seller can take, and it keeps a public count of what each seller has sold, handed over and refunded. The listing is public because it is an offer to everyone. Who bought is not.
+
+### 3.4 Payments and Financial Inclusion
+
+- Direct payments from one person to another, with nobody in between
+- The same payment within a town or between continents, with no added charge for crossing a border
+- Private payments by default, for everyone
+- No account to open and no minimum balance to keep
+- Reduced transaction costs and enhanced financial inclusion
+- Fees that a sponsor can pay, so a free meal token costs its holder nothing to use
+
+### 3.5 Infrastructure Sovereignty and the Decentralized Web
+
+People should be able to participate in operating the systems they rely on. Users can run or choose independent clients and application infrastructure, instead of depending on one web host or identity provider.
+
+#### 3.5.1 Layered Architecture
+
+A decentralized web is not a blockchain-only internet. Distributed ledgers provide shared verifiable state and settlement; content-addressed storage can distribute application files; peer networking, independent service operators and conventional connectivity remain necessary. A user can benefit from one layer without adopting every other layer.
+
+| Layer | Role | Mechanisms |
+|---|---|---|
+| Physical connectivity | Get online and communicate | Existing ISPs, lawful community connectivity and local networks |
+| Peer networking | Discover peers, relay blocks or retrieve content | Native node networking, independent service peers and existing Internet transport |
+| Shared ledger and settlement | Record native transactions, commitments and asset state | IANI's proof of work and native coin |
+| Data sovereignty | Prove facts, consent and contract conditions without unnecessary disclosure | Verified credentials, scoped proofs, user private state; optional Midnight workflows |
+| Content and application distribution | Retrieve public app bundles and other intentionally publishable content | Signed manifests, mirrors, content identifiers and IPFS or ordinary HTTPS |
+| Developer and service infrastructure | Discover and use compatible clients, APIs, proofs and payment rails | Open developer kits and optional independent providers |
+
+A resident may use an independently hosted website, installed client or local node to interact with IANI. They do not need to own a mining computer, maintain a public content server or run a complete full node on a phone.
+
+Each layer works without the ones above it. If an app or a host disappears, IANI payments continue.
+
+#### 3.5.2 Application Manifests
+
+Applications are published with signed, versioned public manifests hosted at more than one endpoint. A manifest describes:
+
+- App identity, content hash and publisher key
+- Supported networks and contracts
+- Required permissions and data policy
+- Distribution endpoints, issue date and expiry
+
+A person signs in with a key they hold, and can move to another host or app and take that key with them. The wallet independently checks manifest authenticity before use. A matching hash proves that bytes match a known digest, not that software is secure or authorized. Public content and app binaries live off-chain, and a single node's content gateway never becomes consensus-critical.
+
+#### 3.5.3 Public Content and Confidential Records
+
+A content identifier identifies content, not a server. Documentation, release files, open learning materials, cultural content deliberately licensed for sharing, and static app frontends can be mirrored through multiple independent nodes and gateways. Availability is contingent on actual replication.
+
+A publicly accessible distributed content network is not a confidential database. Raw credentials, medical records, personal documents, private agreement content and user location histories are never published to public peer networks.
+
+#### 3.5.4 Community Computing
+
+| Voluntary role | Contribution | Economic treatment |
+|---|---|---|
+| Mining participant | Computes PoW and proposes blocks | Block reward and native transaction fees |
+| Full node operator | Independently verifies and relays native ledger data | No automatic block reward merely for validation |
+| Independent RPC/indexer operator | Serves query and transaction interfaces | Separately funded operations or service agreements |
+| Public content mirror | Hosts licensed educational materials, app releases or other approved public files | Grants or voluntary separately funded service fees |
+| Developer or educator | Maintains clients, documentation and workshops | Grants, sponsorship or ordinary contracted payments |
+| Privacy-capable user device | Constructs private proofs or stores user credentials securely | User-controlled operation; no native reward for supplying private information |
+
+Community centres, schools and businesses may choose suitable roles based on power, broadband, disk, maintenance and consent. No IANI is minted to pay a website, and home IP addresses and exact device locations are not exposed.
+
+## 4. Economic Model
+
+### 4.1 Token Economics
+
+- **Native token:** IANI
+- **Total supply:** about 994.6 million IANI, never more than 1 billion
+- **Initial distribution:** none. Supply starts at zero
+  - 100% - Mining
+  - 0% - Public sale, team, advisors, founders or reserve
+- **Launch:** mining opens to everyone at once
+- **Price:** floating, with no peg and no promised return
+
+### 4.2 Network Economics
+
+#### 4.2.1 Transaction Fees
+
+- **Base transaction fee:** 0.00000025 IANI per unit of weight, which is 0.000001 per byte of ledger data
+- **Smart contract execution:** dynamic pricing based on computational resources, as for any transaction that needs computing
+- **Tip:** optional
+- **Fee distribution:** 100% to the miner of the block
+
+#### 4.2.2 Issuance Model
 
 ```text
-U = 100,000,000                    atomic units per IANI
-era(h)       = floor((h - 1) / 2,000,000)
-scheduled(h) = floor(250 * U / 2^era(h))
-subsidy(0)   = 0
-subsidy(h)   = floor(scheduled(h) * h / 43,200)    when 1 <= h <= 43,200
-subsidy(h)   = scheduled(h)                        when h > 43,200
+scheduled(h) = 250 IANI, halved once for every 2,000,000 blocks completed before block h
+reward(0)    = 0
+reward(h)    = scheduled(h) * h / 43,200      for the first 43,200 blocks
+reward(h)    = scheduled(h)                   after that
 ```
 
-Issuance follows block height, not the calendar. The dates below assume blocks arrive exactly on target.
+| Milestone | IANI in existence, rounded |
+|---|---:|
+| Genesis | 0 |
+| End of the slow start | 5.4 million |
+| Year 1 | 60.3 million |
+| Year 4 | 257.4 million |
+| First halving | 494.6 million |
+| End of schedule | 994.6 million |
 
-| Milestone | Block | Reward in IANI | IANI in existence, rounded |
-|---|---:|---:|---:|
-| Genesis | 0 | 0 | 0 |
-| End of day 1 | 720 | 4.17 | 1,502 |
-| Slow start ends | 43,200 | 250 | 5,400,125 |
-| Year 1 | 262,800 | 250 | 60,300,125 |
-| Year 4 | 1,051,200 | 250 | 257,400,125 |
-| Last block before the first halving | 2,000,000 | 250 | 494,600,125 |
-| Last block before the second halving | 4,000,000 | 125 | 744,600,125 |
-| End of schedule | | 0 | 994,600,125 |
+One question is left for the community to settle: whether supply should end, or a small permanent reward should keep paying miners for security.
 
-Two independent implementations, `crates/rules` in Rust and `tools/reference.py` in Python, are compared on every pull request.
+### 4.3 Community Fund
 
-### 4.3 Price
+The protocol takes no share for a fund. A community fund holds only IANI that people give it, and has no power over the network.
 
-IANI floats (**Decided**). It is not pegged to the Jamaican dollar or anything else. The protocol makes no promise of a price floor, a return, redemption from a reserve or a buyback. Airdrops and payments move coins that already exist and never create new ones.
+#### 4.3.1 Fund Allocation
 
-### 4.4 Paying for security
+A suggested split:
 
-Miners are paid by new coins plus fees. Once new coins run out, only fees pay for security, and nobody can promise that will be enough. The alternative is a small permanent reward. Ten IANI a block, for example, would add about 2.6 million IANI a year and end the hard ceiling. The two policies cannot both be true, so the choice is made in public before a testnet opens. It is open question A.
+- **Infrastructure:** 40%
+- **Technical training and education:** 25%
+- **Community projects:** 20%
+- **Emergency reserve:** 15%
 
-## 5. Goods tokens
+#### 4.3.2 Distribution Mechanism
 
-"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node's rules match the lab chain's in a test of random transactions. One full test sale, from listing to handover, has also gone through between separate home computers on a private test network.
+Gifts from a fund use claims that the network enforces:
 
-### 5.1 What one is
+```cpp
+struct Campaign {
+    Account  sponsor;        // who gave the IANI
+    uint64_t budget;         // already mined, locked at the start
+    uint64_t amountPerClaim;
+    Rule     whoCanClaim;    // published before it opens
+    uint64_t deadline;       // what is left goes back to the sponsor
+};
+```
 
-A goods token is a claim on one real everyday thing from one named seller. It is not a share, a loan or a claim on the network, and only the seller owes the goods. It differs from a memecoin in one way: IANI is locked behind every unit.
+### 4.4 Cultural Preservation Incentives
 
-### 5.2 Life of a token
+#### 4.4.1 Cultural Asset Registration
 
-1. **List.** A seller publishes what one unit redeems for, the price in IANI, the share taken at sale, how many units exist and when the listing expires.
-2. **Buy.** The buyer pays the listed price. The seller receives the share taken at sale, never more than half. The rest is locked with the token.
-3. **Send.** The holder can give, sell or trade the token to anyone.
-4. **Present.** At the counter, the holder presents the token. The unit is locked so it cannot be spent elsewhere.
-5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
-6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
+Registering a work creates no new coins. Artists earn by selling their own NFTs, tickets and passes, and sponsors can reward preservation work from IANI they already hold.
 
-If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.
+#### 4.4.2 Cultural Fund Distribution
 
-**Example.** Miss P lists JERK: one quarter jerk chicken with festival, at 2 IANI, with 25% taken at sale. Ann buys one. Miss P gets 0.5 IANI towards ingredients and 1.5 IANI is locked. Ann presents the token at lunch, Miss P hands over the plate and confirms, the token is burned, and Miss P receives the 1.5 IANI. If Miss P never opened, Ann would get 1.5 IANI back after the listing expired and would be out 0.5 IANI.
+A suggested split for a voluntary cultural fund:
 
-### 5.3 Rules
+- **Preservation projects:** 35%
+- **Digitising physical works:** 25%
+- **Cultural education:** 20%
+- **New preservation technology:** 15%
+- **Emergency preservation:** 5%
 
-| Rule | Why |
-|---|---|
-| At least half the price is locked | A seller who vanishes cannot take everything |
-| A listing's price and terms never change; a new price is a new listing | Every unit of one token is worth the same, so they trade freely |
-| The item is described in up to 96 bytes of plain text on the chain | The buyer has the promise in writing |
-| Symbols are not unique; a token is identified by its id and its seller | Nobody can own the word JERK, and wallets must show who the seller is |
-| No token can be called IANI | Goods tokens are never mistaken for the native coin |
-| A listing lasts at most 525,600 blocks, about two years | Nobody's IANI is locked forever |
-| Locked IANI always equals what the outstanding units are owed | Checked by the chain's own audit after tests |
+### 4.5 Economic Sustainability
 
-### 5.4 What the chain cannot do
+#### 4.5.1 Long-term Viability
 
-The chain cannot see whether food changed hands. It limits what a dishonest seller can take, and records how many units each seller sold, handed over and refunded. Buyers should know three things:
+- Sustainable issuance model, on a public schedule that nobody can change alone
+- Balanced incentive structure for all stakeholders
+- Demand that comes from goods people want
+- Community development funded by gifts and ordinary trade, never by new coins
+- Economic alignment with community development goals
 
-- The share taken at sale is not refundable by the protocol. A buyer's worst case is losing that share.
-- A refund returns the locked IANI, not whatever the holder paid someone else for the token.
-- A seller can confirm a handover that did not happen once a token has been presented, so holders present only at the counter.
+#### 4.5.2 Economic Security
 
-Sellers carry a risk too. IANI floats, so if its price falls, they still owe food they already sold. Short expiry dates limit this. Whether that is enough for real sellers is open question E, and the biggest one in the design.
+```cpp
+struct SecurityParameters {
+    uint32_t rewardMaturity   = 100;      // blocks before mined coins can be spent
+    uint8_t  minLockedShare   = 50;       // percent of a goods token's price
+    uint32_t silentSeller     = 30;       // blocks, about an hour, to take a token back
+    uint32_t maxOfferLifetime = 525600;   // blocks, about two years
+};
+```
 
-### 5.5 Trading
+## 5. Security Considerations
 
-Trading goods tokens for IANI or for each other uses swap offers that complete in full or not at all (**Proposed**, milestone 4). Offers carry a price limit and a deadline, because a miner can see waiting transactions and choose their order [[20]](#references).
+### 5.1 Network Security
 
-## 6. Accounts, transactions and fees
+#### 5.1.1 Proof of Work Security Model
 
-- **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
-- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. LIGNUM uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
-- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. LIGNUM always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
-- **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
+A block is as safe as the work piled on top of it. A young network with little mining can be attacked cheaply, so larger payments should wait for more blocks.
 
-### Sponsored fees
+Even an attacker with most of the mining power cannot:
 
-A person holding a free meal token should not have to buy IANI to use it. A sponsor, usually the seller, can sign to pay the fee from IANI it already owns (**Proposed**, milestone 3). The holder still signs the action, and the sponsor signs for that exact action, a maximum fee and an expiry. A sponsor can limit its total spend and the actions it covers. It never gains control of the holder's tokens, and miners are paid as usual.
+- Create coins outside the schedule
+- Spend someone else's coins
+- Change the rules other nodes check
 
-### Other assets and contracts
+#### 5.1.2 Resistance Through Distribution
 
-General-purpose smart contracts are **Later**. A coin and goods tokens do not need them, and they add most of the risk. If demand appears, Ethereum-compatible execution on the Polkadot SDK is the first candidate [[21]](#references), tested on a separate network. Collectibles, tickets and access passes can follow the goods-token pattern first.
+- Many independent miners, so no one group decides what gets in a block
+- Many independent nodes in many places, so there is no single thing to switch off
+- Software and first-contact nodes from more than one source
 
-## 7. Implementation
+Location is never checked by the protocol, because it cannot be proved.
 
-| Piece | Choice | State |
-|---|---|---|
-| Consensus rules | One Rust crate of pure functions, with no clock, network or signature code | Built |
-| Lab chain | One-machine reference chain: RandomX mining, signatures, fork choice | Built |
-| Networked node | Standalone chain on the Polkadot SDK, using the rules crate | First version; a Windows PC, a MacBook and a Windows laptop have mined one chain together; not audited |
-| Mining library | RandomX reference implementation through a thin Rust wrapper | Built |
-| Client SDK | TypeScript first, for web and mobile | Proposed |
+### 5.2 Protocol Security
 
-Using the Polkadot SDK does not make IANI part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[22]](#references). All three are removed and replaced with proof of work [[23]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
+#### 5.2.1 Verification
 
-Given the same successful transactions, the lab chain and the networked node must end with the same balances. Tests cover these properties:
+- The coin schedule and difficulty rules are written twice, independently, and must agree
+- An outside audit is required before any network with real value
+- Releases can be rebuilt by anyone and compared
+- There is no administrator key, emergency pause or forced upgrade
 
-- New IANI equals the schedule exactly, and nothing else creates any.
-- All balances, unspendable rewards and locked IANI add up to the coins issued.
-- Each goods token is redeemed or refunded at most once.
-- A failed transaction changes nothing except, on the networked node, the fee. A reorganisation undoes everything it should.
-- Replayed, wrong-network and unauthorised transactions fail.
+#### 5.2.2 Smart Contract Security
 
-No new cryptography is invented here. Dependencies are pinned, and public releases are reproducible, with checksums.
+Smart contracts, where they are used, are held to these requirements. The upgrade controls belong to a single contract, and reach nothing else on the network.
 
-## 8. LIGNUM and applications
+```cpp
+struct ContractSecurity {
+    // Verification requirements
+    bool     formalProof;              // mathematical proof required
+    bool     auditComplete;            // professional audit required
+    bool     testCoverage;             // 100% test coverage required
+    uint16_t minTestCases  = 50;       // minimum test scenarios
 
-### 8.1 LIGNUM
+    // Upgrade controls
+    uint32_t timelock      = 604800;   // seconds, 7 days
+    uint8_t  minApprovals  = 66;       // percent
+    bool     emergencyPause;           // this contract only
+};
+```
 
-LIGNUM is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). A phone app in `mobile/` does the same with the same key and signing code (**Built** for Android, same limits). App sign-in and fingerprint unlock are still **Proposed**.
+### 5.3 Cultural Asset Security
 
-- Keys are made and kept on the device, with backup and restore. No server receives them.
-- It shows IANI and goods tokens, with each token's seller, expiry and locked IANI.
-- The holder presents a token by QR code, and the seller confirms. The code carries a signature that is good for two minutes, so the seller can tell the person who placed the order from someone who only knows its number.
-- Every approval shows the network, action, amount, recipient, fee and who pays it, in plain words.
-- Payments show as pending, included or confirmed. An unconfirmed payment is never shown as final, though a seller may choose to accept the risk on a small sale.
-- Users can switch to another node or run their own. The wallet believes what its node says about listings and balances, so the choice of node matters (open question K).
+#### 5.3.1 Cultural Data Protection
 
-Signing in to an app with LIGNUM proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
+Cultural records follow these rules:
 
-### 8.2 Discover
+- Only a fingerprint of the work goes on the ledger
+- The work itself is stored by its keepers, in more than one place
+- The artist or community decides what is published
+- A disputed claim can be marked as disputed, and the history stays
+- Metadata can be encrypted, with a list of who may view it. The key stays with the keeper, never on the ledger
 
-Discover is a map of sellers who chose to be listed, with quests such as "visit three sellers, unlock a sponsored meal" (**Proposed**, milestone 4). Searching never sends or stores an exact location. Location alone never proves that someone qualifies for something, so sellers can show a changing code at the counter instead. Nobody is asked to mine or spend on a phone they were given.
+A record can also carry a verified mark. It is optional, and shows that cultural authorities stand behind the record:
 
-### 8.3 Applications around the chain
+```cpp
+struct VerificationProcess {
+    uint8_t  minCulturalAuthorities = 3;    // to verify a record
+    uint32_t verificationPeriod     = 180;  // days until it is checked again
+};
+```
 
-These can follow once the wallet and goods tokens work (**Later**):
+### 5.4 Incident Response
 
-- Event tickets, access passes and collectibles from Jamaican artists. A record proves that a file existed unchanged. It does not prove authorship or transfer copyright.
-- A simple business directory, so buyers can recognise a seller. It is not company registration.
-- Service agreements between people and AI agents, including through ScholarCal, with a scope, a budget and an expiry agreed before money is locked.
+#### 5.4.1 Emergency Procedures
 
-## 9. Getting and exchanging IANI
+Nobody can pause the network or reverse a payment. When something goes wrong:
 
-People can get IANI by mining, by selling something for it, as a gift or airdrop, or by buying it from someone who has it. No exchange account is needed to own, mine, send or verify IANI.
+1. The fault is reported privately, then fixed.
+2. The fix is published with an explanation.
+3. Each person running a node decides whether to install it.
 
-Buying and selling IANI for cash is a separate, regulated business. It does not start before a security audit and advice from a Jamaican lawyer (**Decided**). When it does, these rules apply:
+Faults are ranked, so the most serious are answered first:
 
-- **JamExchange** is an optional business. It does not issue IANI and is not a central bank.
-- **JamAnchors** are independent authorised providers that take deposits and pay out cash under their own terms. Stellar's anchor interfaces are a useful model [[12]](#references).
-- Customers' money, the operator's own money and the operator's stock of IANI are accounted for separately. Customer deposits are not revenue.
-- A reserve held by an operator belongs to that operator. It gives IANI holders no claim, and the chain cannot prove it exists.
-- Every quote shows the total cost, the amount received, who provides it and when it expires.
+```cpp
+enum EmergencyLevel {
+    LOW,        // minor issues
+    MEDIUM,     // significant problems
+    HIGH,       // critical situations
+    CRITICAL    // network threatening
+};
+```
 
-For example, if a sponsor has J$50,000 and willing sellers ask J$10 for 1 IANI, it can buy up to 5,000 existing IANI before fees and give 100 people up to 50 IANI each. No coins are created.
+A failure in one application is repaired in that application. The ledger's history is not rewritten for it.
 
-Diaspora payments, stablecoin routes, Jamaica's JAM-DEX and card services all depend on providers agreeing and being licensed. None is assumed, and none is needed for the chain to work.
+### 5.5 Auditing and Monitoring
 
-## 10. SDKs and other networks
+#### 5.5.1 Continuous Monitoring
 
-### 10.1 SDKs
+- Anyone can check every block, every proof and every reward ever issued
+- Mining concentration is estimated and published, and a group near 25% is looked into
+- Node operators can watch their own machines with the settings below
+- Sellers' counts of sales, handovers and refunds are public, and buyers are not
 
-- The **IANI SDK** talks directly to a node: accounts, signing, blocks, balances and goods tokens. It needs no account or API key from anyone. JamPay's checkout button is built on it (**Proposed**, milestone 5).
-- The **Sovereignty SDK** gives applications one interface across several networks while showing which network they are on (**Later**).
+```cpp
+struct MonitoringConfig {
+    uint16_t alertThreshold     = 90;    // percent of resources used
+    uint16_t warningThreshold   = 75;    // percent
+    uint32_t monitoringInterval = 60;    // seconds
+    uint16_t maxResponseTime    = 300;   // seconds, 5 minutes
+};
+```
 
-Assets are always identified by network and id, never by ticker alone. An unsupported route fails with an error instead of guessing.
+### 5.6 Privacy Considerations
 
-### 10.2 Connecting to other chains
+#### 5.6.1 Data Protection
 
-All of this is **Later**. Four different things are often called "interoperability":
+- Zero-knowledge proofs for identity verification
+- Encrypted cultural asset metadata
+- Private transactions, which hide the sender, receiver and amount
+- Selective disclosure mechanisms: people choose who may see their own payments, with viewing keys
+- Rewards, fees, listings, and the number of units each seller has sold are public
+- Personal details stay off the ledger even in private form, because the ledger cannot forget
 
-| Kind | What happens | Main risk |
-|---|---|---|
-| External access | The wallet signs on another chain, with that chain's rules and fees | The other chain's own |
-| Native swap | Real IANI is exchanged for another chain's real coin | Swap service, liquidity, both chains reorganising |
-| Bridge | IANI is locked here and a stand-in is issued elsewhere | The bridge itself; bridges are frequent targets [[24]](#references) |
-| Message | An event on one chain authorises a limited action on another | Whoever or whatever verifies the event |
+#### 5.6.2 The Cost of Privacy
 
-**External access.** The wallet would hold a separate account on each network, always showing which one is in use. Ethereum's EIP-1193 and Sui's Wallet Standard are the interfaces to support [[25]](#references) [[26]](#references), with CAIP identifiers for networks and accounts [[27]](#references).
+Private money asks for a different kind of trust. On a public ledger, anyone can add up every balance. On a private one, the proofs stand in for that sum, so a flaw in them could let someone create coins without being seen. Zcash found and repaired such a flaw in 2026. IANI answers this in three ways:
 
-| Network | First use |
-|---|---|
-| Ethereum | Existing apps, and testing Ethereum-style signing |
-| Polygon | Stablecoin payments and existing apps, with fees in POL |
-| Sui | Sui accounts, apps and objects |
-| Stellar | Cash services and payment routes |
-| XRP Ledger | Assets and liquidity available there |
-| Midnight | Private proofs (section 11) |
+- It uses a proof system that others have already reviewed and checked by machine.
+- Rewards are public, so the coins that should exist are always known.
+- An outside audit of the private payments is required before any network with real value.
 
-**Payment routes.** A route might let a visitor pay in a stablecoin while the seller receives IANI that already exists, or let someone abroad pay a Jamaican seller through a local cash service. Quotes show the full cost, the minimum received and the deadline. No provider is assumed to support IANI.
+Privacy on the ledger is not complete anonymity. Internet addresses, timing, and what people tell each other can still give someone away.
 
-### 10.3 Bridges, messages and Agglayer
+Private transactions are also larger, and need more work to check.
 
-A typical bridge locks IANI here and issues a stand-in on another chain, then burns the stand-in to unlock the original. The stand-in is a different asset with different risks. Any bridge must:
+## 6. Governance
 
-- Prove that stand-ins never exceed locked IANI.
-- Wait long enough for proof-of-work reorganisations, and use each deposit once.
-- Cap the value at risk, and stop only its own funds when something fails.
-- Publish who or what verifies events, and how people get out if it closes.
+### 6.1 Network Governance
 
-Agglayer is worth studying because it accounts for each connected chain separately [[17]](#references). A new proof-of-work chain is not accepted automatically: it would need suitable proofs, data and settlement rules. Polygon's CDK, a kit for launching dedicated chains, is a precedent only if one application ever outgrows the main chain [[28]](#references).
+#### 6.1.1 Governance Structure
 
-A bridge or swap failure must never stop mining or ordinary payments, and no connection adds a mint, seizure or pause power. A screenshot, web request or price feed is not proof that something happened on another chain.
+No company, council or founder governs IANI. Each person running a node chooses which rules to run. Coins give no vote.
 
-## 11. Data sovereignty and Midnight
+### 6.2 Community Participation
 
-### 11.1 The idea
+Communities can form their own groups, choose their own representatives and vote on their own budgets, one member to one vote if they like. Those votes direct a group's own money and never the protocol.
 
-A person should be able to prove one fact without handing over the document behind it. Midnight is a network built for this. Private data stays with the user, and a zero-knowledge proof shows only that a stated rule was met [[18]](#references). Its contract language, Compact, makes a developer declare explicitly anything that becomes public [[29]](#references).
+A community that wants a council can use this form:
 
-Midnight's mainnet has been live since March 2026. As of November 2026, its blocks were produced by permissioned operators, while anyone could deploy contracts [[30]](#references). Kingston-based Yaad Labs and the Midnight Jamaica community run developer education locally [[31]](#references). They are possible collaborators. No partnership exists.
+- A dedicated council of 7 representatives
+- Rotating leadership structure
+- Quarterly performance reviews
 
-IANI does not depend on Midnight, does not use its NIGHT or DUST tokens, and does not hide ordinary transfers. Balances and payments are public.
+Its proposals follow a set course:
 
-### 11.2 First use: one claim per person
+```cpp
+struct CommunityVoting {
+    uint32_t discussionPeriod   = 7;    // days, before voting
+    uint32_t votingPeriod       = 14;   // days
+    uint8_t  quorumRequirement  = 66;   // percent
+    uint8_t  approvalThreshold  = 66;   // percent
+    uint16_t maxActiveProposals = 10;   // at one time
+};
+```
 
-The first integration is a one-per-person airdrop (**Proposed**, milestone 6):
+### 6.3 Cultural Preservation Governance
 
-1. An issuer the campaign trusts checks a fact, such as finishing a workshop, and gives the person a signed credential privately.
-2. The person approves a request that states what will be proved, to whom and for which campaign.
-3. Their device makes a proof, along with a one-time marker that works only for that campaign. The marker is never a hash of an ID number.
-4. The proof is checked, the marker is recorded, and the IANI or goods token already set aside is released to the recipient named in the claim.
-5. Unclaimed funds go back to the sponsor after the deadline.
+Artists and cultural institutions decide how their work is recorded and described. An institution can publicly vouch for a record, and nobody's approval is required to make one.
 
-A proof shows that a rule was met. It cannot show that the issuer told the truth, or stop an issuer giving one person two credentials. People without a capable phone need another route that is just as private.
+When a cultural group votes on verifying a work or funding its preservation:
 
-### 11.3 How an approval reaches IANI
+```cpp
+struct CulturalGovernance {
+    uint8_t  minValidators      = 5;    // cultural validators
+    uint32_t validationPeriod   = 14;   // days
+    uint8_t  approvalThreshold  = 80;   // percent
+    uint8_t  emergencyThreshold = 75;   // percent, to use emergency funds
+};
+```
 
-| Method | What is trusted | State |
-|---|---|---|
-| The app checks the proof, and the sponsor pays separately | The app | Proposed for prototypes |
-| A named verifier signs an approval for one campaign with a limited budget | That verifier, up to that budget | Proposed for milestone 6 |
-| The network checks the proof itself | The proof system and its audit | Later |
+### 6.4 Technical Governance
 
-### 11.4 Rules for private data
+#### 6.4.1 Protocol Upgrades
 
-- Prefer making proofs on the user's own device. A remote prover may see the private inputs [[32]](#references), so using one needs clear consent.
-- Keep private data out of logs, web addresses, analytics and crash reports.
-- Back up private data separately from the wallet key. Losing it can make a proof impossible.
-- Use existing audited tools.
-- Say plainly what still leaks. Timing, network addresses and repeated use of one account can link activity.
+1. A change is proposed in public, with its reasons, exact rules and risks.
+2. It is discussed, reviewed and tested in the open.
+3. Software that includes it is released with a starting block.
+4. Node operators adopt it or do not.
 
-## 12. Infrastructure sovereignty
+People who disagree deeply enough are free to go separate ways. A change to the coin schedule needs its own proposal and its own independent review.
 
-People should be able to run what they rely on. In practice:
+## 7. Technical Specifications
 
-- The node, wallet and explorer are open source and can be hosted by anyone.
-- Releases are signed and reproducible, and downloadable from more than one place.
-- Several independent operators run the first-contact nodes and public query servers.
-- Learning materials, releases and static app pages can be mirrored by community centres, by ordinary websites or over IPFS [[33]](#references).
+### 7.1 Network Parameters
 
-IPFS addresses content by its hash. It does not keep a file online unless someone hosts it, and it is not private. Personal records never go there. A matching hash proves the bytes are the ones expected, not that the software is safe.
+```cpp
+struct NetworkParameters {
+    // Blocks
+    uint32_t blockTime        = 120;           // seconds, on average
+    uint32_t maxBlockWeight   = 4 * 1024 * 1024; // units of weight
+    uint8_t  ledgerWeight     = 4;             // units for each byte of ledger data
+    uint8_t  proofWeight      = 1;             // units for each byte of proofs and signatures
+    uint8_t  transactionShare = 75;            // percent of a block open to transactions
+    uint32_t maxExecution     = 2;             // seconds of computing per block
+    uint32_t maxClockDrift    = 600;           // seconds ahead of a node's clock
 
-Volunteers can mine, run a full node, host a mirror or teach. Only mining is paid by the protocol. Other work can be paid from grants or ordinary fees, never from newly created coins. Home addresses and exact device locations are not published.
+    // Mining
+    uint32_t difficultyHalfLife = 43200;       // seconds, 12 hours
+    uint32_t randomxKeyInterval = 2048;        // blocks between key changes
+    uint32_t randomxKeyDelay    = 64;          // blocks before a new key is used
+    uint32_t randomxMemoryMB    = 256;         // to check blocks, and for each mining thread
 
-## 13. Community distribution
+    // Coins
+    uint64_t COIN             = 100000000;     // smallest parts in 1 IANI
+    // Blocks and state are hashed with BLAKE2b-256
+};
+```
 
-Airdrops use IANI that has already been mined. A sponsor buys it, mines it or is given it, then locks it for a campaign. Each campaign publishes who can claim, how much, until when and what happens to the remainder. Unclaimed funds go back to the sponsor or to the use stated at the start, following the pattern of Stellar's claimable balances [[11]](#references).
+Following Bitcoin, a block is limited by weight instead of plain size:
 
-Priorities:
+```text
+weight = 4 * ledger bytes + 1 * proof and signature bytes
+```
 
-- Refurbished computers and community mining and node operation.
-- Donated phones, with no obligation to hold, trade or mine.
-- Workshops across all fourteen parishes on programming, Linux, digital safety and wallet security.
-- Sponsored meals and goods tokens from local sellers.
-- Digitising cultural work, led by the artists.
-- Youth technology education without speculation, and without exposing children's finances or location.
+Ledger data, such as new coins and spent markers, has to be kept and searched by every node. Proofs and signatures are checked once and matter less after that, so they count for a quarter. This suits a private network, because most of a private payment is its proof. A block of ledger data alone can reach 1 MiB, and no block can pass 4 MiB.
 
-A community fund can control its own money through several signers. It has no power over the protocol or other people's coins. Later international users are not exit liquidity for early ones. Success means skills, working sellers and useful infrastructure, even if IANI never gains market value.
+The limits grow only if household computers can keep up.
 
-## 14. Governance, upgrades and forks
+### 7.2 Node Interface
 
-### 14.1 No administrator
+Any node answers the same questions, with no account or permission needed:
 
-There is no administrator key, pause, seizure, forced upgrade or mint call (**Decided**, **Built** in the lab). The networked node must pass an audit showing the same before any public network opens.
+```text
+Transactions    submit, follow until included, estimate the fee
+Blocks          by height, by hash, latest
+Sealed coins    new ones, for wallets to find their own
+Goods           listings, holdings, presented tokens
+Cultural        register a work, look one up
+Network         current rules, connected nodes
+```
 
-### 14.2 How rules change
+### 7.3 Transaction Types
 
-Before a public network exists, a change to the design is a pull request that edits this paper, with the reason recorded in [docs/decisions.md](docs/decisions.md).
+```cpp
+enum TransactionType {
+    TRANSFER,         // send IANI privately
+    LIST_GOODS,       // offer an item
+    BUY_GOODS,
+    SEND_GOODS,       // give or send a token
+    PRESENT,          // show a token at the counter
+    FULFIL,           // seller confirms the handover
+    CANCEL,           // seller declines, or holder takes the token back
+    REFUND            // reclaim locked IANI after an offer ends
+};
+```
 
-After that, changing a consensus rule means a fork, so it goes through an IANI Improvement Proposal (IIP), modelled on Bitcoin's process [[34]](#references). An IIP states the problem, alternatives, exact specification, security effects, test vectors and activation point. Editors keep the process tidy and have no power to approve rules. Each node operator chooses which rules to run. Token holdings give no vote.
+These are the core actions. There is no action that mints, seizes, pauses or changes the rules.
 
-A change to coin issuance needs its own IIP and independent economic and security review.
+### 7.4 Smart Contract Specifications
 
-### 14.3 Forks
+Smart contracts, where they are used, stay within these limits:
 
-People can disagree and split a network, as Bitcoin and Bitcoin Cash did in 2017. That right is part of being permissionless. A contentious fork needs a new network identity and protection against replaying transactions on the other side. A shared genesis hash alone cannot separate two forks. If an application fails, it is repaired within that application. The base layer does not reverse history for it.
+```cpp
+struct ContractSpecifications {
+    uint32_t maxGasLimit  = 10000000;   // maximum gas per contract
+    uint16_t maxCodeSize  = 24576;      // bytes
+    uint16_t maxCallDepth = 1024;       // call stack depth
 
-Community groups can vote on their own budgets, one verified member to one vote if they like. Those votes never reach the protocol.
+    enum ContractTypes {
+        STANDARD,
+        CULTURAL_ASSET,
+        COMMUNITY_GOVERNANCE,
+        IDENTITY_MANAGEMENT             // cryptographic, as in 3.1
+    };
+};
+```
 
-## 15. Law and personal data
+## 8. Future Development
 
-This section is not legal advice.
+### 8.1 Features
 
-Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to LIGNUM, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
+- **Layer 2 Scaling Solutions**
+  - State channels for high-frequency trading and small, frequent payments
+  - Cultural asset channels
+  - Rollups, if demand justifies them
+- **Cross-Chain Integration**
+  - Wallet access to other networks
+  - Bridges with strict limits on what can be lost
+  - Cross-chain cultural asset trading
+  - International CBDC integration
+- **Decentralized Web**
+  - Private apps built on Midnight's infrastructure, with IANI as the money
+  - Apps and public files kept by many independent hosts
+  - Sign-in with a key the person holds, in place of an account a company holds
+- **Culture and Commerce**
+  - Art, music and crafts as NFTs, with private proofs through a network such as Midnight
+  - Common formats for tickets and collectibles
+  - Agreements that release payment when work is accepted
 
-Proof of work and open-source code do not remove a business's legal duties. A business that must verify identities does so off the chain and keeps those records itself. Running a node, mining or holding a key requires no registration with any project business.
+### 8.2 Research Areas
 
-Personal data follows Jamaica's data protection standards [[38]](#references): collect little, protect it and delete it when it is no longer needed. The public ledger cannot delete anything. Identity numbers, hashes of them, home addresses, exact locations and private records therefore never go on it.
+- **Scaling solutions:** optimistic rollups, zero-knowledge proofs, adaptive block size, parallel processing
+- **Privacy enhancements:** ring signatures, confidential transactions, zero-knowledge identity, private smart contracts, hiding how goods tokens move, smaller and faster proofs
+- **Contracts:** smart contracts, if people need them
+- **Preservation:** keeping cultural works available for the long term
 
-## 16. Security and launch gates
+## 9. Conclusion
 
-### 16.1 Main risks
+### 9.1 Summary of Innovation
 
-| Risk | What it means | Response |
-|---|---|---|
-| Rented hash power | A young chain with little mining can be attacked cheaply, reversing recent payments | Measure attack cost, scale the value at risk to it, wait for more confirmations |
-| Hidden mining concentration | One party may control more than it appears to | Watch and publish estimates; treat 25% of observed work as a trigger to investigate |
-| Dishonest seller | Takes the share paid at sale and disappears | Half-price limit, public seller record, short expiry |
-| IANI price swings | Sellers owe goods worth more than they were paid | Short expiry; open question E |
-| Transaction ordering | Miners can profit by reordering trades | Price limits and deadlines on swaps |
-| Lost or stolen keys | Nobody can reverse it | Tested backup and restore, clear signing screens |
-| Compromised software | A bad release reaches many users | Reproducible builds, signatures, more than one publisher |
+IANI represents a groundbreaking approach to blockchain technology that uniquely combines:
 
-Many nodes in many parishes make the network harder to shut down, but they do not raise the cost of a mining attack. Only honest hash power does. Even a majority miner cannot create extra coins or spend someone else's, because full nodes reject those blocks.
+- Technical innovation through accessible mining, private payments, redeemable goods and cultural preservation mechanisms
+- Economic empowerment via self-custody and financial inclusion features
+- Cultural heritage preservation using blockchain technology
+- Sustainable development through balanced incentives and community participation
 
-### 16.2 Before a public testnet
+### 9.2 Vision for the Digital Future
 
-- Two implementations agree on issuance and difficulty, and both chains agree on balances.
-- Three nodes and two miners on separate machines stay in agreement through a disconnect and a reorganisation.
-- Open questions A to D are settled.
-- Memory, disk, sync time and hash rate are measured on older desktops.
+As IANI evolves, it will serve as:
 
-### 16.3 Before any network with real value
+- A catalyst for digital transformation in communities everywhere
+- A guardian of cultural heritage in the digital age
+- An engine for economic growth and financial inclusion
+- A model for blockchain innovation
 
-- At least 60 days of public testnet, the last 30 without a critical fault.
-- At least 20 independent miners in at least five parishes, plus some abroad.
-- An external security audit of consensus, node and wallet, including a search for hidden privileged powers.
-- Attack drills covering rented hash power, bad clocks and network splits.
-- At least two independently built clients or verifiers, and several independent first-contact nodes.
-- Legal review of the wallet, goods tokens and airdrops.
+### 9.3 Call to Action
 
-### 16.4 Fair launch
+The success of IANI depends on active participation from:
 
-The formula, genesis settings, test vectors and software are published well before the announced start. Testnet coins never convert. Starting difficulty is set from public testnet measurements. Mining starts for everyone at once, from zero supply, with no private mining beforehand and no price or profit claims.
+- Developers and technologists to build and enhance the platform
+- Cultural institutions to preserve and digitize heritage
+- Miners and node operators to maintain network integrity
+- Community members to engage with and govern the platform
+- Businesses to build innovative applications and services
 
-## 17. Roadmap
+Together, we can build a blockchain infrastructure that not only serves the needs of the people who use it but also leads in blockchain innovation while preserving their rich cultural heritage for future generations.
 
-The order is **Decided**. Dates are deliberately absent. Tasks for each milestone are in [docs/roadmap.md](docs/roadmap.md).
+The test of sovereignty is not whether the network can make its founders wealthy. It is whether people can use it, verify it, build on it and continue operating it when its creators are no longer present.
 
-| Milestone | What a person can do at the end |
-|---|---|
-| 1. Lab chain | Run mining, payments and the jerk chicken flow on one computer |
-| 2. Networked node | Mine one chain together from several computers |
-| 3. LIGNUM and the counter | Redeem a plate of food from a phone, without owning IANI for fees |
-| 4. Market and Discover | Trade JERK for APPLE, and find sellers nearby |
-| 5. Public testnet | Join from any parish |
-| 6. Midnight | Claim a one-per-person airdrop without revealing who they are |
-
-Goods tokens come before Midnight because they are the reason people would come. A network with real value, cash exchange, a Jamaican dollar reserve and bridges all wait for the gates in section 16 and outside review.
-
-## 18. Open questions
-
-| # | Question | Needed by |
-|---|---|---|
-| A | Finite supply, or a small permanent reward to pay for security? | Public testnet |
-| B | Difficulty half-life: 6, 12, 24 or 48 hours? | Public testnet |
-| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | LIGNUM |
-| D | Starting difficulty | Public testnet |
-| E | IANI floats, so a listing's price can drift from what the food costs. Is a short expiry enough for sellers? | Seller app |
-| F | The final name for goods tokens | Seller app |
-| G | Block size, execution limit and fee weights, from measurements | Public testnet |
-| H | How a sponsor's approval is limited, and what happens if it runs out | LIGNUM |
-| I | Which verifier, credential and claim design to use with Midnight | Midnight |
-| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | LIGNUM |
-| K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
-
-Answers are recorded in [docs/decisions.md](docs/decisions.md) and then written into this paper.
-
-## 19. Conclusion
-
-IANI lets people take part in a digital economy without an owner's permission or an entry fee. Ordinary computers secure it. Its coin pays for that work and for what people buy. Goods tokens tie it to something anyone can check: whether lunch arrived.
-
-The test of sovereignty is not whether the network makes its founders wealthy. It is whether people can use it, verify it, build on it and keep it running when its creators are no longer there.
-
-Built by Jamaicans. Open to the world. Owned by no one.
-
-## Appendix A. What we derive from other chains
-
-IANI has its own consensus, coin and rules, and it builds on what earlier networks proved. This appendix lists each one, what is taken from it, and what is deliberately different. The section 1 labels apply here too. An idea without a label is **Later**.
-
-### Bitcoin
-
-- **Mining open to anyone, and every node checks every rule** (**Built**). Sections 3 and 6.
-- **A public, fixed issuance schedule with halvings** (**Built**). IANI halves every 2,000,000 blocks, against Bitcoin's 210,000, because blocks come every two minutes.
-- **Rewards that cannot be spent until buried** (**Built**). IANI uses the same 100-block wait [[39]](#references).
-- **A public improvement process** (**Decided**). IIPs follow the BIPs [[34]](#references). Editors organise; node operators decide.
-- **Upgrade restraint.** SegWit's block-weight limit shows capacity can be counted by cost, not just bytes [[40]](#references). The networked node also limits size and execution separately.
-- **Different here:** RandomX in place of SHA-256, so ordinary computers can take part.
-
-### Bitcoin Cash
-
-- **ASERT difficulty** (**Built**), including its integer-only design and published test vectors [[4]](#references).
-- **Adaptive block size** as the main precedent if demand ever justifies bigger blocks [[41]](#references). Any version here needs hard upper and lower limits, a slow rate of change, resistance to miners filling their own blocks, and proof that household computers keep up.
-- **A lesson about splits.** Bitcoin and Bitcoin Cash shared one history until August 1, 2017, then divided over scaling [[42]](#references). Lasting technical disagreement can become a permanent fork, which is why section 14 covers forks.
-- **Different here:** launch blocks stay at 1 MiB.
-
-### Monero
-
-- **RandomX mining** (**Built**) and the idea that a network belongs to people with ordinary computers [[2]](#references).
-- **The two-minute block interval** (**Proposed**) [[3]](#references).
-- **P2Pool**, which lets small miners share rewards without a pool operator [[19]](#references).
-- **Tail emission**, the small permanent reward in open question A [[3]](#references).
-- **Different here:** ordinary IANI transfers are public. Private proofs are handled separately (section 11).
-
-### Zcash
-
-- **Slow-start issuance** (**Built**), where the reward rises gradually at launch [[5]](#references).
-- **Different here:** no founder reward.
-
-### Ethereum
-
-- **Standard token interfaces.** ERC-20, ERC-721 and ERC-1155 show why wallets, markets and explorers should treat every token the same way [[43]](#references) [[44]](#references) [[45]](#references). Goods tokens follow one common format from the start.
-- **Readable signing** (**Proposed**). EIP-712 is the model for approvals that show the app, network and exact action [[46]](#references). Signing alone does not prevent replay, so counters and expiries are still needed.
-- **Sponsored fees** (**Proposed**). ERC-4337's paymasters show how someone else can pay a user's fee [[47]](#references). IANI builds this in more simply (section 6).
-- **Contracts and their tools.** If contracts are added, Solidity code could run here with its own addresses, state and liquidity, paying fees in IANI. It would not be connected to the copy on Ethereum [[6]](#references).
-- **Predictable fees.** EIP-1559 separates a base fee from a tip, which makes quotes clearer [[48]](#references). A similar quote could be used here, but the whole fee would still go to miners.
-- **Scaling by layers.** Rollups settle many payments in one transaction [[49]](#references). They need fraud or validity proofs, available data and a safe exit, and a separate chain that posts occasional records is not one.
-- **A lesson about rescues.** After a contract failed in 2016, the DAO fork changed Ethereum's history and left two networks [[50]](#references). Here, failed applications are repaired within the application.
-- **A lesson about ordering.** Miners can profit by choosing the order of trades [[20]](#references), so swaps carry price limits and deadlines.
-- **Different here:** proof of work, no staking and no fee burning.
-
-### Polkadot
-
-- **The Polkadot SDK** (**Decided**). Its networking, storage, transaction pool and module system are the base of the networked node [[7]](#references).
-- **Runtime modules that can be tested alone** (**Built**). Mining rewards and goods tokens are separate modules.
-- **Versioned upgrades with migration checks.** The tools are useful, but an upgrade is still a rule change that node operators must choose.
-- **XCM**, a shared format for messages between chains [[51]](#references). A format does not deliver a message or prove where it came from.
-- **Different here:** no relay chain, shared security, DOT staking or token-weighted voting.
-
-### Cardano
-
-- **Written design reasons** (**Built**, in [docs/decisions.md](docs/decisions.md)) [[8]](#references).
-- **Checking money rules against independent models** (**Built**). The coin schedule exists twice, and the node and lab chain are compared on random transactions.
-- **Rehearsed upgrades.** Its hard-fork combinator is a precedent for planned transitions [[52]](#references).
-- **Different here:** accounts with balances instead of extended unspent outputs, and no stake pools.
-
-### Avalanche
-
-- **Separate networks for special purposes**, once an application truly needs one [[9]](#references).
-- **Different here:** one chain first. Dividing a small mining community across several chains would make each easier to attack.
-
-### TRON
-
-- **Cheap, familiar payments and one common token format** [[10]](#references).
-- **Fees a business can cover for its customers** (**Proposed**), without its stake-based resource system.
-- **Different here:** open mining instead of a small set of elected block producers.
-
-### Stellar
-
-- **Claimable balances** (**Proposed**). A sponsor locks funds, the recipient claims them, and unclaimed funds return [[11]](#references). This is the model for airdrops in section 13.
-- **Anchors** (**Proposed**). Independent businesses connect cash to the network through common interfaces for discovery, sign-in, identity checks, cross-border payment and quotes [[12]](#references). JamAnchors would follow this pattern.
-- **Path payments.** A customer pays in one asset and a seller receives another, using offers along the way [[53]](#references).
-- **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to IANI, and a wallet must show them.
-- **Different here:** no supply created at launch, and no trusted validator lists.
-
-### XRP Ledger
-
-- **Order books and pools working together**, with routes chosen by total cost [[55]](#references).
-- **A native coin as a bridge between other assets** [[13]](#references). Trading JERK for APPLE could route through IANI when that is cheaper, but would never be forced to.
-- **Different here:** open mining in place of trusted validator lists.
-
-### Sui
-
-- **Assets as objects** with an id, a type, an owner and a history [[15]](#references). This suits goods tokens, tickets and collectibles.
-- **Several actions in one step** [[56]](#references). Pay, receive a token and get a receipt, all or nothing. This covers actions on the chain, never the physical handover.
-- **Sponsored fees and easy sign-in** [[14]](#references). A person's first use should not require buying a coin. Optional sign-in with a familiar account needs study first [[57]](#references), and no single company's login can become required.
-- **Paying for what stays stored** [[58]](#references). Long-lived data has a cost, so expired listings and campaigns should be cleaned up.
-- **Running unrelated transactions in parallel** [[59]](#references), only once the one-at-a-time version is proven, and with identical results.
-- **Different here:** proof of work, and no Move contracts unless demand justifies a second system.
-
-### Polygon and Agglayer
-
-- **One payment flow over many providers.** Polygon's Open Money Stack brings cash access, wallets, stablecoins and settlement together [[16]](#references). JamPay and JamAnchors could offer merchants the same simplicity, with each provider named.
-- **Existing stablecoin and Ethereum-style apps** through a wallet connection to Polygon Chain [[60]](#references).
-- **Containing damage.** Agglayer's pessimistic proof aims to stop a broken chain from withdrawing more than it deposited [[17]](#references). Any bridge here needs a limit like that.
-- **A lesson about endings.** Polygon shut down its zkEVM Mainnet Beta in July 2026 [[61]](#references). Every outside connection needs an exit plan.
-- **Different here:** POL is not needed for anything on IANI.
-
-### Midnight
-
-- **Proving a fact without showing the document** (**Proposed**, section 11) [[18]](#references).
-- **Explicit disclosure.** A developer must say what becomes public [[29]](#references).
-- **Fees separated from the coin people hold.** Holding NIGHT generates DUST, which pays fees and cannot be transferred [[62]](#references). IANI reaches a similar goal with sponsored fees, without a second token.
-- **Familiar products on new rails.** Monument Bank's tokenized savings, announced in November 2026, mirror ordinary deposits, and the bank's own records stay official [[63]](#references). People should not need to understand the chain to use it.
-- **Different here:** open mining instead of permissioned block producers.
-
-### What none of this means
-
-These are precedents, not partnerships. Copying an idea does not copy a network's security, liquidity or users, and no project named here has endorsed IANI.
+**Accessible to the world. Governed by no single owner.**
 
 ## References
 
-Links were consulted in December 2026. Cited projects are precedents, not endorsements.
+**Technical Foundations**
 
-1. [JamaicaCHAIN, original 2024 manifesto and whitepaper](docs/history/original-manifesto/genesis-block.md)
-2. [RandomX reference implementation and design](https://github.com/tevador/RandomX)
-3. [Monero technical specifications](https://docs.getmonero.org/technical-specs/)
-4. [ASERT difficulty algorithm specification and test vectors](https://reference.cash/protocol/forks/2020-11-15-asert)
-5. [Zcash protocol specification, slow start](https://zips.z.cash/protocol/protocol.pdf)
-6. [Ethereum Virtual Machine](https://ethereum.org/developers/docs/evm/)
-7. [Polkadot SDK](https://github.com/paritytech/polkadot-sdk)
-8. [Cardano design rationale](https://docs.cardano.org/about-cardano/evolution/cardano-design-rationale)
-9. [Avalanche multi-chain architecture](https://build.avax.network/academy/avalanche-l1/avalanche-fundamentals/03-multi-chain-architecture-intro/03-L1)
-10. [TRON TRC-20 and resource model](https://developers.tron.network/docs/resource-model)
-11. [Stellar claimable balances](https://developers.stellar.org/docs/build/guides/transactions/claimable-balances)
-12. [Stellar anchors](https://developers.stellar.org/docs/learn/fundamentals/anchors)
-13. [XRP Ledger auto-bridging](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/autobridging)
-14. [Sui sponsored transactions](https://docs.sui.io/develop/transaction-payment/sponsor-txn)
-15. [Sui object model](https://docs.sui.io/develop/objects)
-16. [Polygon Open Money Stack](https://docs.polygon.technology/oms/overview)
-17. [Agglayer pessimistic proof](https://docs.polygon.technology/interoperability/agglayer/core-concepts/pessimistic-proof/architecture)
-18. [Midnight, what it is and how private state works](https://docs.midnight.network/what-is-midnight)
-19. [Monero mining approaches, including P2Pool](https://docs.getmonero.org/interacting/mining/)
-20. [Maximal extractable value](https://ethereum.org/developers/docs/mev/)
-21. [Smart contracts on the Polkadot SDK](https://docs.parity.io/polkadot-sdk/customize-runtime/add-smart-contract-functionality/)
-22. [Polkadot SDK standalone chain template](https://github.com/paritytech/polkadot-sdk-solochain-template)
-23. [Substrate proof-of-work consensus crate](https://docs.rs/sc-consensus-pow/latest/sc_consensus_pow/)
-24. [Blockchain bridges and their risks](https://ethereum.org/developers/docs/bridges/)
-25. [EIP-1193 wallet provider interface](https://eips.ethereum.org/EIPS/eip-1193)
-26. [Sui Wallet Standard](https://docs.sui.io/onchain-finance/asset-custody/wallets/wallet-standard)
-27. [CAIP-2 chain identifiers](https://standards.chainagnostic.org/CAIPs/caip-2)
-28. [Polygon Chain Development Kit](https://docs.polygon.technology/chain-development/cdk/index)
-29. [Compact, explicit disclosure](https://docs.midnight.network/compact/reference/explicit-disclosure)
-30. [Midnight consensus architecture](https://docs.midnight.network/concepts/network-architecture/consensus)
-31. [Midnight and Yaad Labs in Jamaica](https://made-in.dev/blog/midnight-network-and-yaad-labs-bring-blockchain-privacy-innovation-to-jamaica)
-32. [Midnight proof server and sensitive inputs](https://docs.midnight.network/guides/run-proof-server)
-33. [IPFS persistence and pinning](https://docs.ipfs.tech/concepts/persistence/)
-34. [Bitcoin improvement proposal process](https://github.com/bitcoin/bips/blob/master/bip-0003.md)
-35. [Jamaica Information Service, virtual assets regulations approved in the Senate](https://jis.gov.jm/features/virtual-assets-regulations-approved-in-the-senate/)
-36. [Financial Services Commission of Jamaica, licensing consultation paper, June 2026](https://www.fscjamaica.org/wp-content/uploads/2026/06/2.-Public-Consultation-Paper-Proposed-Licensing-Regime-and-Regulatory-Measures-for-VASPs.pdf)
-37. [Bank of Jamaica regulatory sandbox](https://boj.org.jm/core-functions/financial-system/payment-systems/sandbox/)
-38. [Jamaica Office of the Information Commissioner, data protection standards](https://www.oic.gov.jm/page/data-protection-standards)
-39. [Bitcoin developer guide, block chain](https://developer.bitcoin.org/devguide/block_chain.html)
-40. [BIP 141, Segregated Witness](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki)
-41. [Bitcoin Cash 2024 upgrade, adaptive block size limit](https://upgradespecs.bitcoincashnode.org/2024-05-15-upgrade/)
-42. [Bitcoin Cash upgrade history](https://bitcoincash.org/en/upgrade-history/)
-43. [ERC-20 token standard](https://ethereum.org/developers/docs/standards/tokens/erc-20/)
-44. [ERC-721 unique token standard](https://ethereum.org/developers/docs/standards/tokens/erc-721/)
-45. [ERC-1155 multi-token standard](https://ethereum.org/developers/docs/standards/tokens/erc-1155/)
-46. [EIP-712 typed data signing](https://eips.ethereum.org/EIPS/eip-712)
-47. [ERC-4337 account abstraction and paymasters](https://eips.ethereum.org/EIPS/eip-4337)
-48. [EIP-1559 fee market](https://eips.ethereum.org/EIPS/eip-1559)
-49. [Zero-knowledge rollups](https://ethereum.org/developers/docs/scaling/zk-rollups/)
-50. [EIP-779, the DAO fork](https://eips.ethereum.org/EIPS/eip-779)
-51. [Cross-consensus message format](https://paritytech.github.io/xcm-docs/overview/format.html)
-52. [Cardano hard forks](https://docs.cardano.org/about-cardano/evolution/about-hard-forks)
-53. [Stellar path payments](https://developers.stellar.org/docs/build/guides/transactions/path-payments)
-54. [Stellar asset issuer controls](https://developers.stellar.org/docs/tokens/control-asset-access)
-55. [XRP Ledger automated market makers](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/automated-market-makers)
-56. [Sui programmable transaction blocks](https://docs.sui.io/develop/transactions/ptbs/prog-txn-blocks)
-57. [Sui zkLogin](https://docs.sui.io/sui-stack/zklogin-integration/)
-58. [Sui storage](https://docs.sui.io/develop/sui-architecture/sui-storage)
-59. [Sui consensus and parallel execution](https://docs.sui.io/develop/sui-architecture/consensus)
-60. [Polygon Chain overview](https://docs.polygon.technology/pos/overview)
-61. [Polygon zkEVM Mainnet Beta sunset notice](https://polygon.technology/polygon-zkevm)
-62. [Midnight DUST architecture](https://docs.midnight.network/concepts/dust-architecture)
-63. [Monument Bank, tokenized savings announcement](https://www.monument.co/blog/monument-launches-tokenised-savings)
-64. [Iyaric, on the meaning of "I and I"](https://en.wikipedia.org/wiki/Iyaric)
+- Chaum, D. (1983). "Blind Signatures for Untraceable Payments." Advances in Cryptology
+- Nakamoto, S. (2008). "Bitcoin: A Peer-to-Peer Electronic Cash System"
+- Szabo, N. (1998). "Bit Gold." Personal Blog
+- E-gold, Ltd. (1996). "Electronic Currency System"
+
+**Technical Standards**
+
+- Bitcoin Core Development Team. "Bitcoin Core GitHub Repository"
+- Ethereum Foundation. "Ethereum Yellow Paper: A Formal Specification of Ethereum"
+- RandomX. https://github.com/tevador/RandomX
+- ASERT difficulty algorithm. https://reference.cash/protocol/forks/2020-11-15-asert
+- Zcash Protocol Specification. https://zips.z.cash/protocol/protocol.pdf
+
+**Cultural Preservation**
+
+- UNESCO (2003). "Convention for the Safeguarding of the Intangible Cultural Heritage"
+
+## Appendix
+
+### A. Technical Diagrams
+
+#### A.1 Network Architecture
+
+```text
+     [Miner]              [Miner]              [Miner]
+        |                    |                    |
+   [Full Node] <------> [Full Node] <------> [Full Node]
+        |                    |                    |
+        +--------------------+--------------------+
+                             |
+            [ IANI: blocks, private coins, goods ]
+                             |
+        +--------------------+--------------------+
+        |                    |                    |
+     [Wallet]       [Seller's Counter]     [Cultural Records]
+```
+
+#### A.2 Block Structure Diagram
+
+```text
++------------------------------+
+|         Block Header         |
+|------------------------------|
+| - Previous Block Hash        |
+| - Height                     |
+| - State Root                 |
+| - Merkle Root                |
+| - Digest                     |
+|     Miner Reward             |
+|     Seal (Nonce)             |
++------------------------------+
+|          Block Body          |
+|------------------------------|
+| - Timestamp                  |
+| - Transactions               |
+|     Private Payments         |
+|     Goods Token Actions      |
+|     Cultural Records         |
++------------------------------+
+```
+
+### B. Goods Token Protocol
+
+#### B.1 Listing
+
+```cpp
+struct Listing {
+    string    symbol;            // 1 to 12 letters or digits, never "IANI"
+    string    redeemsFor;        // what one unit gets you, up to 96 bytes
+    uint128_t price;             // per unit
+    uint16_t  upfrontShare;      // paid to the seller at sale, 50% at most
+    uint64_t  maxUnits;
+    uint64_t  expiresAt;         // last block to buy or present a unit
+};
+
+struct Goods {
+    Account   seller;            // a public key for the shop
+    Listing   listing;           // never changes
+    uint64_t  sold;
+    uint64_t  redeemed;          // handed over and burned
+    uint64_t  refunded;          // expired, repaid and burned
+    uint128_t locked;            // IANI held for every unit still out
+};
+```
+
+Symbols are not unique. A token is identified by its number and its seller.
+
+#### B.2 Life of a Token
+
+```text
+LIST ----> BUY ----> PRESENT ----> FULFIL
+                 |        |           token burned, locked IANI to the seller
+                 |        |
+                 |        +------> CANCEL
+                 |                    token returns to the holder
+                 |
+                 +---------------> REFUND, after the offer ends
+                                      token burned, locked IANI to the holder
+```
+
+### C. Cultural Records
+
+How a cultural work is recorded and checked.
+
+#### C.1 Cultural Data Structure
+
+```cpp
+struct CulturalRecord {
+    string   workType;       // music, art, dance and so on
+    string   description;
+    string   origin;         // optional, in the community's own words
+    uint256  fingerprint;    // hash of the work itself
+    Account  registeredBy;
+    uint64_t height;         // the block that dates it
+};
+```
+
+#### C.2 Verification
+
+```cpp
+bool VerifyRecord(const Bytes& work, const CulturalRecord& record) {
+    // The same file always gives the same fingerprint
+    return Hash(work) == record.fingerprint;
+}
+```
+
+This shows that the work is unchanged since that block. Who made it is a separate question, answered by the people and institutions who vouch for it.

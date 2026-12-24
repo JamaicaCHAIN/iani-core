@@ -1,6 +1,6 @@
 # Decisions
 
-The reasons behind the [whitepaper](../WHITEPAPER.md), which is the source of truth for the design.
+The reasons behind the [whitepaper](../WHITEPAPER.md) and the [design](design.md).
 
 Each one can still change before a public network exists. After that, changing any consensus rule means a fork.
 
@@ -25,10 +25,16 @@ Each one can still change before a public network exists. After that, changing a
 | 15 | Each network ships as a fixed file with its first block. | A Mac and a Windows PC compiled the same runtime to different bytes, which put them on separate chains. |
 | 16 | THORChain is left out of the design for now. | It is a swap protocol more than a chain to learn from. |
 | 17 | The network and its coin share one name, IANI, with nothing added. It replaces JamaicaCHAIN and JMC. | It is "I an' I", from the Rastafari "I and I", and it names a technology, not an organisation or a country. INI, the first idea, is already the ticker of another proof-of-work chain, InitVerse. |
-| 18 | Small amounts are written in iyah, 1,000 to an IANI. IANI and iyah are never plural: 2 IANI, 500 iyah. | Prices stay easy to say. It is not the atomic unit, because 500 of those are worth less than the fee to send them. The size is proposed and can change before a public network; it is only a way of writing amounts, not a rule of the chain. |
+| 18 | IANI is the only named unit, and it is never plural: 2 IANI, 0.5 IANI. | One word to learn. A second name for small amounts was tried on December 24, 2026 and dropped the same day. |
 | 19 | The wallet is called LIGNUM. It replaces JamWallet. | Lignum vitae is a very hard, strong wood. |
 | 20 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
-| 22 | IANI's main languages are Rust and Haskell. Rust runs the node. Haskell is a second version of the rules, outside the node, and every change is tested by giving both the same random transactions. | A mistake in the money rules has to be made twice, in two very different languages, to go unnoticed. Joining both inside the node would make it slower and harder to build. |
+| 21 | The whitepaper follows the November 2024 original section by section, with today's design in each, and carries the founding declaration of December 1, 2024. JAM-DEX integration and parish-based validation are gone. Technical detail moved to `docs/design.md`. | A whitepaper says what the network is and why. Test results, the wallet and links to other documents made it too detailed. |
+| 22 | Only the founding declaration speaks for Jamaica. The rest of the whitepaper is neutral. | The declaration is a dated historical statement and stays word for word. IANI itself is technology that belongs to no country. |
+| 23 | Every IANI payment is private: sender, receiver and amount are hidden, with no public option. Public accounts are replaced by private coins before the public network. | The owner chose full privacy on December 24, 2026. Optional privacy exposes the few who use it, and changing this after launch would mean a fork. The cost is larger transactions, and a supply that rests on proofs instead of public balances. |
+| 24 | A payment's sender is hidden among every private coin, not a small group. | A larger crowd is harder to see through. Zcash works this way, and Monero is moving to it. |
+| 25 | Private payments are built on Zcash's Orchard protocol as corrected for Ironwood. | It is written in Rust, live since July 28, 2026, needs no trusted setup, and its supply rule is machine-checked. Monero's FCMP++ was still in testing. A trial of the library comes first and could still rule it out. |
+| 26 | Blocks are limited by weight, as in Bitcoin: proofs and signatures count for a quarter of ledger data. | Most of a private payment is its proof, so about 2.6 times as many fit. The proof is needed only for checking. The limit itself stays open (G). |
+| 27 | IANI's main languages are Rust and Haskell. Rust runs the node. Haskell is a second version of the rules, outside the node, and every change is tested by giving both the same random transactions. | A mistake in the money rules has to be made twice, in two very different languages, to go unnoticed. Joining both inside the node would make it slower and harder to build. |
 
 ## Open
 
@@ -45,3 +51,5 @@ Each one can still change before a public network exists. After that, changing a
 | I | Which verifier, credential and claim design to use with Midnight? | Midnight |
 | J | On the node, an account emptied to exactly zero IANI is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. LIGNUM already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | LIGNUM |
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |
+| M | How do goods tokens move privately? **Proposed:** start with a one-time key for each unit, and move to private assets once a reviewed design is live. | Public testnet |
+| N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |

@@ -1,6 +1,6 @@
 # Run a node
 
-The node joins several computers into one chain. It is new and for test networks only: keys, rules and history can all be thrown away.
+The node joins several computers into one chain. It is new and for test networks only: keys, rules and history can all be thrown away. Its coins are worth nothing, and every account and payment on it is public.
 
 You need [Rust](https://rustup.rs), which fetches the right version by itself, plus a C++ compiler, CMake and [protoc](https://github.com/protocolbuffers/protobuf/releases). On Windows you also need [Strawberry Perl](https://strawberryperl.com), which OpenSSL uses to build. The first build takes 10 to 20 minutes and about 6 GB of disk.
 

@@ -32,6 +32,7 @@ One of them has a bug, or the written rule is unclear. Decide from the written r
 
 ## What it does not cover
 
+- Private payments. It models the public balances that today's test networks use. Decision 23 replaces those, and this has to change with them.
 - Signatures, proof of work, difficulty, choosing between chains and networking.
 - The networked node directly. The node uses the same Rust rules crate, and `runtime/tests/matches_lab.rs` compares its books with the lab ledger's. The node also handles failed transactions and execution fees differently.
 - Rules marked "Unwritten" in `Rules.hs`. The design does not spell them out, so they were taken from the Rust. Agreement there shows only that both say the same thing.

@@ -6,7 +6,7 @@ Anyone can contribute by writing, reviewing or testing. No permission or members
 Where to start
 --------------
 
-- Read the [whitepaper](WHITEPAPER.md), then the [roadmap](docs/roadmap.md) for what comes next.
+- Read the [whitepaper](WHITEPAPER.md), then the [design](docs/design.md) for the technical detail and the [roadmap](docs/roadmap.md) for what comes next.
 - Build it and run the demo with the [build guide](docs/build.md).
 - For a large change, open an issue first, so nobody builds something that won't be merged.
 
@@ -15,11 +15,11 @@ Changing the design
 
 The whitepaper is the source of truth. To change how the network works:
 
-1. Edit [WHITEPAPER.md](WHITEPAPER.md).
+1. Edit [docs/design.md](docs/design.md), and [WHITEPAPER.md](WHITEPAPER.md) if it changes something the whitepaper says.
 2. Add a row with the reason to [docs/decisions.md](docs/decisions.md), or answer one of its open questions.
 3. Change the code and tests to match, in the same pull request if the code already exists.
 
-Once a public network exists, changes to consensus rules go through an IANI Improvement Proposal, described in section 14 of the whitepaper.
+Once a public network exists, changes to consensus rules go through an IANI Improvement Proposal, described in section 14 of the [design](docs/design.md).
 
 Pull requests
 -------------
@@ -31,7 +31,7 @@ Pull requests
 - Don't mix reformatting or moved code with a change in behaviour.
 - Say so clearly at the top if the change affects consensus, money or keys. These need the most careful review.
 
-Changing the coin schedule or difficulty means changing both `crates/rules` and `tools/reference.py`, then regenerating `vectors/`. Write the second from the whitepaper, not by copying the first.
+Changing the coin schedule or difficulty means changing both `crates/rules` and `tools/reference.py`, then regenerating `vectors/`. Write the second from the design document, not by copying the first.
 
 Never commit private keys, seed phrases, passwords or anyone's personal information.
 
