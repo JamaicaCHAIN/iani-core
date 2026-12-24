@@ -62,5 +62,6 @@ pub fn work(target: U256) -> U256 {
     if target == U256::MAX {
         return U256::one();
     }
-    (!target) / (target + 1) + 1
+    // Only an impossible target of zero saturates.
+    ((!target) / (target + 1)).saturating_add(U256::one())
 }
