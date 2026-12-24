@@ -1,16 +1,16 @@
-//! How new JMC is created. A block reward is the only source.
+//! How new IANI is created. A block reward is the only source.
 
-use crate::JMC;
+use crate::COIN;
 
-pub const FULL_SUBSIDY: u128 = 250 * JMC;
+pub const FULL_SUBSIDY: u128 = 250 * COIN;
 pub const HALVING_INTERVAL: u64 = 2_000_000;
 /// Rewards climb linearly over these first blocks, so being early by an hour
 /// is not worth a fortune.
 pub const SLOW_START: u64 = 43_200;
 /// Hard ceiling. The schedule ends below it and nobody can mint the gap.
-pub const MAX_SUPPLY: u128 = 1_000_000_000 * JMC;
+pub const MAX_SUPPLY: u128 = 1_000_000_000 * COIN;
 
-/// New JMC, in atomic units, that the block at `height` may create.
+/// New IANI, in atomic units, that the block at `height` may create.
 pub fn subsidy(height: u64) -> u128 {
     if height == 0 {
         return 0;

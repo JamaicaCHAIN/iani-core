@@ -1,13 +1,13 @@
 //! What a node must refuse, and which history it must pick.
 
 use codec::{Decode, Encode};
-use jamaica_lab::{
+use iani_lab::{
     block::{txs_root, Block},
     chain::{Accepted, Chain, Rejected, Spec},
     pow::{key_height, Algorithm, Hasher},
     wallet::{SignedTx, Wallet},
 };
-use jamaica_rules::{ledger::Call, ledger::Error, JMC};
+use iani_rules::{ledger::Call, ledger::Error, COIN};
 use primitive_types::U256;
 
 const LATER: u64 = u64::MAX / 2;
@@ -171,12 +171,12 @@ fn cheating_blocks_are_refused() {
         Err(Rejected::BadTx(Error::BadNonce))
     );
 
-    let rich = pay(&c, &a, &b, 1_000 * JMC);
+    let rich = pay(&c, &a, &b, 1_000 * COIN);
     let overspend = change(&|b| b.txs = vec![rich.clone()]);
     let overspend = reseal(&mut c, overspend);
     assert_eq!(
         c.accept(overspend, LATER),
-        Err(Rejected::BadTx(Error::InsufficientJmc))
+        Err(Rejected::BadTx(Error::InsufficientFunds))
     );
 
     let other = Chain::new(Spec {
@@ -237,11 +237,16 @@ fn a_reorg_undoes_payments() {
     left.accept(paid, LATER).unwrap();
     assert_eq!(left.state().free(&b.id()), 5_000);
 
-    let mut last = None;
+    // The first block ties, and the lower id wins a tie. So the switch comes
+    // with either block, depending on the ids, but it happens exactly once.
+    let mut switches = vec![];
     for block in grow(&mut right, &b, 2, 120) {
-        last = Some(left.accept(block, LATER).unwrap());
+        let accepted = left.accept(block, LATER).unwrap();
+        if matches!(accepted, Accepted::Reorganised { .. }) {
+            switches.push(accepted);
+        }
     }
-    assert_eq!(last, Some(Accepted::Reorganised { undone: 1 }));
+    assert_eq!(switches, [Accepted::Reorganised { undone: 1 }]);
     assert_eq!(left.state(), right.state());
     assert_eq!(
         left.state().nonce(&a.id()),

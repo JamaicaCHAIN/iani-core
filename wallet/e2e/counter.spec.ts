@@ -1,5 +1,5 @@
 // The jerk chicken story on two phone-sized browsers and a real mining node.
-// Needs a release build of jamaica-node and a built wallet (npm run build).
+// Needs a release build of iani-node and a built wallet (npm run build).
 
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { devices, expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const NODE = process.env.JAMAICA_NODE ?? here('../../target/release/jamaica-node');
+const NODE = process.env.IANI_NODE ?? here('../../target/release/iani-node');
 const SHOTS = here('../../target/wallet-shots');
 const RPC = 'http://127.0.0.1:19944';
 const WALLET = 'http://127.0.0.1:18080/';

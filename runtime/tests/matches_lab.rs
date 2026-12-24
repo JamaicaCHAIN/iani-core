@@ -4,11 +4,11 @@
 
 use codec::Encode;
 use frame_support::{assert_noop, traits::fungible::Inspect};
-use jamaica_rules::{
+use iani_rules::{
     goods::Listing,
     ledger::{Call, Params, State, Tx},
 };
-use jamaica_runtime::{
+use iani_runtime::{
     AccountId, Balances, Executive, Goods, Hash, Header, Mining, Runtime, RuntimeCall,
     RuntimeGenesisConfig, RuntimeOrigin, SignedPayload, System, TxExtension, UncheckedExtrinsic,
 };
@@ -28,7 +28,7 @@ const P: Params = Params {
 
 fn network() -> sp_io::TestExternalities {
     let mut genesis = RuntimeGenesisConfig::default();
-    genesis.mining.rules = pallet_jamaica_mining::Rules {
+    genesis.mining.rules = pallet_iani_mining::Rules {
         spacing: 10,
         half_life: 600,
         first_target: U256::MAX >> 8,
@@ -84,7 +84,7 @@ fn sign(from: &Pair, call: RuntimeCall) -> UncheckedExtrinsic {
 }
 
 fn for_node(call: &Call) -> RuntimeCall {
-    use pallet_jamaica_goods::Call as G;
+    use pallet_iani_goods::Call as G;
     let call = match call.clone() {
         Call::Transfer { to, amount } => {
             return RuntimeCall::Balances(pallet_balances::Call::transfer_allow_death {
@@ -110,9 +110,9 @@ fn for_node(call: &Call) -> RuntimeCall {
 /// Runs a transaction on both. Returns whether they accepted it.
 fn both(lab: &mut State, from: &Pair, call: Call) -> bool {
     let who: [u8; 32] = id(from).into();
-    let before = pallet_jamaica_mining::Fees::<Runtime>::get();
+    let before = pallet_iani_mining::Fees::<Runtime>::get();
     let result = Executive::apply_extrinsic(sign(from, for_node(&call)));
-    let fee = pallet_jamaica_mining::Fees::<Runtime>::get() - before;
+    let fee = pallet_iani_mining::Fees::<Runtime>::get() - before;
     let Ok(outcome) = result else {
         assert_eq!(fee, 0, "a transaction kept out of the block cost something");
         return false;
@@ -152,25 +152,25 @@ fn compare(lab: &State, people: &[Pair]) {
         assert_eq!(u64::from(System::account_nonce(&who)), lab.nonce(&key));
         for goods in lab.goods.keys() {
             assert_eq!(
-                pallet_jamaica_goods::Holdings::<Runtime>::get(goods, &who),
+                pallet_iani_goods::Holdings::<Runtime>::get(goods, &who),
                 lab.units(*goods, &key)
             );
         }
     }
     assert_eq!(
-        pallet_jamaica_goods::NextGoods::<Runtime>::get(),
+        pallet_iani_goods::NextGoods::<Runtime>::get(),
         lab.next_goods
     );
     for (goods, expected) in &lab.goods {
-        let stored = pallet_jamaica_goods::Goods::<Runtime>::get(goods).unwrap();
+        let stored = pallet_iani_goods::Goods::<Runtime>::get(goods).unwrap();
         assert_eq!(stored.encode(), expected.encode());
     }
     assert_eq!(
-        pallet_jamaica_goods::Redemptions::<Runtime>::iter().count(),
+        pallet_iani_goods::Redemptions::<Runtime>::iter().count(),
         lab.redemptions.len()
     );
     for (redemption, expected) in &lab.redemptions {
-        let stored = pallet_jamaica_goods::Redemptions::<Runtime>::get(redemption).unwrap();
+        let stored = pallet_iani_goods::Redemptions::<Runtime>::get(redemption).unwrap();
         assert_eq!(stored.encode(), expected.encode());
     }
     let locked: u128 = lab.goods.values().map(|g| g.escrow).sum();

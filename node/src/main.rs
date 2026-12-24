@@ -1,4 +1,4 @@
-//! The JamaicaCHAIN node. Every node checks every rule; `--mine` also makes
+//! The IANI node. Every node checks every rule; `--mine` also makes
 //! it look for blocks.
 
 // The SDK's own error types are this large, and these paths run once.

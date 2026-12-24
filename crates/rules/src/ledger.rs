@@ -44,7 +44,7 @@ pub enum Call {
     Cancel {
         redemption: RedemptionId,
     },
-    /// Holder of an expired unit takes back the JMC locked behind it.
+    /// Holder of an expired unit takes back the IANI locked behind it.
     Refund {
         goods: GoodsId,
         units: u64,
@@ -89,7 +89,7 @@ pub enum Error {
     BadNonce,
     Expired,
     FeeTooLow,
-    InsufficientJmc,
+    InsufficientFunds,
     InsufficientUnits,
     ZeroAmount,
     UnknownGoods,
@@ -107,7 +107,7 @@ impl From<Refused> for Error {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Encode, Decode)]
 pub struct State {
     pub height: u64,
-    /// All JMC ever created.
+    /// All IANI ever created.
     pub issued: u128,
     pub accounts: BTreeMap<AccountId, Account>,
     /// Miner rewards not yet spendable, by the height that unlocks them.
@@ -176,7 +176,7 @@ impl State {
         let spendable = self
             .free(&tx.from)
             .checked_sub(tx.fee)
-            .ok_or(Error::InsufficientJmc)?;
+            .ok_or(Error::InsufficientFunds)?;
 
         self.apply_call(p, tx.from, spendable, &tx.call)?;
 
@@ -201,7 +201,7 @@ impl State {
                     return Err(Error::ZeroAmount);
                 }
                 if *amount > spendable {
-                    return Err(Error::InsufficientJmc);
+                    return Err(Error::InsufficientFunds);
                 }
                 self.debit(&from, *amount);
                 self.credit(to, *amount);
@@ -216,7 +216,7 @@ impl State {
                 let mut after = g.clone();
                 let sale = after.sell(self.height, *units)?;
                 if sale.cost > spendable {
-                    return Err(Error::InsufficientJmc);
+                    return Err(Error::InsufficientFunds);
                 }
                 *g = after;
                 let issuer = g.issuer;
@@ -276,7 +276,7 @@ impl State {
         Ok(())
     }
 
-    // Total JMC is capped far below u128::MAX and callers check balances
+    // Total IANI is capped far below u128::MAX and callers check balances
     // first, so these two cannot overflow or underflow.
     fn credit(&mut self, who: &AccountId, amount: u128) {
         if amount > 0 {
@@ -314,10 +314,10 @@ impl State {
         let immature: u128 = self.immature.values().map(|(_, v)| v).sum();
         let escrow: u128 = self.goods.values().map(|g| g.escrow).sum();
         if free + immature + escrow != self.issued {
-            return Err("JMC was created or lost outside block rewards");
+            return Err("IANI was created or lost outside block rewards");
         }
         if self.issued != emission::issued_through(self.height) {
-            return Err("issued JMC does not match the schedule");
+            return Err("issued IANI does not match the schedule");
         }
         let mut units: BTreeMap<GoodsId, u64> = BTreeMap::new();
         for ((id, _), n) in &self.holdings {

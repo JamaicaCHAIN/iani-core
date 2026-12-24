@@ -1,5 +1,5 @@
 //! Goods tokens on the networked chain. The rules are in
-//! `jamaica_rules::goods`; this moves the JMC and keeps the records.
+//! `iani_rules::goods`; this moves the IANI and keeps the records.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -13,11 +13,11 @@ pub mod pallet {
         PalletId,
     };
     use frame_system::pallet_prelude::*;
-    use jamaica_rules::goods::{self, GoodsId, Listing, RedemptionId, Refused};
+    use iani_rules::goods::{self, GoodsId, Listing, RedemptionId, Refused};
     use sp_runtime::traits::{AccountIdConversion, SaturatedConversion};
 
-    /// Holds the JMC locked behind goods tokens.
-    pub const ESCROW: PalletId = PalletId(*b"jmc/good");
+    /// Holds the IANI locked behind goods tokens.
+    pub const ESCROW: PalletId = PalletId(*b"goods/es");
 
     #[pallet::pallet]
     // Listing text has no static bound, but `Listing::is_valid` limits it
@@ -272,7 +272,7 @@ pub mod pallet {
             Ok(())
         }
 
-        /// Return expired units for the JMC locked behind them.
+        /// Return expired units for the IANI locked behind them.
         #[pallet::call_index(6)]
         #[pallet::weight(weight::<T>())]
         pub fn refund(origin: OriginFor<T>, goods: GoodsId, units: u64) -> DispatchResult {

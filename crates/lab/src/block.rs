@@ -1,5 +1,5 @@
 use codec::{Decode, Encode};
-use jamaica_rules::AccountId;
+use iani_rules::AccountId;
 use primitive_types::U256;
 
 use crate::{blake2_256, wallet::SignedTx};

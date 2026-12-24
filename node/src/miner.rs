@@ -4,8 +4,8 @@ use std::{thread, time::Duration};
 
 use codec::Encode;
 use futures::executor::block_on;
-use jamaica_pow::{Algorithm, Hasher};
-use jamaica_runtime::opaque::Block;
+use iani_pow::{Algorithm, Hasher};
+use iani_runtime::opaque::Block;
 use sc_consensus::JustificationSyncLink;
 use sc_consensus_pow::MiningHandle;
 

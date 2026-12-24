@@ -2,14 +2,14 @@
 
 use codec::{Decode, Encode};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
-use jamaica_rules::{
+use iani_rules::{
     ledger::{Call, Tx},
     AccountId,
 };
 
 /// Signed in front of every transaction, so a signature made for anything else
 /// (a login, a document) can never be replayed as a payment.
-const TX_DOMAIN: &[u8] = b"JamaicaCHAIN transaction v1";
+const TX_DOMAIN: &[u8] = b"IANI transaction v1";
 
 #[derive(Clone, Debug, PartialEq, Eq, Encode, Decode)]
 pub struct SignedTx {

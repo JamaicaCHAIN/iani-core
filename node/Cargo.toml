@@ -1,6 +1,6 @@
 [package]
-name = "jamaica-node"
-description = "JamaicaCHAIN node and CPU miner"
+name = "iani-node"
+description = "IANI node and CPU miner"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,14 +11,14 @@ clap = { version = "4", features = ["derive"] }
 codec = { workspace = true, features = ["std"] }
 frame-system = { workspace = true, features = ["std"] }
 futures = "0.3"
-jamaica-pow = { path = "../crates/pow" }
-jamaica-rules = { path = "../crates/rules" }
-jamaica-runtime = { path = "../runtime" }
+iani-pow = { path = "../crates/pow" }
+iani-rules = { path = "../crates/rules" }
+iani-runtime = { path = "../runtime" }
 jsonrpsee = { version = "0.26", features = ["http-client", "server"] }
 log = "0.4"
 pallet-balances = { workspace = true, features = ["std"] }
-pallet-jamaica-goods = { path = "../pallets/goods" }
-pallet-jamaica-mining = { path = "../pallets/mining" }
+pallet-iani-goods = { path = "../pallets/goods" }
+pallet-iani-mining = { path = "../pallets/mining" }
 pallet-transaction-payment = { workspace = true, features = ["std"] }
 pallet-transaction-payment-rpc = { workspace = true }
 pallet-transaction-payment-rpc-runtime-api = { workspace = true, default-features = true }

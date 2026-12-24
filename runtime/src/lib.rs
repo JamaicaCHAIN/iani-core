@@ -26,7 +26,7 @@ use frame_support::{
     },
 };
 use frame_system::limits::{BlockLength, BlockWeights};
-use pallet_jamaica_mining::FeesToMiner;
+use pallet_iani_mining::FeesToMiner;
 use pallet_transaction_payment::{ConstFeeMultiplier, FungibleAdapter, Multiplier};
 use sp_api::impl_runtime_apis;
 use sp_core::{crypto::KeyTypeId, OpaqueMetadata, U256};
@@ -77,8 +77,8 @@ pub type Executive = frame_executive::Executive<
 
 #[sp_version::runtime_version]
 pub const VERSION: RuntimeVersion = RuntimeVersion {
-    spec_name: alloc::borrow::Cow::Borrowed("jamaicachain"),
-    impl_name: alloc::borrow::Cow::Borrowed("jamaicachain"),
+    spec_name: alloc::borrow::Cow::Borrowed("iani"),
+    impl_name: alloc::borrow::Cow::Borrowed("iani"),
     authoring_version: 1,
     spec_version: 1,
     impl_version: 1,
@@ -113,9 +113,9 @@ mod runtime {
     #[runtime::pallet_index(3)]
     pub type TransactionPayment = pallet_transaction_payment;
     #[runtime::pallet_index(4)]
-    pub type Mining = pallet_jamaica_mining;
+    pub type Mining = pallet_iani_mining;
     #[runtime::pallet_index(5)]
-    pub type Goods = pallet_jamaica_goods;
+    pub type Goods = pallet_iani_goods;
 }
 
 /// Everything an account may call. Anything not named here is refused.
@@ -169,7 +169,7 @@ impl frame_system::Config for Runtime {
     type DbWeight = RocksDbWeight;
     type Version = Version;
     type AccountData = pallet_balances::AccountData<Balance>;
-    /// Generic address prefix. A JamaicaCHAIN one is still to be registered.
+    /// Generic address prefix. An IANI one is still to be registered.
     type SS58Prefix = ConstU16<42>;
     type MaxConsumers = ConstU32<16>;
 }
@@ -201,7 +201,7 @@ impl pallet_balances::Config for Runtime {
     type DoneSlashHandler = ();
 }
 
-/// One atomic unit of JMC per 10,000 units of computation (about 10 ns).
+/// One atomic unit of IANI per 10,000 units of computation (about 10 ns).
 pub struct ComputeFee;
 
 impl WeightToFee for ComputeFee {
@@ -223,11 +223,11 @@ impl pallet_transaction_payment::Config for Runtime {
     type WeightInfo = pallet_transaction_payment::weights::SubstrateWeight<Runtime>;
 }
 
-impl pallet_jamaica_mining::Config for Runtime {
+impl pallet_iani_mining::Config for Runtime {
     type Currency = Balances;
 }
 
-impl pallet_jamaica_goods::Config for Runtime {
+impl pallet_iani_goods::Config for Runtime {
     type Currency = Balances;
 }
 
@@ -240,7 +240,7 @@ fn preset(id: &PresetId) -> Option<Vec<u8>> {
     let patch = match id.as_ref() {
         CANDIDATE => serde_json::json!({}),
         LAB => serde_json::json!({
-            "mining": { "rules": pallet_jamaica_mining::Rules {
+            "mining": { "rules": pallet_iani_mining::Rules {
                 spacing: 10,
                 half_life: 600,
                 first_target: U256::MAX >> 8,
@@ -306,7 +306,7 @@ impl_runtime_apis! {
         }
     }
 
-    // The SDK's service expects this. JamaicaCHAIN has no session keys.
+    // The SDK's service expects this. IANI has no session keys.
     impl sp_session::SessionKeys<Block> for Runtime {
         fn generate_session_keys(_owner: Vec<u8>, _seed: Option<Vec<u8>>) -> sp_session::OpaqueGeneratedSessionKeys {
             Default::default()
@@ -316,7 +316,7 @@ impl_runtime_apis! {
         }
     }
 
-    impl pallet_jamaica_mining::MiningApi<Block> for Runtime {
+    impl pallet_iani_mining::MiningApi<Block> for Runtime {
         fn next_target() -> U256 {
             Mining::next_target()
         }

@@ -1,6 +1,6 @@
 //! The Rust rules must match `tools/reference.py` exactly.
 
-use jamaica_rules::{asert, emission, JMC};
+use iani_rules::{asert, emission, COIN};
 use primitive_types::U256;
 
 fn hex(s: &str) -> U256 {
@@ -23,7 +23,7 @@ fn supply_ends_below_the_ceiling() {
     let end = emission::issued_through(u64::MAX);
     assert_eq!(end, 99_460_012_469_979_200);
     assert!(end < emission::MAX_SUPPLY);
-    assert_eq!(emission::MAX_SUPPLY, 1_000_000_000 * JMC);
+    assert_eq!(emission::MAX_SUPPLY, 1_000_000_000 * COIN);
     assert_eq!(emission::subsidy(u64::MAX), 0);
 }
 
