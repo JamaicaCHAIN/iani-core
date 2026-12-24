@@ -1,5 +1,7 @@
 # Decisions
 
+The reasons behind the [whitepaper](../WHITEPAPER.md), which is the source of truth for the design.
+
 Each one can still change before a public network exists. After that, changing any consensus rule means a fork.
 
 ## Made
@@ -14,6 +16,9 @@ Each one can still change before a public network exists. After that, changing a
 | 6 | An invalid transaction makes its block invalid. | Nobody pays for failed transactions, and there are no half-applied states. |
 | 7 | Exact ties in work go to the lower block id. | Nodes that saw the two blocks in a different order still agree. |
 | 8 | No admin key, pause, or mint call exists. | The network has to outlive the people who started it. |
+| 9 | JMC floats. It is not pegged to the Jamaican dollar. | A peg needs a reserve and someone in charge of it. |
+| 10 | Goods tokens are built before the Midnight integration. | They are the reason people would come. |
+| 11 | `WHITEPAPER.md` is the source of truth. Older designs are in `docs/history/`. | One place to look, for people and for coding agents. |
 
 ## Open
 
@@ -25,3 +30,6 @@ Each one can still change before a public network exists. After that, changing a
 | D | Starting difficulty. The lab's is trivially easy. | Public testnet |
 | E | JMC's price floats, so a listing priced in JMC can drift from what the food costs. Short expiry limits this. Is that enough for sellers? | Seller app |
 | F | Final name for the "goods token" idea. | Seller app |
+| G | Block size, execution limit and fee weights, from measurements. | Public testnet |
+| H | How is a fee sponsor's approval limited, and what happens if it runs out? | JamWallet |
+| I | Which verifier, credential and claim design to use with Midnight? | Midnight |
