@@ -7,12 +7,25 @@
 //! holds the unit gets the locked JMC back.
 
 use alloc::vec::Vec;
-use codec::{Decode, Encode};
+use codec::{Decode, DecodeWithMemTracking, Encode};
 
 use crate::AccountId;
 
 pub type GoodsId = u64;
 pub type RedemptionId = u64;
+
+/// Why a goods token operation is refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refused {
+    BadListing,
+    NoUnits,
+    SoldOut,
+    Expired,
+    NotExpired,
+    NotYours,
+    TooEarly,
+    Overflow,
+}
 
 pub const MAX_SYMBOL: usize = 12;
 pub const MAX_TEXT: usize = 96;
@@ -24,7 +37,8 @@ pub const MAX_LIFETIME: u64 = 525_600;
 
 /// What a seller publishes. Fixed for the life of the token: a new price or a
 /// new recipe is a new listing, so every unit of one token is worth the same.
-#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode)]
+#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode, DecodeWithMemTracking)]
+#[cfg_attr(feature = "scale-info", derive(scale_info::TypeInfo))]
 pub struct Listing {
     /// Ticker, `A-Z0-9`. Not unique: the id and the issuer identify a token.
     pub symbol: Vec<u8>,
@@ -71,9 +85,10 @@ impl Listing {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode)]
-pub struct Goods {
-    pub issuer: AccountId,
+#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode, DecodeWithMemTracking)]
+#[cfg_attr(feature = "scale-info", derive(scale_info::TypeInfo))]
+pub struct Goods<Id = AccountId> {
+    pub issuer: Id,
     pub listing: Listing,
     pub sold: u64,
     /// Units burned because the goods were handed over.
@@ -84,17 +99,119 @@ pub struct Goods {
     pub escrow: u128,
 }
 
-impl Goods {
+/// What a purchase moves, in atomic JMC.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sale {
+    /// Paid by the buyer.
+    pub cost: u128,
+    /// The part of `cost` that goes straight to the seller. The rest is locked.
+    pub upfront: u128,
+}
+
+/// Each method checks first and changes nothing when it refuses. Moving JMC
+/// and units between people is the caller's half of the job.
+impl<Id: PartialEq> Goods<Id> {
+    pub fn list(issuer: Id, listing: Listing, height: u64) -> Result<Self, Refused> {
+        if !listing.is_valid(height) {
+            return Err(Refused::BadListing);
+        }
+        Ok(Self {
+            issuer,
+            listing,
+            sold: 0,
+            redeemed: 0,
+            refunded: 0,
+            escrow: 0,
+        })
+    }
+
     pub fn outstanding(&self) -> u64 {
         self.sold - self.redeemed - self.refunded
+    }
+
+    pub fn sell(&mut self, height: u64, units: u64) -> Result<Sale, Refused> {
+        self.check_present(height, units)?;
+        if units > self.listing.max_units - self.sold {
+            return Err(Refused::SoldOut);
+        }
+        let n = u128::from(units);
+        let cost = self.listing.price.checked_mul(n).ok_or(Refused::Overflow)?;
+        let upfront = self.listing.upfront_per_unit() * n;
+        self.escrow = self
+            .escrow
+            .checked_add(cost - upfront)
+            .ok_or(Refused::Overflow)?;
+        self.sold += units;
+        Ok(Sale { cost, upfront })
+    }
+
+    /// Whether units can be presented to the seller now.
+    pub fn check_present(&self, height: u64, units: u64) -> Result<(), Refused> {
+        if units == 0 {
+            return Err(Refused::NoUnits);
+        }
+        if height > self.listing.expires_at {
+            return Err(Refused::Expired);
+        }
+        Ok(())
+    }
+
+    /// Burns units the seller has honoured. Returns the JMC the seller is owed.
+    pub fn fulfil(&mut self, by: &Id, units: u64) -> Result<u128, Refused> {
+        if *by != self.issuer {
+            return Err(Refused::NotYours);
+        }
+        self.redeemed += units;
+        Ok(self.unlock(units))
+    }
+
+    /// Burns expired units. Returns the JMC their holder is owed.
+    pub fn refund(&mut self, height: u64, units: u64) -> Result<u128, Refused> {
+        if units == 0 {
+            return Err(Refused::NoUnits);
+        }
+        if height <= self.listing.expires_at {
+            return Err(Refused::NotExpired);
+        }
+        self.refunded += units;
+        Ok(self.unlock(units))
+    }
+
+    fn unlock(&mut self, units: u64) -> u128 {
+        let amount = self.listing.escrow_per_unit() * u128::from(units);
+        self.escrow -= amount;
+        amount
     }
 }
 
 /// Units a holder has presented and the seller has not yet answered.
-#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode)]
-pub struct Redemption {
+#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode, DecodeWithMemTracking)]
+#[cfg_attr(feature = "scale-info", derive(scale_info::TypeInfo))]
+pub struct Redemption<Id = AccountId> {
     pub goods: GoodsId,
-    pub holder: AccountId,
+    pub holder: Id,
     pub units: u64,
     pub opened_at: u64,
+}
+
+impl<Id: PartialEq> Redemption<Id> {
+    /// The seller can decline at any time. The holder can withdraw once the
+    /// seller has had `window` blocks to answer.
+    pub fn check_cancel(
+        &self,
+        by: &Id,
+        issuer: &Id,
+        height: u64,
+        window: u64,
+    ) -> Result<(), Refused> {
+        if by == issuer {
+            Ok(())
+        } else if *by != self.holder {
+            Err(Refused::NotYours)
+        } else if height < self.opened_at + window {
+            Err(Refused::TooEarly)
+        } else {
+            Ok(())
+        }
+    }
 }

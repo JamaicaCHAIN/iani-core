@@ -5,7 +5,7 @@ use codec::{Decode, Encode};
 
 use crate::{
     emission,
-    goods::{Goods, GoodsId, Listing, Redemption, RedemptionId},
+    goods::{Goods, GoodsId, Listing, Redemption, RedemptionId, Refused},
     AccountId,
 };
 
@@ -92,15 +92,16 @@ pub enum Error {
     InsufficientJmc,
     InsufficientUnits,
     ZeroAmount,
-    BadListing,
     UnknownGoods,
-    SoldOut,
-    ListingExpired,
-    ListingNotExpired,
     UnknownRedemption,
-    NotYours,
-    TooEarly,
     Overflow,
+    Goods(Refused),
+}
+
+impl From<Refused> for Error {
+    fn from(why: Refused) -> Self {
+        Self::Goods(why)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Encode, Decode)]
@@ -206,45 +207,21 @@ impl State {
                 self.credit(to, *amount);
             }
             Call::CreateGoods(listing) => {
-                if !listing.is_valid(self.height) {
-                    return Err(Error::BadListing);
-                }
-                let id = self.next_goods;
+                let goods = Goods::list(from, listing.clone(), self.height)?;
+                self.goods.insert(self.next_goods, goods);
                 self.next_goods += 1;
-                self.goods.insert(
-                    id,
-                    Goods {
-                        issuer: from,
-                        listing: listing.clone(),
-                        sold: 0,
-                        redeemed: 0,
-                        refunded: 0,
-                        escrow: 0,
-                    },
-                );
             }
             Call::BuyGoods { goods, units } => {
                 let g = self.goods.get_mut(goods).ok_or(Error::UnknownGoods)?;
-                if *units == 0 {
-                    return Err(Error::ZeroAmount);
-                }
-                if self.height > g.listing.expires_at {
-                    return Err(Error::ListingExpired);
-                }
-                if *units > g.listing.max_units - g.sold {
-                    return Err(Error::SoldOut);
-                }
-                let n = u128::from(*units);
-                let cost = g.listing.price.checked_mul(n).ok_or(Error::Overflow)?;
-                if cost > spendable {
+                let mut after = g.clone();
+                let sale = after.sell(self.height, *units)?;
+                if sale.cost > spendable {
                     return Err(Error::InsufficientJmc);
                 }
-                let upfront = g.listing.upfront_per_unit() * n;
-                g.sold += units;
-                g.escrow += cost - upfront;
+                *g = after;
                 let issuer = g.issuer;
-                self.debit(&from, cost);
-                self.credit(&issuer, upfront);
+                self.debit(&from, sale.cost);
+                self.credit(&issuer, sale.upfront);
                 self.add_units(*goods, from, *units);
             }
             Call::TransferGoods { goods, to, units } => {
@@ -253,21 +230,16 @@ impl State {
             }
             Call::Present { goods, units } => {
                 let g = self.goods.get(goods).ok_or(Error::UnknownGoods)?;
-                if self.height > g.listing.expires_at {
-                    return Err(Error::ListingExpired);
-                }
+                g.check_present(self.height, *units)?;
                 self.take_units(*goods, from, *units)?;
-                let id = self.next_redemption;
+                let redemption = Redemption {
+                    goods: *goods,
+                    holder: from,
+                    units: *units,
+                    opened_at: self.height,
+                };
+                self.redemptions.insert(self.next_redemption, redemption);
                 self.next_redemption += 1;
-                self.redemptions.insert(
-                    id,
-                    Redemption {
-                        goods: *goods,
-                        holder: from,
-                        units: *units,
-                        opened_at: self.height,
-                    },
-                );
             }
             Call::Fulfil { redemption } => {
                 let r = self
@@ -275,14 +247,9 @@ impl State {
                     .get(redemption)
                     .ok_or(Error::UnknownRedemption)?;
                 let g = self.goods.get_mut(&r.goods).ok_or(Error::UnknownGoods)?;
-                if g.issuer != from {
-                    return Err(Error::NotYours);
-                }
-                let paid = g.listing.escrow_per_unit() * u128::from(r.units);
-                g.redeemed += r.units;
-                g.escrow -= paid;
+                let owed = g.fulfil(&from, r.units)?;
                 self.redemptions.remove(redemption);
-                self.credit(&from, paid);
+                self.credit(&from, owed);
             }
             Call::Cancel { redemption } => {
                 let r = self
@@ -290,29 +257,20 @@ impl State {
                     .get(redemption)
                     .ok_or(Error::UnknownRedemption)?
                     .clone();
-                let issuer = self.goods.get(&r.goods).ok_or(Error::UnknownGoods)?.issuer;
-                if from != issuer {
-                    if from != r.holder {
-                        return Err(Error::NotYours);
-                    }
-                    if self.height < r.opened_at + p.redemption_window {
-                        return Err(Error::TooEarly);
-                    }
-                }
+                let g = self.goods.get(&r.goods).ok_or(Error::UnknownGoods)?;
+                r.check_cancel(&from, &g.issuer, self.height, p.redemption_window)?;
                 self.redemptions.remove(redemption);
                 self.add_units(r.goods, r.holder, r.units);
             }
             Call::Refund { goods, units } => {
-                let g = self.goods.get(goods).ok_or(Error::UnknownGoods)?;
-                if self.height <= g.listing.expires_at {
-                    return Err(Error::ListingNotExpired);
-                }
-                self.take_units(*goods, from, *units)?;
+                let held = self.units(*goods, &from);
                 let g = self.goods.get_mut(goods).ok_or(Error::UnknownGoods)?;
-                let repaid = g.listing.escrow_per_unit() * u128::from(*units);
-                g.refunded += units;
-                g.escrow -= repaid;
-                self.credit(&from, repaid);
+                if *units > held {
+                    return Err(Error::InsufficientUnits);
+                }
+                let owed = g.refund(self.height, *units)?;
+                self.take_units(*goods, from, *units)?;
+                self.credit(&from, owed);
             }
         }
         Ok(())

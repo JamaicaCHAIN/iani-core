@@ -19,8 +19,6 @@ use crate::{
 
 pub const VERSION: u16 = 1;
 pub const MAX_BLOCK_BYTES: usize = 1 << 20;
-/// A block must be later than the median of this many before it.
-const MEDIAN_SPAN: usize = 11;
 
 /// Everything that makes one network different from another. All of it is
 /// hashed into genesis, so two networks can never be confused.
@@ -30,7 +28,8 @@ pub struct Spec {
     pub algorithm: Algorithm,
     pub ledger: ledger::Params,
     pub difficulty: asert::Params,
-    pub genesis_time: u64,
+    /// Target of the first two blocks. The first block starts the clock that
+    /// difficulty is measured against.
     pub genesis_target: U256,
     /// How far ahead of our clock a block's time may be, in seconds.
     pub max_drift: u64,
@@ -52,7 +51,6 @@ impl Spec {
                 half_life: 12 * 60 * 60,
                 max_target: U256::MAX >> 2,
             },
-            genesis_time: 1_798_000_000,
             genesis_target: U256::MAX >> 3,
             max_drift: 600,
         }
@@ -84,7 +82,7 @@ impl Spec {
                 version: VERSION,
                 parent: blake2_256(&rules.encode()),
                 height: 0,
-                time: self.genesis_time,
+                time: 0,
                 target: self.genesis_target,
                 txs_root: txs_root(&[]),
                 state_root: state_root(&State::default()),
@@ -338,7 +336,7 @@ impl Chain {
         if h.height != parent.height + 1 {
             return Err(Rejected::BadHeight);
         }
-        if h.time <= self.median_time(&h.parent) {
+        if h.time <= parent.time {
             return Err(Rejected::TooOld);
         }
         if h.time > now.saturating_add(self.spec.max_drift) {
@@ -372,24 +370,17 @@ impl Chain {
     }
 
     fn next_target(&self, parent: &BlockId) -> U256 {
-        let parent = &self.blocks[parent].block.header;
-        asert::next_target(
-            &self.spec.difficulty,
-            self.spec.genesis_target,
-            self.spec.genesis_time,
-            parent.time,
-            parent.height,
-        )
-    }
-
-    fn median_time(&self, tip: &BlockId) -> u64 {
-        let mut times: Vec<u64> = self
-            .ancestors(tip)
-            .take(MEDIAN_SPAN)
-            .map(|(_, h)| h.time)
-            .collect();
-        times.sort_unstable();
-        times[times.len() / 2]
+        let head = &self.blocks[parent].block.header;
+        let first = self.ancestors(parent).find(|(_, h)| h.height == 1);
+        first.map_or(self.spec.genesis_target, |(_, first)| {
+            asert::next_target(
+                &self.spec.difficulty,
+                self.spec.genesis_target,
+                first.time,
+                head.time,
+                head.height - 1,
+            )
+        })
     }
 
     /// Headers from `tip` back to genesis, `tip` included.

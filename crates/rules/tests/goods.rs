@@ -1,7 +1,7 @@
 //! The life of a goods token, and a random walk over every transaction type.
 
 use jamaica_rules::{
-    goods::Listing,
+    goods::{Listing, Refused},
     ledger::{Call, Error, Params, State, Tx},
     AccountId, JMC,
 };
@@ -100,7 +100,7 @@ fn buy_present_and_eat() {
     assert_eq!(s.units(0, &BOB), 0);
     assert_eq!(
         send(&mut s, BOB, Call::Fulfil { redemption: 0 }),
-        Err(Error::NotYours)
+        Err(Error::Goods(Refused::NotYours))
     );
     send(&mut s, COOK, Call::Fulfil { redemption: 0 }).unwrap();
     assert_eq!(s.goods[&0].redeemed, 1);
@@ -120,20 +120,26 @@ fn seller_disappears_and_holder_is_repaid() {
     send(&mut s, ANN, Call::BuyGoods { goods: 0, units: 1 }).unwrap();
     send(&mut s, ANN, Call::Present { goods: 0, units: 1 }).unwrap();
     let cancel = Call::Cancel { redemption: 0 };
-    assert_eq!(send(&mut s, BOB, cancel.clone()), Err(Error::NotYours));
-    assert_eq!(send(&mut s, ANN, cancel.clone()), Err(Error::TooEarly));
+    assert_eq!(
+        send(&mut s, BOB, cancel.clone()),
+        Err(Error::Goods(Refused::NotYours))
+    );
+    assert_eq!(
+        send(&mut s, ANN, cancel.clone()),
+        Err(Error::Goods(Refused::TooEarly))
+    );
     mine(&mut s, 3);
     send(&mut s, ANN, cancel).unwrap();
 
     let refund = Call::Refund { goods: 0, units: 1 };
     assert_eq!(
         send(&mut s, ANN, refund.clone()),
-        Err(Error::ListingNotExpired)
+        Err(Error::Goods(Refused::NotExpired))
     );
     mine(&mut s, 3);
     assert_eq!(
         send(&mut s, ANN, Call::Present { goods: 0, units: 1 }),
-        Err(Error::ListingExpired)
+        Err(Error::Goods(Refused::Expired))
     );
     send(&mut s, ANN, refund.clone()).unwrap();
     assert_eq!(s.goods[&0].escrow, 0);
@@ -200,7 +206,7 @@ fn bad_listings_are_refused() {
     for listing in bad {
         assert_eq!(
             send(&mut s, COOK, Call::CreateGoods(listing.clone())),
-            Err(Error::BadListing),
+            Err(Error::Goods(Refused::BadListing)),
             "{listing:?}"
         );
     }
@@ -217,10 +223,19 @@ fn overselling_and_overspending_are_refused() {
     };
     send(&mut s, COOK, Call::CreateGoods(huge)).unwrap();
     let buy = |goods, units| Call::BuyGoods { goods, units };
-    assert_eq!(send(&mut s, ANN, buy(0, 11)), Err(Error::SoldOut));
-    assert_eq!(send(&mut s, ANN, buy(0, 0)), Err(Error::ZeroAmount));
+    assert_eq!(
+        send(&mut s, ANN, buy(0, 11)),
+        Err(Error::Goods(Refused::SoldOut))
+    );
+    assert_eq!(
+        send(&mut s, ANN, buy(0, 0)),
+        Err(Error::Goods(Refused::NoUnits))
+    );
     assert_eq!(send(&mut s, ANN, buy(1, 1)), Err(Error::InsufficientJmc));
-    assert_eq!(send(&mut s, ANN, buy(1, 2)), Err(Error::Overflow));
+    assert_eq!(
+        send(&mut s, ANN, buy(1, 2)),
+        Err(Error::Goods(Refused::Overflow))
+    );
     assert_eq!(send(&mut s, ANN, buy(9, 1)), Err(Error::UnknownGoods));
     let all = s.free(&ANN);
     assert_eq!(

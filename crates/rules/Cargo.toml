@@ -9,7 +9,8 @@ rust-version.workspace = true
 [dependencies]
 codec = { workspace = true }
 primitive-types = { workspace = true }
+scale-info = { version = "2.11", default-features = false, features = ["derive"], optional = true }
 
 [features]
 default = ["std"]
-std = ["codec/std", "primitive-types/std"]
+std = ["codec/std", "primitive-types/std", "scale-info?/std"]
