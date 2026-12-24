@@ -87,9 +87,9 @@ If you changed `mobile/` or `wallet/src`, also run `cd wallet && npm ci && cd ..
 
 - One subject per pull request, on a branch, never pushed straight to `main`.
 - A design change edits `docs/design.md` and `docs/decisions.md` in the same pull request, and `WHITEPAPER.md` if it changes something the whitepaper says. Don't settle an open question on your own; propose an answer.
-- Keep `WHITEPAPER.md` short. It doesn't mention LIGNUM, iyah, test results or other documents in this repository. Never reword the genesis declaration in it.
+- Keep `WHITEPAPER.md` short. It doesn't mention LIGNUM, test results or other documents in this repository. Never reword the genesis declaration in it.
 - State at the top of the pull request if it touches consensus, money or keys.
 - Report what you ran and what you did not.
 - Never commit keys, seed phrases, passwords or personal information.
 - Don't claim partnerships, prices, returns, legal approval or security that the project does not have.
-- Write in plain words. The network and its coin are both called IANI (said "I an' I"), never "IANI coin" or "IANI chain". Small amounts are in iyah, 1,000 to an IANI. Neither takes an s: 2 IANI, 500 iyah. The wallet is LIGNUM. Until 2026-12-24 they were JamaicaCHAIN, JMC and JamWallet, and some code and `docs/history/` still say so.
+- Write in plain words. The network and its coin are both called IANI (said "I an' I"), never "IANI coin" or "IANI chain". IANI is the only unit and never takes an s: 2 IANI, 0.5 IANI. The wallet is LIGNUM. Until 2026-12-24 they were JamaicaCHAIN, JMC and JamWallet, and some code and `docs/history/` still say so.

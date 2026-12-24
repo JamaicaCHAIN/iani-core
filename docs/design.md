@@ -196,7 +196,6 @@ Each network ships its first block as a fixed file (**Decided**). Different comp
 |---|---|
 | Coin | IANI |
 | Smallest unit | 1 IANI = 100,000,000 atomic units |
-| Everyday unit | 1 IANI = 1,000 iyah, so 1 iyah = 100,000 atomic units |
 | Supply at genesis | 0 |
 | Only source of new coins | Block rewards |
 | Full block reward | 250 IANI |
@@ -209,7 +208,7 @@ Each network ships its first block as a fixed file (**Decided**). Different comp
 
 Zero genesis supply, mining as the only source and no founder share are **Decided** and **Built**. The numbers are **Proposed** and also built. Whether supply should be finite at all is an open question (section 4.4).
 
-**Iyah** is the word for small amounts, so a patty at 0.5 IANI can be priced as "500 iyah". It is only a way of writing an amount. The chain counts in atomic units and knows nothing about it. The word is settled (**Decided**); the size of 1,000 to an IANI is **Proposed**, because nobody knows yet what everyday things will cost. Both words are written the same for any amount: 2 IANI, 500 iyah.
+IANI is the only named unit (**Decided**), and it is written the same for any amount: 2 IANI, 0.5 IANI.
 
 The slow start limits the windfall for whoever hears about the network first. The gap between the schedule and the ceiling can never be minted by anyone.
 

@@ -25,7 +25,7 @@ Each one can still change before a public network exists. After that, changing a
 | 15 | Each network ships as a fixed file with its first block. | A Mac and a Windows PC compiled the same runtime to different bytes, which put them on separate chains. |
 | 16 | THORChain is left out of the design for now. | It is a swap protocol more than a chain to learn from. |
 | 17 | The network and its coin share one name, IANI, with nothing added. It replaces JamaicaCHAIN and JMC. | It is "I an' I", from the Rastafari "I and I", and it names a technology, not an organisation or a country. INI, the first idea, is already the ticker of another proof-of-work chain, InitVerse. |
-| 18 | Small amounts are written in iyah, 1,000 to an IANI. IANI and iyah are never plural: 2 IANI, 500 iyah. | Prices stay easy to say. It is not the atomic unit, because 500 of those are worth less than the fee to send them. The size is proposed and can change before a public network; it is only a way of writing amounts, not a rule of the chain. |
+| 18 | IANI is the only named unit, and it is never plural: 2 IANI, 0.5 IANI. | One word to learn. A second name for small amounts was tried on December 24, 2026 and dropped the same day. |
 | 19 | The wallet is called LIGNUM. It replaces JamWallet. | Lignum vitae is a very hard, strong wood. |
 | 20 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
 | 21 | The whitepaper follows the scope of the 2024 original and carries its genesis declaration. Technical detail moved to `docs/design.md`. | A whitepaper says what the network is and why. Test results, the wallet and links to other documents made it too detailed. |
