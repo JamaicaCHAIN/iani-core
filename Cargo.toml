@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/rules", "crates/lab"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+codec = { package = "parity-scale-codec", version = "3.7", default-features = false, features = ["derive"] }
+primitive-types = { version = "0.14", default-features = false, features = ["codec"] }
+
+# RandomX in a debug build is too slow to test with.
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
