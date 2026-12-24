@@ -33,9 +33,9 @@ IANI is the name of both the network and its coin. It comes from the Rastafari "
 
 ### 1.1 Vision
 
-IANI aims to create a robust digital infrastructure that powers Jamaica's transition into a leading blockchain economy while preserving its unique cultural identity and fostering financial inclusion.
+IANI aims to create a robust digital infrastructure that lets people take part in the digital economy on equal terms, while preserving their cultures and fostering financial inclusion.
 
-It is open to everyone. Someone mining in Florida follows the same rules as someone mining in Kingston.
+It is open to everyone, and the rules are the same wherever someone is.
 
 ### 1.2 Background
 
@@ -62,7 +62,7 @@ IANI builds on these foundations and adds two things: mining that stays within r
 
 ## 2. Genesis Block
 
-Every chain begins with a block that has no parent. This is the declaration IANI begins from, as it was written on December 1, 2024, when the network was called JamaicaChain.
+Every chain begins with a block that has no parent. This is the declaration IANI began from. It is kept exactly as it was written on December 1, 2024, when the network was called JamaicaChain.
 
 ```text
 ██████████████████████████
@@ -242,14 +242,14 @@ reward(h)    = scheduled(h)                   after that
 
 ### 5.3 Price
 
-IANI floats. It is not pegged to the Jamaican dollar or anything else, and nobody promises a price, a return or a buyback. Its value is whatever people freely give for it.
+IANI floats. It is not pegged to any currency, and nobody promises a price, a return or a buyback. Its value is whatever people freely give for it.
 
 ### 5.4 Community Distribution
 
 Gifts and airdrops use coins that have already been mined. They support:
 
 - Computers and training for community miners
-- Workshops across all fourteen parishes
+- Workshops on programming, digital safety and looking after keys
 - Sponsored meals from local sellers
 - Digitising cultural work
 
@@ -300,14 +300,14 @@ IANI combines:
 - **Cultural heritage preservation** led by the people whose culture it is
 - **Sustainable development** through local sellers, skills and shared infrastructure
 
-### 10.2 Vision for Jamaica's Digital Future
+### 10.2 Vision for the Digital Future
 
 As IANI evolves, it will serve as:
 
-- A catalyst for digital transformation across Jamaica's parishes
-- A guardian of Jamaican cultural heritage in the digital age
+- A catalyst for digital transformation in communities everywhere
+- A guardian of cultural heritage in the digital age
 - An engine for economic growth and financial inclusion
-- A model for blockchain innovation in the Caribbean region
+- A model for blockchain innovation without owners
 
 ### 10.3 Call to Action
 
@@ -315,15 +315,15 @@ The success of IANI depends on active participation from:
 
 - Developers and technologists to build and enhance the platform
 - Cultural institutions to preserve and digitize heritage
-- Parish councils to maintain network integrity
+- Miners and node operators to maintain network integrity
 - Community members to engage with and govern the platform
 - Businesses to build innovative applications and services
 
-Together, we can build a blockchain infrastructure that not only serves Jamaica's unique needs but also positions the nation as a leader in blockchain innovation while preserving its rich cultural heritage for future generations.
+Together, we can build a blockchain infrastructure that serves the needs of the people who use it and preserves their rich cultural heritage for future generations.
 
 The test of sovereignty is not whether the network can make its founders wealthy. It is whether people can use it, verify it, build on it and continue operating it when its creators are no longer present.
 
-**Built by Jamaicans. Accessible to the world. Governed by no single owner.**
+**Accessible to the world. Governed by no single owner.**
 
 ## References
 

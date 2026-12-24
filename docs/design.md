@@ -44,7 +44,7 @@ On top of IANI, any seller can issue **goods tokens**: tradable claims on real e
 
 People use the network through LIGNUM, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no IANI to eat. Private eligibility proofs come later through Midnight, an external privacy network. IANI does not depend on it, or on any other chain, exchange, bank or company.
 
-The project puts Jamaica first through access, education and local commerce, and stays open to everyone. It should keep working after the people who started it are gone.
+The project grows through access, education and local commerce, and is open to everyone. It should keep working after the people who started it are gone.
 
 ### Names
 
@@ -55,7 +55,7 @@ IANI is the name of the network, its coin and the coin's ticker (**Decided**). I
 The 2024 manifesto called for technological independence, protection of Jamaican culture, equal access to the digital economy and a voice for all fourteen parishes [[1]](#references). That mission stands. The means have changed: accessible mining replaces delegated stake, and voluntary distribution replaces fixed allocations to a team and a public sale.
 
 1. **Founder independence.** Anyone can inspect, build and run the protocol. Founders have no special power to mint, seize, pause, upgrade or produce blocks.
-2. **Jamaica first, not Jamaica only.** Local ownership comes from access, training and funding. Consensus never checks where someone is.
+2. **Open to everyone.** Local ownership comes from access, training and funding. Consensus never checks where someone is.
 3. **No stake barrier.** Mining does not require buying or locking IANI.
 4. **Self-custody.** People hold their own keys. No service in the middle can become mandatory.
 5. **Fixed, public money rules.** Issuance is part of consensus, and only a public rule change that node operators choose to run can alter it.
