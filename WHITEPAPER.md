@@ -191,6 +191,7 @@ IANI adapts:
 - A clear quote of the fee before anyone signs, though the whole fee goes to the miner and none is burned
 - Fees that someone else can pay for a user
 - Price limits and deadlines on trades, because whoever builds a block can choose the order of the trades in it
+- Standard wallet connections, so one wallet can use apps on several networks while each account stays separate
 - Smart contracts that developers can write with Ethereum's familiar tools, and rollups, if people need them
 
 When a contract failed in 2016, Ethereum changed its history to repair it, and the network split. IANI does not rewrite its history to rescue an application.
@@ -241,6 +242,7 @@ IANI adapts:
 - Payments that ignore borders. A payment from the Caribbean to West Africa works like one across the street, with no added charge for the distance
 - Paying with one thing while the other side receives another
 - Anchors: independent local businesses that trade IANI for local money at each end, with no power over the network
+- One common way for anchors to quote a price, so the sender sees the full cost and what arrives before agreeing
 - Gifts that wait to be claimed, and return to the sponsor if they are not
 
 Stellar created its whole supply at the start and relies on validators that participants choose to trust. IANI does neither.
@@ -292,6 +294,7 @@ IANI adapts:
 - A hard limit on any bridge, so a failure somewhere else does not become a loss here
 - One simple payment flow for a shop, whatever happens behind it
 - Wallet access to the apps and stablecoins already there
+- A way out of every connection, because networks do close. Polygon shut down one of its own in July 2026
 
 IANI does not need Polygon's coin, and does not settle on another chain.
 
@@ -303,7 +306,10 @@ IANI adapts:
 
 - Midnight's infrastructure as a place to build private apps with IANI as the money, such as a marketplace for art, music and crafts made as NFTs, private community votes, and tickets that do not name their holder
 - Proof of a single fact, such as claiming a gift once without revealing who you are
+- Credentials that a trusted issuer signs and the person keeps, such as proof of finishing a workshop
+- Private agreements, where payment is released when agreed terms are met and the terms stay between the two sides
 - The rule that an app must say openly what it makes public
+- Apps that feel familiar, so nobody has to understand the chain to use it
 
 This keeps IANI's own chain small and easy to mine, while apps grow beside it on a network made for them. Midnight has its own fees and approved block producers. IANI uses neither, and keeps working without it.
 
