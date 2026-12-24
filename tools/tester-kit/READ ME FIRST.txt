@@ -1,0 +1,67 @@
+TESTING IANI ON A MAC
+
+Thank you for helping. This is a test. The coins are worth nothing, and
+everyone on the test network can see every payment.
+
+
+1. JOIN THE PRIVATE NETWORK (once)
+
+IANI is so new that its computers aren't on the open internet yet.
+Tailscale is a free app that connects this Mac to one of them.
+
+  - Install Tailscale from https://tailscale.com/download
+  - Open it and sign in.
+  - Open the invite link you were sent, and accept it.
+
+
+2. START
+
+  - Double-click the zip file. A folder called IANI appears.
+  - Double-click "Start IANI" inside it.
+  - macOS will say it can't check the file. Ask the person who sent it
+    whether it is theirs. If it is:
+      Newer Macs: open System Settings, Privacy & Security, scroll down
+      and choose Open Anyway.
+      Older Macs: hold Control, click "Start IANI", choose Open, then
+      Open again.
+  - A text window opens, then a web page called LIGNUM.
+    Keep the text window open. Closing it stops everything.
+
+
+3. MAKE YOUR WALLET
+
+  - On the web page, choose "Make a new wallet".
+  - It shows 12 words. Write them on paper, in order. Check the spelling.
+  - Put the paper somewhere safe, as you would a passport.
+  - Choose a password. It only unlocks the wallet on this Mac.
+
+The 12 words ARE the wallet. Anyone who has them can take what is in it.
+If you lose them, nobody can get it back.
+  - Don't take a photo of them or type them into a message, email or file.
+  - Nobody helping you will ever need them. Don't read them out to anyone,
+    including the person who sent you this.
+  - The text window asks for your ADDRESS. That one is safe to share.
+
+This is a test wallet. When the real network starts, you may need to make
+a new one.
+
+
+4. EARN TEST COINS
+
+  - On the web page, choose Receive and copy the address. It starts with 5.
+  - Paste it into the text window and press Return.
+
+Your Mac now helps run the network. It may get warm, so keep it plugged in.
+
+
+STOP OR REMOVE
+
+Close the text window to stop. To remove everything, drag the IANI folder
+to the Trash. Remove Tailscale too if you don't use it for anything else.
+
+
+PLEASE TELL US
+
+  - Which step was confusing?
+  - Did the text window say "connected to 1 other computer", or more?
+  - Did the block number keep going up?

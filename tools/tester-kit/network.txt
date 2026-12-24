@@ -1,0 +1,2 @@
+# The computer to connect to. Paste its address on the line below, in this form:
+# /ip4/ITS_IP/tcp/30333/ws/p2p/ITS_IDENTITY
