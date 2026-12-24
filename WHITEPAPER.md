@@ -2,7 +2,7 @@
 
 ## Abstract
 
-This white paper introduces IANI, said "I an' I", an independent blockchain infrastructure built on Bitcoin's principles and designed to give people everywhere an equal place in the digital economy. It includes:
+This white paper introduces IANI, said "I an' I", a modified Bitcoin-based blockchain infrastructure designed to accelerate digital transformation and give people everywhere an equal place in the digital economy. It includes:
 
 - Proof of work that ordinary computers can mine
 - Payments that are private for everyone
@@ -78,52 +78,83 @@ The declaration speaks of a genesis block and a launch, but neither has happened
 
 ### 1.1 Vision
 
-IANI aims to create a robust digital infrastructure that lets people everywhere take part in the blockchain economy while preserving their unique cultural identities and fostering financial inclusion.
+IANI aims to create a robust digital infrastructure that powers the transition into a blockchain economy while preserving unique cultural identities and fostering financial inclusion.
+
+It rests on three kinds of sovereignty:
+
+- **Economic sovereignty.** Independently control and exchange value.
+- **Data sovereignty.** Prove rights and eligibility without unnecessary disclosure.
+- **Infrastructure sovereignty.** Participate in operating the systems people rely on.
 
 ### 1.2 Background
 
-The evolution of digital currency and blockchain technology represents a four-decade journey of innovation, from which IANI draws key foundational principles.
+The evolution of digital currency and blockchain technology represents a four-decade journey of innovation, from which IANI draws key foundational principles:
 
 #### 1.2.1 Historical Foundations
 
 **Digital Privacy and Authentication (1983)**
 
-David Chaum's groundbreaking work on blind signatures established the foundational cryptographic techniques behind digital privacy. IANI builds on the principle: a person should be able to prove what is needed without revealing who they are.
+David Chaum's groundbreaking work on blind signatures established the foundational cryptographic techniques that enable modern blockchain privacy. IANI's identity management system builds upon these principles: a person can prove what is needed without revealing who they are.
 
 **Digital Currency Pioneers (1996)**
 
-E-gold demonstrated an early digital currency backed by physical assets, processing billions in transactions during its peak. It could be stopped because one company ran it. It provided valuable lessons that inform IANI's approach to:
+E-gold demonstrated the first successful implementation of digital currency backed by physical assets, processing billions in transactions during its peak. While E-gold ultimately faced regulatory challenges, and could be stopped because one company ran it, it provided valuable lessons that inform IANI's approach to:
 
+- Secure asset backing mechanisms, with IANI locked behind every goods token
 - Having no company in charge and no central reserve to seize
-- Letting anyone check every coin, instead of trusting an operator's books
-- Locking real value behind every goods token
+- Rules that anyone can check, instead of an operator's books
 
 **Decentralized Consensus Innovation (1998)**
 
-Nick Szabo's Bit Gold proposed a decentralized digital currency using proof of work, predating Bitcoin. IANI adapts several key concepts from Bit Gold:
+Nick Szabo's Bit Gold proposed the first decentralized digital currency system using proof-of-work, predating Bitcoin. IANI adapts several key concepts from Bit Gold:
 
 - The importance of unforgeable costliness
-- Secure records of ownership, applied to goods and cultural works
-- Decentralized consensus, kept within reach of household computers
+- Secure property titles (applied to goods and cultural assets)
+- Decentralized consensus mechanisms (modified for household computers)
 
 #### 1.2.2 Modern Context
 
-Blockchain technology is reshaping the global financial landscape, but mining has moved to specialised machines and most tokens can be used for nothing. By building on these historical foundations while adding accessible mining and redeemable goods, IANI creates a bridge between:
+As blockchain technology reshapes the global financial landscape, communities everywhere stand at a crucial junction. By building on these historical foundations while introducing accessible mining, redeemable goods and cultural preservation mechanisms, IANI creates a bridge between:
 
 - Traditional blockchain principles
-- Modern financial needs
-- Cultural heritage
-- Local communities and sellers
+- Modern financial requirements
+- Unique cultural heritage
+- Community structures
 
 #### 1.2.3 Concepts Adapted from Other Networks
 
-IANI has its own consensus, coin and rules, but it did not begin from nothing. This section says what each network before it does, and what IANI adapts from it.
+IANI has its own consensus, coin and rules, but it did not begin from nothing. The objective is to adopt proven design patterns without reproducing an entire existing blockchain.
 
 Three convictions decide what is taken:
 
 - **Work over wealth.** Power over the network is earned by doing work that anyone can do. It is not bought by holding coins.
 - **Rules over rulers.** What can be written as a rule and checked by everyone should not depend on trusting someone.
 - **Use over speculation.** A coin is worth having when it can get a person something real, such as a plate of food.
+
+They stand on these principles:
+
+- **No stake barrier.** Mining does not require purchasing or immobilizing IANI.
+- **Founder independence.** Anyone may independently implement, inspect, verify and run the protocol. Founders have no exclusive minting, seizure, upgrade or block-production privilege.
+- **Real utility before speculation.** Wallets, redeemable goods, merchant services and independently useful education are priorities regardless of IANI's market price.
+
+| Network | Lesson |
+|---|---|
+| Bitcoin | Permissionless work, independent rule verification, predictable issuance and public improvement proposals |
+| Monero | General-purpose CPU-oriented RandomX mining and community-operated miners |
+| Zcash | Shielded payments, viewing keys and a slow start to mining rewards |
+| Bitcoin Cash | Scaling disagreements can produce permanent forks; adaptive capacity and ASERT are researched precedents |
+| Ethereum | General-purpose execution, composable asset standards, wallet authentication, gas accounting and Layer 2 settlement |
+| Cardano | Explicit design rationale, rigorous engineering, documented governance and coordinated upgrades |
+| Polkadot | Rust SDK, FRAME runtime modules, pluggable consensus, interoperability standards |
+| XRP Ledger | Order books, AMMs and routing through intermediary liquidity assets |
+| Stellar | Anchors, payment-provider standards, cross-asset paths, claimable balances and asset-issuer controls |
+| TRON | Standard token interfaces, resource accounting and accessible payment UX |
+| Sui | Typed objects, programmable transaction blocks, isolated execution, sponsored fees, modern wallet UX and state economics |
+| Avalanche | Application-specific L1s and modular infrastructure |
+| Polygon | EVM-compatible payment network, integrated payment orchestration, modular chain architectures and bridge risk isolation |
+| Midnight | Programmable privacy, private/public state separation, selective disclosure, privacy-oriented dApp development |
+
+The rest of this section says what each network does, and what IANI adapts from it.
 
 **The foundation: who may write the ledger, and how money is made**
 
@@ -322,7 +353,7 @@ These are inspirations, not partnerships. IANI shares no coin, security or miner
 
 ### 2.1 Core Implementation
 
-IANI follows Bitcoin's proven architecture while introducing several key modifications:
+IANI builds upon Bitcoin's proven architecture while introducing several key modifications:
 
 - RandomX mining in place of SHA-256
 - A new difficulty target for every block
@@ -390,7 +421,7 @@ The proofs are built on Zcash's Orchard protocol, in the corrected form that wen
 
 ### 2.2 Consensus Mechanism
 
-IANI implements proof of work. Miners compete to find a valid block, every node checks it, and the chain with the most total work is the one everybody follows.
+IANI implements a Proof of Work (PoW) consensus mechanism with open participation. Miners compete to find a valid block, every node checks it, and the chain with the most total work is the one everybody follows.
 
 #### 2.2.1 Proof of Work Implementation
 
@@ -454,7 +485,12 @@ A transaction that is valid but cannot be completed, such as buying something so
 
 ### 3.1 Identity Management System
 
-Identity on IANI is cryptographic. It is a pair of keys that a person makes and holds, and nothing else. This provides:
+A built-in identity management system facilitates:
+
+- Secure digital identity verification
+- Privacy-preserving transaction validation
+
+It is cryptographic. An identity is a pair of keys that a person makes and holds, and nothing else:
 
 - **Keys.** Anyone can make an identity on their own device, without asking, registering or being online. A person can have as many as they like.
 - **Addresses.** An address can be shared safely. It carries no name, and nobody can use it to look up a balance or a payment.
@@ -469,7 +505,9 @@ Private payments rest on zero-knowledge proofs. The same kind of proof lets a pe
 Cultural records on the ledger enable:
 
 - Digital preservation of cultural assets
-- NFTs for art, music and crafts, made and sold by the people who create them
+- NFT creation for art, music and crafts
+- Cultural token economics, where creators sell their own work
+- Heritage-based smart contracts
 - Tickets and passes sold by the artist
 - A public, dated record that a work existed, unchanged
 - Support for the communities a work comes from
@@ -495,45 +533,59 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 - The same payment within a town or between continents, with no added charge for crossing a border
 - Private payments by default, for everyone
 - No account to open and no minimum balance to keep
+- Reduced transaction costs and enhanced financial inclusion
 - Fees that a sponsor can pay, so a free meal token costs its holder nothing to use
 
-### 3.5 The Decentralized Web
+### 3.5 Infrastructure Sovereignty and the Decentralized Web
 
-Most of the internet runs on a few companies' computers. They hold people's accounts and data, and they can take a page or a person offline. A decentralized web spreads those jobs out, so that no single company or outage can switch it off.
+People should be able to participate in operating the systems they rely on. Users can run or choose independent clients and application infrastructure, instead of depending on one web host or identity provider.
 
-#### 3.5.1 The Layers
+#### 3.5.1 Layered Architecture
 
-| Layer | What it does | Who runs it |
+A decentralized web is not a blockchain-only internet. Distributed ledgers provide shared verifiable state and settlement; content-addressed storage can distribute application files; peer networking, independent service operators and conventional connectivity remain necessary. A user can benefit from one layer without adopting every other layer.
+
+| Layer | Role | Mechanisms |
 |---|---|---|
-| Connection | Gets people online | Internet providers and community networks |
-| Peers | Lets nodes find each other and pass on blocks | Anyone running a node |
-| Ledger | Settles payments and goods tokens | IANI's miners and full nodes |
-| Private apps | Run an app's rules and check proofs | Midnight's network |
-| Private data | Stays with the person it belongs to | Each person's own device |
-| Pages and files | Deliver apps, music, art and learning materials | Many independent hosts |
+| Physical connectivity | Get online and communicate | Existing ISPs, lawful community connectivity and local networks |
+| Peer networking | Discover peers, relay blocks or retrieve content | Native node networking, independent service peers and existing Internet transport |
+| Shared ledger and settlement | Record native transactions, commitments and asset state | IANI's proof of work and native coin |
+| Data sovereignty | Prove facts, consent and contract conditions without unnecessary disclosure | Verified credentials, scoped proofs, user private state; optional Midnight workflows |
+| Content and application distribution | Retrieve public app bundles and other intentionally publishable content | Signed manifests, mirrors, content identifiers and IPFS or ordinary HTTPS |
+| Developer and service infrastructure | Discover and use compatible clients, APIs, proofs and payment rails | Open developer kits and optional independent providers |
+
+A resident may use an independently hosted website, installed client or local node to interact with IANI. They do not need to own a mining computer, maintain a public content server or run a complete full node on a phone.
 
 Each layer works without the ones above it. If an app or a host disappears, IANI payments continue.
 
-#### 3.5.2 Apps Nobody Can Take Down Alone
+#### 3.5.2 Application Manifests
 
-- An app is published as a signed package. The signature shows who made it, and a fingerprint shows that nothing was changed.
-- Copies are kept by many independent hosts. A file is found by its fingerprint, not by the address of one server, so any honest copy will do.
-- A person signs in with a key they hold, and can move to another host or app and take that key with them.
-- Before an app is used, it says which network it is on, what it asks for and what it makes public.
+Applications are published with signed, versioned public manifests hosted at more than one endpoint. A manifest describes:
 
-A file stays online only while someone keeps a copy. A fingerprint proves that the file is the right one, not that it is safe. Private records never go on public hosts, even encrypted, because a copy cannot be called back.
+- App identity, content hash and publisher key
+- Supported networks and contracts
+- Required permissions and data policy
+- Distribution endpoints, issue date and expiry
 
-#### 3.5.3 Ways to Take Part
+A person signs in with a key they hold, and can move to another host or app and take that key with them. The wallet independently checks manifest authenticity before use. A matching hash proves that bytes match a known digest, not that software is secure or authorized. Public content and app binaries live off-chain, and a single node's content gateway never becomes consensus-critical.
 
-| Role | What it gives | How it is paid |
+#### 3.5.3 Public Content and Confidential Records
+
+A content identifier identifies content, not a server. Documentation, release files, open learning materials, cultural content deliberately licensed for sharing, and static app frontends can be mirrored through multiple independent nodes and gateways. Availability is contingent on actual replication.
+
+A publicly accessible distributed content network is not a confidential database. Raw credentials, medical records, personal documents, private agreement content and user location histories are never published to public peer networks.
+
+#### 3.5.4 Community Computing
+
+| Voluntary role | Contribution | Economic treatment |
 |---|---|---|
-| Miner | Work that secures the ledger | Block rewards and fees |
-| Full node | Independent checking | Unpaid |
-| Query server | Answers for wallets and apps | Its own fees or grants |
-| Host | Copies of apps and public files | Its own fees or grants |
-| Teacher or developer | Skills, guides and software | Grants, sponsors or ordinary pay |
+| Mining participant | Computes PoW and proposes blocks | Block reward and native transaction fees |
+| Full node operator | Independently verifies and relays native ledger data | No automatic block reward merely for validation |
+| Independent RPC/indexer operator | Serves query and transaction interfaces | Separately funded operations or service agreements |
+| Public content mirror | Hosts licensed educational materials, app releases or other approved public files | Grants or voluntary separately funded service fees |
+| Developer or educator | Maintains clients, documentation and workshops | Grants, sponsorship or ordinary contracted payments |
+| Privacy-capable user device | Constructs private proofs or stores user credentials securely | User-controlled operation; no native reward for supplying private information |
 
-Schools, community centres and small businesses can choose the role that suits their power, connection and equipment. No new coins are created to pay for hosting, and nobody's home address is published.
+Community centres, schools and businesses may choose suitable roles based on power, broadband, disk, maintenance and consent. No IANI is minted to pay a website, and home IP addresses and exact device locations are not exposed.
 
 ## 4. Economic Model
 
@@ -552,7 +604,7 @@ Schools, community centres and small businesses can choose the role that suits t
 #### 4.2.1 Transaction Fees
 
 - **Base transaction fee:** 0.00000025 IANI per unit of weight, which is 0.000001 per byte of ledger data
-- **Execution:** a further charge for the computing a transaction needs
+- **Smart contract execution:** dynamic pricing based on computational resources, as for any transaction that needs computing
 - **Tip:** optional
 - **Fee distribution:** 100% to the miner of the block
 
@@ -623,10 +675,11 @@ A suggested split for a voluntary cultural fund:
 
 #### 4.5.1 Long-term Viability
 
-- A public schedule that nobody can change alone
-- Miners paid by new coins and fees
+- Sustainable issuance model, on a public schedule that nobody can change alone
+- Balanced incentive structure for all stakeholders
 - Demand that comes from goods people want
-- Community work paid for by gifts and ordinary trade, never by new coins
+- Community development funded by gifts and ordinary trade, never by new coins
+- Economic alignment with community development goals
 
 #### 4.5.2 Economic Security
 
@@ -670,6 +723,25 @@ Location is never checked by the protocol, because it cannot be proved.
 - Releases can be rebuilt by anyone and compared
 - There is no administrator key, emergency pause or forced upgrade
 
+#### 5.2.2 Smart Contract Security
+
+Smart contracts, where they are used, are held to these requirements. The upgrade controls belong to a single contract, and reach nothing else on the network.
+
+```cpp
+struct ContractSecurity {
+    // Verification requirements
+    bool     formalProof;              // mathematical proof required
+    bool     auditComplete;            // professional audit required
+    bool     testCoverage;             // 100% test coverage required
+    uint16_t minTestCases  = 50;       // minimum test scenarios
+
+    // Upgrade controls
+    uint32_t timelock      = 604800;   // seconds, 7 days
+    uint8_t  minApprovals  = 66;       // percent
+    bool     emergencyPause;           // this contract only
+};
+```
+
 ### 5.3 Cultural Asset Security
 
 #### 5.3.1 Cultural Data Protection
@@ -680,6 +752,16 @@ Cultural records follow these rules:
 - The work itself is stored by its keepers, in more than one place
 - The artist or community decides what is published
 - A disputed claim can be marked as disputed, and the history stays
+- Metadata can be encrypted, with a list of who may view it. The key stays with the keeper, never on the ledger
+
+A record can also carry a verified mark. It is optional, and shows that cultural authorities stand behind the record:
+
+```cpp
+struct VerificationProcess {
+    uint8_t  minCulturalAuthorities = 3;    // to verify a record
+    uint32_t verificationPeriod     = 180;  // days until it is checked again
+};
+```
 
 ### 5.4 Incident Response
 
@@ -691,6 +773,17 @@ Nobody can pause the network or reverse a payment. When something goes wrong:
 2. The fix is published with an explanation.
 3. Each person running a node decides whether to install it.
 
+Faults are ranked, so the most serious are answered first:
+
+```cpp
+enum EmergencyLevel {
+    LOW,        // minor issues
+    MEDIUM,     // significant problems
+    HIGH,       // critical situations
+    CRITICAL    // network threatening
+};
+```
+
 A failure in one application is repaired in that application. The ledger's history is not rewritten for it.
 
 ### 5.5 Auditing and Monitoring
@@ -699,15 +792,27 @@ A failure in one application is repaired in that application. The ledger's histo
 
 - Anyone can check every block, every proof and every reward ever issued
 - Mining concentration is estimated and published, and a group near 25% is looked into
+- Node operators can watch their own machines with the settings below
 - Sellers' counts of sales, handovers and refunds are public, and buyers are not
+
+```cpp
+struct MonitoringConfig {
+    uint16_t alertThreshold     = 90;    // percent of resources used
+    uint16_t warningThreshold   = 75;    // percent
+    uint32_t monitoringInterval = 60;    // seconds
+    uint16_t maxResponseTime    = 300;   // seconds, 5 minutes
+};
+```
 
 ### 5.6 Privacy Considerations
 
 #### 5.6.1 Data Protection
 
-- Every payment hides its sender, receiver and amount
+- Zero-knowledge proofs for identity verification
+- Encrypted cultural asset metadata
+- Private transactions, which hide the sender, receiver and amount
+- Selective disclosure mechanisms: people choose who may see their own payments, with viewing keys
 - Rewards, fees, listings, and the number of units each seller has sold are public
-- People choose who may see their own payments, with viewing keys
 - Personal details stay off the ledger even in private form, because the ledger cannot forget
 
 #### 5.6.2 The Cost of Privacy
@@ -734,9 +839,38 @@ No company, council or founder governs IANI. Each person running a node chooses 
 
 Communities can form their own groups, choose their own representatives and vote on their own budgets, one member to one vote if they like. Those votes direct a group's own money and never the protocol.
 
+A community that wants a council can use this form:
+
+- A dedicated council of 7 representatives
+- Rotating leadership structure
+- Quarterly performance reviews
+
+Its proposals follow a set course:
+
+```cpp
+struct CommunityVoting {
+    uint32_t discussionPeriod   = 7;    // days, before voting
+    uint32_t votingPeriod       = 14;   // days
+    uint8_t  quorumRequirement  = 66;   // percent
+    uint8_t  approvalThreshold  = 66;   // percent
+    uint16_t maxActiveProposals = 10;   // at one time
+};
+```
+
 ### 6.3 Cultural Preservation Governance
 
 Artists and cultural institutions decide how their work is recorded and described. An institution can publicly vouch for a record, and nobody's approval is required to make one.
+
+When a cultural group votes on verifying a work or funding its preservation:
+
+```cpp
+struct CulturalGovernance {
+    uint8_t  minValidators      = 5;    // cultural validators
+    uint32_t validationPeriod   = 14;   // days
+    uint8_t  approvalThreshold  = 80;   // percent
+    uint8_t  emergencyThreshold = 75;   // percent, to use emergency funds
+};
+```
 
 ### 6.4 Technical Governance
 
@@ -795,6 +929,7 @@ Transactions    submit, follow until included, estimate the fee
 Blocks          by height, by hash, latest
 Sealed coins    new ones, for wallets to find their own
 Goods           listings, holdings, presented tokens
+Cultural        register a work, look one up
 Network         current rules, connected nodes
 ```
 
@@ -815,16 +950,38 @@ enum TransactionType {
 
 These are the core actions. There is no action that mints, seizes, pauses or changes the rules.
 
+### 7.4 Smart Contract Specifications
+
+Smart contracts, where they are used, stay within these limits:
+
+```cpp
+struct ContractSpecifications {
+    uint32_t maxGasLimit  = 10000000;   // maximum gas per contract
+    uint16_t maxCodeSize  = 24576;      // bytes
+    uint16_t maxCallDepth = 1024;       // call stack depth
+
+    enum ContractTypes {
+        STANDARD,
+        CULTURAL_ASSET,
+        COMMUNITY_GOVERNANCE,
+        IDENTITY_MANAGEMENT             // cryptographic, as in 3.1
+    };
+};
+```
+
 ## 8. Future Development
 
 ### 8.1 Features
 
 - **Layer 2 Scaling Solutions**
-  - Payment channels for small, frequent payments
+  - State channels for high-frequency trading and small, frequent payments
+  - Cultural asset channels
   - Rollups, if demand justifies them
 - **Cross-Chain Integration**
   - Wallet access to other networks
   - Bridges with strict limits on what can be lost
+  - Cross-chain cultural asset trading
+  - International CBDC integration
 - **Decentralized Web**
   - Private apps built on Midnight's infrastructure, with IANI as the money
   - Apps and public files kept by many independent hosts
@@ -836,8 +993,8 @@ These are the core actions. There is no action that mints, seizes, pauses or cha
 
 ### 8.2 Research Areas
 
-- **Scaling:** adaptive block size, rollups, parallel processing
-- **Privacy:** hiding how goods tokens move, smaller and faster proofs, private credentials
+- **Scaling solutions:** optimistic rollups, zero-knowledge proofs, adaptive block size, parallel processing
+- **Privacy enhancements:** confidential transactions, zero-knowledge identity, private smart contracts, hiding how goods tokens move, smaller and faster proofs
 - **Contracts:** smart contracts, if people need them
 - **Preservation:** keeping cultural works available for the long term
 
@@ -845,12 +1002,12 @@ These are the core actions. There is no action that mints, seizes, pauses or cha
 
 ### 9.1 Summary of Innovation
 
-IANI represents an approach to blockchain technology that combines:
+IANI represents a groundbreaking approach to blockchain technology that uniquely combines:
 
-- **Technical innovation** through accessible mining, private payments and redeemable goods
-- **Economic empowerment** via self-custody and financial inclusion
-- **Cultural heritage preservation** using blockchain technology
-- **Sustainable development** through fair issuance and community participation
+- Technical innovation through accessible mining, private payments, redeemable goods and cultural preservation mechanisms
+- Economic empowerment via self-custody and financial inclusion features
+- Cultural heritage preservation using blockchain technology
+- Sustainable development through balanced incentives and community participation
 
 ### 9.2 Vision for the Digital Future
 
@@ -871,7 +1028,7 @@ The success of IANI depends on active participation from:
 - Community members to engage with and govern the platform
 - Businesses to build innovative applications and services
 
-Together, we can build a blockchain infrastructure that serves the needs of the people who use it while preserving their rich cultural heritage for future generations.
+Together, we can build a blockchain infrastructure that not only serves the needs of the people who use it but also leads in blockchain innovation while preserving their rich cultural heritage for future generations.
 
 The test of sovereignty is not whether the network can make its founders wealthy. It is whether people can use it, verify it, build on it and continue operating it when its creators are no longer present.
 

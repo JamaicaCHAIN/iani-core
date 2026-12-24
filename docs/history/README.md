@@ -9,4 +9,4 @@ Nothing in this folder describes what is being built. It is kept as a record and
 | [Genesis manifesto](original-manifesto/genesis-block.md), [2024 whitepaper](original-manifesto/jamaicachain-whitepaper.html), [appendix](original-manifesto/jamaicachain-appendix.html) and [growth projections](original-manifesto/jamaicachain-growth.html) | 2024 | Delegated stake, a public sale and a team allocation. The mission carries over; the mechanism does not. |
 | [Project notes](notes/jamaicachain-todo.md) and [JamWallet note](notes/jamwallet.md) | 2025 to 2026 | Early personal notes. |
 
-The long first draft of whitepaper v2.3 is in the [git history](https://github.com/JamaicaCHAIN/jamaicachain-core/blob/5f7f5de/JamaicaChain_v2.3_Whitepaper_Draft.md).
+The long first draft of [whitepaper v2.3](JamaicaChain_v2.3_Whitepaper_Draft.md) is kept here in full, word for word. Many of its ideas are still current, but where it differs from the whitepaper, the whitepaper wins.

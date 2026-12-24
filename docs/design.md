@@ -350,6 +350,8 @@ A person holding a free meal token should not have to buy IANI to use it. A spon
 
 General-purpose smart contracts are **Later**. A coin and goods tokens do not need them, and they add most of the risk. If demand appears, Ethereum-compatible execution on the Polkadot SDK is the first candidate [[21]](#references), tested on a separate network. Collectibles, tickets and access passes can follow the goods-token pattern first.
 
+The whitepaper keeps the 2024 paper's limits for contracts (10,000,000 gas, 24,576 bytes of code, 1,024 calls deep) and its audit, test and upgrade rules. They are **Proposed**: nothing enforces them, and they need measuring before contracts are added. Its cultural voting figures and monitoring settings are for groups and node operators, not rules of the chain. Cultural records are **Later**.
+
 ## 7. Implementation
 
 | Piece | Choice | State |

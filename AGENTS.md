@@ -89,6 +89,7 @@ If you changed `mobile/` or `wallet/src`, also run `cd wallet && npm ci && cd ..
 - One subject per pull request, on a branch, never pushed straight to `main`.
 - A design change edits `docs/design.md` and `docs/decisions.md` in the same pull request, and `WHITEPAPER.md` if it changes something the whitepaper says. Don't settle an open question on your own; propose an answer.
 - Keep the section order of `WHITEPAPER.md`, which follows the November 2024 original. It describes the design and never says what is built, tested, proposed or planned; `docs/design.md` does that. It doesn't mention LIGNUM or other documents in this repository. Never reword the founding declaration in it, and never imply that the public network's genesis block already exists. Outside that declaration, it doesn't tie IANI to Jamaica or any other country.
+- Never remove, reword or condense the owner's text unless the owner asked for that. Add to it instead. If an old line conflicts with a later decision, list it and ask.
 - Keep `README.md` short: what the project is, simple setup, and links. No status, feature lists or file tables.
 - State at the top of the pull request if it touches consensus, money or keys.
 - Report what you ran and what you did not.
