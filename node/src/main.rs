@@ -9,6 +9,7 @@ mod miner;
 mod pow;
 mod rpc;
 mod service;
+mod wallet;
 
 fn main() -> sc_cli::Result<()> {
     cli::run()

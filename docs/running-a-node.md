@@ -19,6 +19,24 @@ It prints its identity (`12D3Koo...`) as it starts. On a second computer, add th
 
 Leave out `--mine` for a node that only checks blocks. Each mining thread uses about 256 MB of memory.
 
+## Sell and redeem something
+
+These commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.
+
+```sh
+# Seller: 10 units at 0.02 JMC, a quarter paid at sale, the rest locked until handover
+jamaica-node wallet --key-file seller.key list JERK "One quarter jerk chicken" 0.02 --units 10 --upfront 25
+# Buyer: buy 2 units of goods 0, then present one at the counter
+jamaica-node wallet --key-file buyer.key buy 0 2
+jamaica-node wallet --key-file buyer.key present 0 1
+# Seller: food handed over, so burn the unit and collect the locked JMC
+jamaica-node wallet --key-file seller.key fulfil 0
+# Anyone: balance and goods
+jamaica-node wallet --key-file buyer.key show
+```
+
+`wallet --help` lists the rest. Every transaction expires after 64 blocks if no miner includes it.
+
 ## Which network you join
 
 Everyone starts from the same first block, stored in `node/chains/lab.json`. The first time a node starts it logs `Initializing Genesis block` with `header-hash: 0xa02d…0f07`. Any other hash is a different network.

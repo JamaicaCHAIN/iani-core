@@ -31,6 +31,8 @@ enum Subcommand {
     /// Make and inspect keys.
     #[command(subcommand)]
     Key(sc_cli::KeySubcommand),
+    /// Use the chain: pay, list goods, buy, present and hand over.
+    Wallet(crate::wallet::Wallet),
     /// Print the rules and starting state of a network.
     ExportChainSpec(sc_cli::ExportChainSpecCmd),
     /// Delete this node's copy of the chain.
@@ -97,6 +99,7 @@ pub fn run() -> sc_cli::Result<()> {
     let cli = Cli::from_args();
     match &cli.subcommand {
         Some(Subcommand::Key(cmd)) => cmd.run(&cli),
+        Some(Subcommand::Wallet(wallet)) => wallet.run(),
         Some(Subcommand::ExportChainSpec(cmd)) => cmd.run(cli.load_spec(&cmd.chain)?),
         Some(Subcommand::PurgeChain(cmd)) => cli
             .create_runner(cmd)?
