@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## Read first
 
-1. [WHITEPAPER.md](WHITEPAPER.md) says what IANI is. It is short on purpose, and it is the source of truth.
+1. [WHITEPAPER.md](WHITEPAPER.md) says what IANI is, and it is the source of truth.
 2. [docs/design.md](docs/design.md) has the technical detail: exact rules and parameters, open questions and sources. Its labels say what is Built, Decided, Proposed or Later. Work from this when you write code.
 3. [docs/roadmap.md](docs/roadmap.md) gives the order of work.
 4. [docs/decisions.md](docs/decisions.md) gives the reasons, and the questions still open.
@@ -87,7 +87,7 @@ If you changed `mobile/` or `wallet/src`, also run `cd wallet && npm ci && cd ..
 
 - One subject per pull request, on a branch, never pushed straight to `main`.
 - A design change edits `docs/design.md` and `docs/decisions.md` in the same pull request, and `WHITEPAPER.md` if it changes something the whitepaper says. Don't settle an open question on your own; propose an answer.
-- Keep `WHITEPAPER.md` short. It doesn't mention LIGNUM, test results or other documents in this repository. Never reword the genesis declaration in it. Outside that declaration, it doesn't tie IANI to Jamaica or any other country.
+- Keep the section order of `WHITEPAPER.md`, which follows the November 2024 original. It doesn't mention LIGNUM, test results or other documents in this repository. Never reword the genesis declaration in it. Outside that declaration, it doesn't tie IANI to Jamaica or any other country.
 - State at the top of the pull request if it touches consensus, money or keys.
 - Report what you ran and what you did not.
 - Never commit keys, seed phrases, passwords or personal information.
