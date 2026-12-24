@@ -32,6 +32,16 @@ bash tools/build-windows.sh
 
 In the simulator the app finds the computer at `10.0.2.2:8080`. Anywhere else, set the node under **Settings**, or build with `EXPO_PUBLIC_NODE_URL`.
 
+## Use a Solana NFT as your picture
+
+The app looks up the NFT through `npm start`, which needs an [Alchemy](https://dashboard.alchemy.com) key with Solana Mainnet switched on. Put `ALCHEMY_API_KEY=` and your key in a file outside this repository, then start with:
+
+```sh
+npm start -- --keys /path/to/that/file
+```
+
+The key stays on the computer. The app then fetches the picture from wherever the NFT keeps it, and saves it on the phone.
+
 ## Finding your way around
 
 - **Home** has your balance, then IANI and each goods token you hold, with **Send** and **Receive** below.
@@ -53,7 +63,7 @@ The layout follows wallets people already know, such as Phantom.
 ## Not there yet
 
 - **Ask Lignum** shows a fixed set of answers. No AI service is connected.
-- **Profile pictures** can be a goods token you hold. The chain has no NFTs.
+- **Profile pictures** can be a goods token you hold or an NFT you own on Solana. Only Metaplex Core NFTs work, you paste a link instead of picking from a list, and the app can't prove the wallet that owns it is yours. IANI has no NFTs.
 - Fingerprint unlock.
 - Tokens other than IANI and goods. The chain has no other kind.
 
