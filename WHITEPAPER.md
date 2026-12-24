@@ -17,12 +17,11 @@ IANI is the name of the network and of its coin. It comes from the Rastafari "I 
 - [2. Technical Architecture](#2-technical-architecture)
 - [3. Key Features](#3-key-features)
 - [4. Economic Model](#4-economic-model)
-- [5. Implementation Timeline](#5-implementation-timeline)
-- [6. Security Considerations](#6-security-considerations)
-- [7. Governance](#7-governance)
-- [8. Technical Specifications](#8-technical-specifications)
-- [9. Future Development](#9-future-development)
-- [10. Conclusion](#10-conclusion)
+- [5. Security Considerations](#5-security-considerations)
+- [6. Governance](#6-governance)
+- [7. Technical Specifications](#7-technical-specifications)
+- [8. Future Development](#8-future-development)
+- [9. Conclusion](#9-conclusion)
 - [References](#references)
 - [Appendix](#appendix)
 
@@ -223,7 +222,7 @@ class CTransaction {
     uint64_t  nExpiry;           // optional; the block after which it is void
     uint32_t  nNumber;           // counts up, so a payment cannot be repeated
     uint128_t nTip;              // optional extra fee for the miner
-    Action    action;            // what to do, from the list in 8.3
+    Action    action;            // what to do, from the list in 7.3
 };
 ```
 
@@ -346,6 +345,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 - **Initial distribution:** none. Supply at genesis is zero
   - 100% - Mining
   - 0% - Public sale, team, advisors, founders or reserve
+- **Launch:** mining opens to everyone at once, and coins from test networks never convert
 - **Price:** floating, with no peg and no promised return
 
 ### 4.2 Network Economics
@@ -440,65 +440,11 @@ struct SecurityParameters {
 };
 ```
 
-## 5. Implementation Timeline
+## 5. Security Considerations
 
-The order is set. Dates are not, because each phase ends when its work holds up.
+### 5.1 Network Security
 
-### 5.1 Phase 1: Foundation
-
-- **Core Protocol Development**
-  - Proof of work and difficulty
-  - Block structure and verification
-  - Coin schedule
-  - Goods token rules
-- **Basic Infrastructure**
-  - Network communication between nodes
-  - Several computers mining one chain
-
-### 5.2 Phase 2: Enhancement
-
-- **Wallet Development**
-  - Self-custody on a phone
-  - Presenting and redeeming goods tokens at a counter
-  - Fees paid by a sponsor
-- **Market**
-  - Trading one goods token for another
-  - Finding sellers nearby
-
-### 5.3 Phase 3: Testing
-
-- **Public Test Network**
-  - At least 60 days in public, the last 30 without a critical fault
-  - Independent miners and nodes in many places
-  - Network stress testing and simulated attacks
-- **Security Audits**
-  - Outside review of the consensus, node and wallet
-  - A search for hidden privileged powers
-- **Privacy**
-  - Claiming a gift once without revealing who you are
-
-### 5.4 Phase 4: Launch
-
-- **Main Network Launch**
-  - Rules, software and starting settings published well ahead
-  - Mining opens to everyone at once, from zero supply
-  - Test coins never convert
-- **Community Expansion**
-  - Developer documentation
-  - Education programs and cultural partnerships
-
-### 5.5 Post-Launch Support
-
-- Cultural heritage integration: NFTs, tickets and cultural records
-- Public monitoring of mining concentration and network health
-- Community-driven improvements and protocol upgrades
-- Documentation kept up to date
-
-## 6. Security Considerations
-
-### 6.1 Network Security
-
-#### 6.1.1 Proof of Work Security Model
+#### 5.1.1 Proof of Work Security Model
 
 A block is as safe as the work piled on top of it. A young network with little mining can be attacked cheaply, so larger payments should wait for more blocks.
 
@@ -508,7 +454,7 @@ Even an attacker with most of the mining power cannot:
 - Spend someone else's coins
 - Change the rules other nodes check
 
-#### 6.1.2 Resistance Through Distribution
+#### 5.1.2 Resistance Through Distribution
 
 - Many independent miners, so no one group decides what gets in a block
 - Many independent nodes in many places, so there is no single thing to switch off
@@ -516,18 +462,18 @@ Even an attacker with most of the mining power cannot:
 
 Location is never checked by the protocol, because it cannot be proved.
 
-### 6.2 Protocol Security
+### 5.2 Protocol Security
 
-#### 6.2.1 Verification
+#### 5.2.1 Verification
 
 - The coin schedule and difficulty rules are written twice, independently, and must agree
 - An outside audit is required before any network with real value
 - Releases can be rebuilt by anyone and compared
 - There is no administrator key, emergency pause or forced upgrade
 
-### 6.3 Cultural Asset Security
+### 5.3 Cultural Asset Security
 
-#### 6.3.1 Cultural Data Protection
+#### 5.3.1 Cultural Data Protection
 
 Cultural records will follow these rules:
 
@@ -536,9 +482,9 @@ Cultural records will follow these rules:
 - The artist or community decides what is published
 - A disputed claim can be marked as disputed, and the history stays
 
-### 6.4 Incident Response
+### 5.4 Incident Response
 
-#### 6.4.1 Emergency Procedures
+#### 5.4.1 Emergency Procedures
 
 Nobody can pause the network or reverse a payment. When something goes wrong:
 
@@ -548,41 +494,41 @@ Nobody can pause the network or reverse a payment. When something goes wrong:
 
 A failure in one application is repaired in that application. The ledger's history is not rewritten for it.
 
-### 6.5 Auditing and Monitoring
+### 5.5 Auditing and Monitoring
 
-#### 6.5.1 Continuous Monitoring
+#### 5.5.1 Continuous Monitoring
 
 - Anyone can check every block, balance and coin ever issued
 - Mining concentration is estimated and published, and a group near 25% is looked into
 - Sellers' records of sales, handovers and refunds are public
 
-### 6.6 Privacy Considerations
+### 5.6 Privacy Considerations
 
-#### 6.6.1 Data Protection
+#### 5.6.1 Data Protection
 
 - Balances and payments are public
 - Private information stays off the ledger, because the ledger cannot forget
 - Zero-knowledge proofs and selective disclosure are planned as a later addition
 
-## 7. Governance
+## 6. Governance
 
-### 7.1 Network Governance
+### 6.1 Network Governance
 
-#### 7.1.1 Governance Structure
+#### 6.1.1 Governance Structure
 
 No company, council or founder governs IANI. Each person running a node chooses which rules to run. Coins give no vote.
 
-### 7.2 Community Participation
+### 6.2 Community Participation
 
 Communities can form their own groups, choose their own representatives and vote on their own budgets, one member to one vote if they like. Those votes direct a group's own money and never the protocol.
 
-### 7.3 Cultural Preservation Governance
+### 6.3 Cultural Preservation Governance
 
 Artists and cultural institutions decide how their work is recorded and described. An institution can publicly vouch for a record, and nobody's approval is required to make one.
 
-### 7.4 Technical Governance
+### 6.4 Technical Governance
 
-#### 7.4.1 Protocol Upgrades
+#### 6.4.1 Protocol Upgrades
 
 1. A change is proposed in public, with its reasons, exact rules and risks.
 2. It is discussed, reviewed and tested in the open.
@@ -591,9 +537,9 @@ Artists and cultural institutions decide how their work is recorded and describe
 
 People who disagree deeply enough are free to go separate ways. A change to the coin schedule needs its own proposal and its own independent review.
 
-## 8. Technical Specifications
+## 7. Technical Specifications
 
-### 8.1 Network Parameters
+### 7.1 Network Parameters
 
 ```cpp
 struct NetworkParameters {
@@ -618,7 +564,7 @@ struct NetworkParameters {
 
 By size alone, this leaves room for about 26 transactions of 250 bytes a second. The limits grow only if household computers can keep up. These settings are proposed for the public network, and are fixed before it opens. Test networks may use shorter times.
 
-### 8.2 Node Interface
+### 7.2 Node Interface
 
 Any node answers the same questions, with no account or permission needed:
 
@@ -630,7 +576,7 @@ Goods           listings, holdings, presented tokens
 Network         current rules, connected nodes
 ```
 
-### 8.3 Transaction Types
+### 7.3 Transaction Types
 
 ```cpp
 enum TransactionType {
@@ -647,9 +593,9 @@ enum TransactionType {
 
 These are the only things an account can do. There is no action that mints, seizes, pauses or changes the rules. General-purpose smart contracts are not part of the first network.
 
-## 9. Future Development
+## 8. Future Development
 
-### 9.1 Planned Features
+### 8.1 Planned Features
 
 - **Layer 2 Scaling Solutions**
   - Payment channels for small, frequent payments
@@ -662,16 +608,16 @@ These are the only things an account can do. There is no action that mints, seiz
   - Common formats for tickets and collectibles
   - Agreements that release payment when work is accepted
 
-### 9.2 Research Areas
+### 8.2 Research Areas
 
 - **Scaling:** adaptive block size, rollups, parallel processing
 - **Privacy:** zero-knowledge proofs, private credentials
 - **Contracts:** smart contracts, if people need them
 - **Preservation:** keeping cultural works available for the long term
 
-## 10. Conclusion
+## 9. Conclusion
 
-### 10.1 Summary of Innovation
+### 9.1 Summary of Innovation
 
 IANI represents an approach to blockchain technology that combines:
 
@@ -680,7 +626,7 @@ IANI represents an approach to blockchain technology that combines:
 - **Cultural heritage preservation** using blockchain technology
 - **Sustainable development** through fair issuance and community participation
 
-### 10.2 Vision for the Digital Future
+### 9.2 Vision for the Digital Future
 
 As IANI evolves, it will serve as:
 
@@ -689,7 +635,7 @@ As IANI evolves, it will serve as:
 - An engine for economic growth and financial inclusion
 - A model for blockchain innovation
 
-### 10.3 Call to Action
+### 9.3 Call to Action
 
 The success of IANI depends on active participation from:
 
