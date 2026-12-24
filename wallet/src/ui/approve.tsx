@@ -2,7 +2,7 @@
 // the amounts, the fee and who pays it.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatIani } from '../amount.ts';
+import { formatBoth } from '../amount.ts';
 import type { Ask } from '../asks.ts';
 import { go, networkName } from './parts.tsx';
 import { explain, quoteFee, send, set, useStore } from './store.ts';
@@ -33,7 +33,7 @@ export function Approve({ ask }: { ask: Ask }) {
   // forgotten, along with the counter that stops old transactions replaying.
   const short =
     fee !== null && snapshot && ask.cost + fee >= snapshot.balance
-      ? `You need a little more than ${formatIani(ask.cost + fee)} and have ${formatIani(snapshot.balance)}.`
+      ? `You need a little more than ${formatBoth(ask.cost + fee)} and have ${formatBoth(snapshot.balance)}.`
       : '';
 
   const approve = async () => {
@@ -51,7 +51,7 @@ export function Approve({ ask }: { ask: Ask }) {
 
   const rows: [string, string][] = [
     ...ask.rows,
-    ['Fee, paid by you', fee === null ? '…' : formatIani(fee)],
+    ['Fee, paid by you', fee === null ? '…' : formatBoth(fee)],
     ['Network', network ? networkName(network) : '…'],
   ];
   return (

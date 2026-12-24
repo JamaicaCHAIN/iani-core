@@ -37,6 +37,8 @@ Mine to the wallet's address, found under **Receive**, or send it some from a no
 jamaica-node wallet --key-file miner.key pay WALLET_ADDRESS 1
 ```
 
+Amounts under 1 IANI are shown in **iyah**. 1 IANI is 1,000 iyah, so 0.02 IANI is 20 iyah. You type amounts in IANI, and the wallet shows both before you approve anything.
+
 Sellers need a little IANI too, because each step costs a small fee. Letting a seller pay the customer's fee comes later.
 
 ## A sale

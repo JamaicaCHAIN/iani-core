@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { formatIani, parseIani } from '@wallet/amount';
+import { formatBoth, parseIani } from '@wallet/amount';
 import * as asks from '@wallet/asks';
 import { set } from '@wallet/session';
 import { useAddress } from '@/ui/forms';
@@ -27,7 +27,7 @@ export default function Pay() {
       {field}
       <Field
         label="Amount in IANI"
-        hint={`You have ${formatIani(balance)}`}
+        hint={amount ? `That is ${formatBoth(amount)}` : `You have ${formatBoth(balance)}`}
         error={error}
         value={text}
         onChangeText={setText}

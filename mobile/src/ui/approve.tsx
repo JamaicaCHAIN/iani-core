@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, type Href } from 'expo-router';
-import { formatIani } from '@wallet/amount';
+import { formatBoth } from '@wallet/amount';
 import type { Ask } from '@wallet/asks';
 import { explain, quoteFee, send, set } from '@wallet/session';
 import { networkName } from '@wallet/words';
@@ -46,7 +46,7 @@ export function Approve({ ask }: { ask: Ask }) {
   // forgotten, along with the counter that stops old transactions replaying.
   const short =
     fee !== null && snapshot && ask.cost + fee >= snapshot.balance
-      ? `You need a little more than ${formatIani(ask.cost + fee)} and have ${formatIani(snapshot.balance)}.`
+      ? `You need a little more than ${formatBoth(ask.cost + fee)} and have ${formatBoth(snapshot.balance)}.`
       : '';
 
   const approve = async () => {
@@ -72,7 +72,7 @@ export function Approve({ ask }: { ask: Ask }) {
         <Facts
           rows={[
             ...ask.rows,
-            ['Fee, paid by you', fee === null ? '…' : formatIani(fee)],
+            ['Fee, paid by you', fee === null ? '…' : formatBoth(fee)],
             ['Network', network ? networkName(network) : '…'],
           ]}
         />

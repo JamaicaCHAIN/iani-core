@@ -1,7 +1,7 @@
 // The buyer's side: balance, tokens, paying, buying and presenting.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatIani, parseIani, parseUnits } from '../amount.ts';
+import { formatBoth, formatIani, parseIani, parseUnits } from '../amount.ts';
 import { settled, type Entry } from '../activity.ts';
 import * as asks from '../asks.ts';
 import type { Network, Snapshot } from '../chain/node.ts';
@@ -174,7 +174,11 @@ export function Pay(props: Live & { to?: string }) {
   return (
     <Page title="Pay" back="#/">
       {field}
-      <Field label="Amount in IANI" hint={`You have ${formatIani(snapshot.balance)}`} error={error}>
+      <Field
+        label="Amount in IANI"
+        hint={amount ? `That is ${formatBoth(amount)}` : `You have ${formatBoth(snapshot.balance)}`}
+        error={error}
+      >
         <input inputMode="decimal" value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </Field>
       <button

@@ -1,7 +1,7 @@
 // Every request to sign, worded once, so the web page and the phone app always
 // tell people the same thing about the same transaction.
 
-import { formatIani } from './amount.ts';
+import { formatBoth, formatIani } from './amount.ts';
 import { calls, type NewListing } from './chain/calls.ts';
 import { lockedPerUnit, type Listing, type Network, type Order } from './chain/node.ts';
 import { fromAddress } from './keys.ts';
@@ -27,7 +27,7 @@ export const pay = (to: string, amount: bigint): Ask => ({
   title: `Pay ${formatIani(amount)}`,
   button: `Pay ${formatIani(amount)}`,
   rows: [
-    ['Amount', formatIani(amount)],
+    ['Amount', formatBoth(amount)],
     ['To', to],
   ],
   note: 'Payments cannot be reversed.',
@@ -46,9 +46,9 @@ export function buy(listing: Listing, units: bigint, height: number, network: Ne
       ['Buy', `${plural(units, listing.symbol)} (listing ${listing.id})`],
       ['Each one gets you', listing.redeemsFor],
       ['Seller', who(listing.seller)],
-      ['You pay', formatIani(cost)],
-      ['Seller gets now', formatIani(cost - locked)],
-      ['Locked until handover', formatIani(locked)],
+      ['You pay', formatBoth(cost)],
+      ['Seller gets now', formatBoth(cost - locked)],
+      ['Locked until handover', formatBoth(locked)],
       ['Use it within', span(listing.expiresAt - height + 1, network.spacing)],
     ],
     note: `If the seller never hands it over, you can take back ${formatIani(locked)} after it expires. The rest is not refundable.`,
@@ -99,7 +99,7 @@ export const refund = (listing: Listing, units: bigint): Ask => ({
   button: 'Take back my IANI',
   rows: [
     ['Return', `${plural(units, listing.symbol)} (listing ${listing.id})`],
-    ['You get back', formatIani(lockedPerUnit(listing) * units)],
+    ['You get back', formatBoth(lockedPerUnit(listing) * units)],
   ],
   note: 'This listing expired, so the IANI locked behind it is yours to take back.',
   call: calls.refund(listing.id, units),
@@ -115,9 +115,9 @@ export function list(listing: NewListing, blocks: number, spacing: number): Ask 
     rows: [
       ['Sell', `${listing.maxUnits} ${listing.symbol}`],
       ['Each one gets the buyer', listing.redeemsFor],
-      ['Price each', formatIani(listing.price)],
-      ['You get at sale', formatIani(listing.price - locked)],
-      ['You get on handover', formatIani(locked)],
+      ['Price each', formatBoth(listing.price)],
+      ['You get at sale', formatBoth(listing.price - locked)],
+      ['You get on handover', formatBoth(locked)],
       ['Open for', span(blocks, spacing)],
     ],
     note: 'The price and the promise can never be changed. IANI can rise or fall, and you still owe whatever you have sold.',
@@ -133,7 +133,7 @@ export const handOver = (order: Order, listing: Listing): Ask => ({
   rows: [
     ['Handed over', plural(order.units, listing.symbol)],
     ['To', who(order.holder)],
-    ['You receive', formatIani(lockedPerUnit(listing) * order.units)],
+    ['You receive', formatBoth(lockedPerUnit(listing) * order.units)],
   ],
   note: 'Only confirm once the customer has the goods. This cannot be undone.',
   call: calls.fulfil(order.id),

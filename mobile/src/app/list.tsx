@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { parseIani, parseUnits } from '@wallet/amount';
+import { formatBoth, parseIani, parseUnits } from '@wallet/amount';
 import * as asks from '@wallet/asks';
 import { COIN_NAMES } from '@wallet/chain/calls';
 import { utf8 } from '@wallet/chain/codec';
@@ -126,6 +126,7 @@ export default function NewListing() {
       />
       <Field
         label="Price in IANI"
+        hint={parseIani(price) ? `That is ${formatBoth(parseIani(price)!)}` : undefined}
         error={errors.price}
         value={price}
         onChangeText={setPrice}

@@ -70,7 +70,7 @@ export default function Home() {
           />
         }
         title="IANI"
-        detail={`${amount} IANI`}
+        detail={`${amount} ${coin}`}
       />
       {mine.map((listing) => {
         const units = snapshot.held.get(listing.id)!;

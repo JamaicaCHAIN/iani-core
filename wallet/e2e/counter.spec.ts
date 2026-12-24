@@ -108,9 +108,9 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
       await buyer.goto(`${WALLET}#/pay/${address}`);
       await buyer.getByLabel('Amount in IANI').fill('0.02');
       await buyer.getByRole('button', { name: 'Review' }).click();
-      await approve(buyer, 'Pay 0.02 IANI', address);
+      await approve(buyer, 'Pay 20 iyah', address);
     }
-    await expect(seller.getByTestId('balance')).toHaveText('0.02 IANI');
+    await expect(seller.getByTestId('balance')).toHaveText('20 iyah');
   });
 
   await test.step('the seller lists jerk chicken', async () => {
@@ -131,12 +131,12 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     await expect(buyer.getByRole('heading', { name: 'JERK' })).toBeVisible();
     await buyer.getByLabel('How many').fill('2');
     await shot(buyer, 'buyer-goods');
-    await buyer.getByRole('button', { name: 'Buy for 0.04 IANI' }).click();
+    await buyer.getByRole('button', { name: 'Buy for 40 iyah' }).click();
     await expect(buyer.getByRole('dialog')).toContainText('0.03 IANI');
     await expect(buyer.getByRole('dialog').getByRole('button').first()).toBeEnabled();
     await expect(buyer.getByRole('dialog').getByRole('heading')).toBeInViewport();
     await shot(buyer, 'buyer-approve');
-    await approve(buyer, 'Pay 0.04 IANI', 'One quarter jerk chicken with festival');
+    await approve(buyer, 'Pay 40 iyah', 'One quarter jerk chicken with festival');
     await expect(buyer.locator('.ticket .units')).toHaveText('× 2');
     await shot(buyer, 'buyer-home');
   });
@@ -146,8 +146,8 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
   await test.step('the buyer buys something that will expire', async () => {
     await tab(buyer, 'Shop');
     await buyer.locator('.ticket-link', { hasText: 'APPLE' }).click();
-    await buyer.getByRole('button', { name: 'Buy for 0.01 IANI' }).click();
-    await approve(buyer, 'Pay 0.01 IANI', 'One bag of apples');
+    await buyer.getByRole('button', { name: 'Buy for 10 iyah' }).click();
+    await approve(buyer, 'Pay 10 iyah', 'One bag of apples');
     await expect(buyer.locator('.ticket', { hasText: 'APPLE' })).toBeVisible();
   });
 

@@ -1,7 +1,7 @@
 // The seller's side: list something, see orders come in, confirm a handover.
 
 import { useState } from 'preact/hooks';
-import { formatIani, parseIani, parseUnits } from '../amount.ts';
+import { formatBoth, formatIani, parseIani, parseUnits } from '../amount.ts';
 import * as asks from '../asks.ts';
 import { COIN_NAMES } from '../chain/calls.ts';
 import { utf8 } from '../chain/codec.ts';
@@ -151,7 +151,11 @@ export function NewListing({ snapshot, network }: Live) {
         <input value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </Field>
       <div class="pair">
-        <Field label="Price in IANI" error={errors.price}>
+        <Field
+          label="Price in IANI"
+          hint={parseIani(price) ? `That is ${formatBoth(parseIani(price)!)}` : undefined}
+          error={errors.price}
+        >
           <input inputMode="decimal" value={price} onInput={(e) => setPrice(e.currentTarget.value)} />
         </Field>
         <Field label="How many" error={errors.units}>

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { advance, CONFIRMATIONS, type Blocks, type Entry } from '../src/activity.ts';
-import { formatIani, parseIani, parseUnits } from '../src/amount.ts';
+import { formatBoth, formatIani, parseIani, parseUnits } from '../src/amount.ts';
 import { accountFrom, entropyOf, fromAddress, lock, newPhrase, phraseOf, unlock } from '../src/keys.ts';
 import { check, FRESH, prove, read, write } from '../src/links.ts';
 
@@ -17,6 +17,12 @@ test('amounts are exact', () => {
   expect(formatIani(100_000_001n)).toBe('1.00000001 IANI');
   expect(formatIani(123_456_750_000_000n)).toBe('1,234,567.5 IANI');
   expect(formatIani(0n)).toBe('0 IANI');
+  expect(formatIani(50_000_000n)).toBe('500 iyah');
+  expect(formatIani(99_999_999n)).toBe('999.99999 iyah');
+  expect(formatIani(1n)).toBe('0.00001 iyah');
+  expect(formatIani(100_000_000n)).toBe('1 IANI');
+  expect(formatBoth(2_000_000n)).toBe('20 iyah (0.02 IANI)');
+  expect(formatBoth(200_000_000n)).toBe('2 IANI');
   expect(parseUnits('0')).toBeNull();
   expect(parseUnits('1.5')).toBeNull();
   expect(parseUnits('12')).toBe(12n);
