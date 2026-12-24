@@ -89,11 +89,10 @@ David Chaum's groundbreaking work on blind signatures established the foundation
 
 **Digital Currency Pioneers (1996)**
 
-E-gold demonstrated an early digital currency backed by physical assets, processing billions in transactions during its peak. It ultimately faced regulatory challenges, and it could be stopped because one company ran it. It provided valuable lessons that inform IANI's approach to:
+E-gold demonstrated an early digital currency backed by physical assets, processing billions in transactions during its peak. It could be stopped because one company ran it. It provided valuable lessons that inform IANI's approach to:
 
 - Having no company in charge and no central reserve to seize
-- Keeping the network separate from the businesses built on it
-- Leaving identity checks to the businesses that need them, off the public ledger
+- Letting anyone check every coin, instead of trusting an operator's books
 - Locking real value behind every goods token
 
 **Decentralized Consensus Innovation (1998)**
@@ -148,10 +147,7 @@ IANI differs in using proof of work and burning no fees.
 
 **Cardano (2017)** treats design as something to be written down and checked. IANI adapts the habit of recording its reasons, and of checking its money rules with two independent implementations.
 
-**Stellar (2014)** connects digital money to everyday cash. IANI adapts:
-
-- Gifts that wait to be claimed and return to the sponsor if they are not (*planned*)
-- Independent local providers who turn coins into cash (*planned*)
+**Stellar (2014)** made it simple to send money to someone who is not ready to receive it yet. IANI adapts gifts that wait to be claimed, and return to the sponsor if they are not (*planned*).
 
 **XRP Ledger (2012)** uses its native coin as a bridge between other assets. IANI adapts the idea for goods: a jerk chicken token could be traded for an apple token through IANI when that is cheaper (*planned*).
 
@@ -165,7 +161,7 @@ IANI differs in using proof of work and burning no fees.
 
 **Avalanche (2020)** lets a special purpose have its own network. IANI starts as one chain, because splitting a young mining community would weaken it. Separate networks remain an option if one is ever truly needed (*planned*).
 
-**Polygon (2020)** brings many payment providers into one simple flow, and works on limiting the damage when a connected chain fails. IANI adapts both ideas for checkout and for bridges (*planned*).
+**Polygon (2020)** works on limiting the damage when a connected chain fails. IANI adapts the idea for any future bridge (*planned*).
 
 **Midnight (2026)** lets a person prove a fact without showing the document behind it. IANI adapts:
 
@@ -256,7 +252,7 @@ IANI implements proof of work. Miners compete to find a valid block, every node 
 - **Full nodes** check every rule for themselves. They are what stops a dishonest miner from printing coins.
 - **Users** hold their own keys and sign their own transactions.
 
-Nobody needs identity papers, membership or coins to take part, and the rules are the same wherever someone is.
+Nobody needs permission, membership or coins to take part, and the rules are the same wherever someone is.
 
 #### 2.2.3 Mining Rewards
 
@@ -299,14 +295,16 @@ A transaction that is valid but cannot be completed, such as buying something so
 
 ## 3. Key Features
 
-### 3.1 Identity and Self-Custody
+### 3.1 Identity Management System
 
-Identity on IANI is a key that a person holds for themselves:
+Identity on IANI is cryptographic. It is a pair of keys that a person makes and holds, and nothing else. This provides:
 
-- No registration, approval or identity check to use the network
-- Signatures that prove control of an account without giving a name
-- Names, identity documents and home addresses kept off the public ledger
-- Private proof of a single fact, such as "has not claimed yet", as a later addition
+- **Keys.** Anyone can make an identity on their own device, without asking, registering or being online. A person can have as many as they like.
+- **Addresses.** An address comes from the public key and is safe to share. It carries no name.
+- **Signatures.** Only the private key can sign for its address, and every node checks every signature. Ed25519, sr25519 and secp256k1 keys all work.
+- **Self-custody.** Nobody can sign for someone else, freeze their account or recover a lost key.
+
+Zero-knowledge proofs are planned. They would let a person prove one fact, such as "I have not claimed this yet", without showing which address or person is behind it.
 
 ### 3.2 Cultural Heritage Integration
 
@@ -335,9 +333,9 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 
 ### 3.4 Payments and Financial Inclusion
 
-- Direct payments between people, with no bank account needed
-- Fees that a sponsor can pay, so a free meal token costs its holder nothing to use
-- Exchange for cash through independent providers who follow the law where they operate
+- Direct payments from one person to another, with nobody in between
+- No account to open and no minimum balance to keep
+- Fees that a sponsor can pay, so a free meal token would cost its holder nothing to use (*planned*)
 
 ## 4. Economic Model
 
@@ -393,6 +391,8 @@ A suggested split:
 - **Emergency reserve:** 15%
 
 #### 4.3.2 Distribution Mechanism
+
+Gifts from a fund will use claims that the network enforces (*planned*):
 
 ```cpp
 struct Campaign {
@@ -486,7 +486,6 @@ The order is set. Dates are not, because each phase ends when its work holds up.
 - **Community Expansion**
   - Developer documentation
   - Education programs and cultural partnerships
-  - Independent exchanges and cash providers, after legal review
 
 ### 5.5 Post-Launch Support
 
