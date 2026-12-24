@@ -22,7 +22,8 @@ Each one can still change before a public network exists. After that, changing a
 | 12 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
 | 13 | Difficulty is measured from block 1, not from a launch date in the genesis file. | A late launch does not make the first blocks free. |
 | 14 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
-| 15 | THORChain is left out of the design for now. | It is a swap protocol more than a chain to learn from. |
+| 15 | Each network ships as a fixed file with its first block. | A Mac and a Windows PC compiled the same runtime to different bytes, which put them on separate chains. |
+| 16 | THORChain is left out of the design for now. | It is a swap protocol more than a chain to learn from. |
 
 ## Open
 

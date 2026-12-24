@@ -185,6 +185,8 @@ Both chains share the coin schedule, difficulty and goods-token rules. They diff
 | Exact tie in work | Lower block id | Lower hash of the proof-of-work seal, which the node knows sooner |
 | Transaction that fails | Makes its block invalid; no fee is paid | Its changes are undone; the fee is still paid, which stops free spam |
 
+Each network ships its first block as a fixed file (**Decided**). Different computers can compile the same rules to slightly different bytes, which would otherwise put them on separate chains.
+
 ## 4. Monetary policy
 
 ### 4.1 Supply
@@ -311,7 +313,7 @@ General-purpose smart contracts are **Later**. A coin and goods tokens do not ne
 |---|---|---|
 | Consensus rules | One Rust crate of pure functions, with no clock, network or signature code | Built |
 | Lab chain | One-machine reference chain: RandomX mining, signatures, fork choice | Built |
-| Networked node | Standalone chain on the Polkadot SDK, using the rules crate | First version, tested with three nodes on one machine; not audited |
+| Networked node | Standalone chain on the Polkadot SDK, using the rules crate | First version; a Windows PC, a MacBook and a Windows laptop have mined one chain together; not audited |
 | Mining library | RandomX reference implementation through a thin Rust wrapper | Built |
 | Client SDK | TypeScript first, for web and mobile | Proposed |
 

@@ -6,6 +6,9 @@ use sp_core::crypto::Ss58Codec;
 
 use crate::service;
 
+/// A private lab network running the runtime this node was built with.
+const LAB_FROM_SOURCE: &str = "lab-from-source";
+
 #[derive(Debug, Parser)]
 struct Cli {
     #[command(subcommand)]
@@ -65,7 +68,14 @@ impl SubstrateCli for Cli {
 
     fn load_spec(&self, id: &str) -> Result<Box<dyn ChainSpec>, String> {
         let (name, preset) = match id {
-            "" | LAB => ("JamaicaCHAIN Lab", LAB),
+            // Two computers can compile the same runtime to different bytes, and
+            // the runtime is part of the first block. So the network everyone
+            // joins is a file, not whatever this node was built with.
+            "" | LAB => {
+                let shipped = include_bytes!("../chains/lab.json");
+                return Ok(Box::new(<GenericChainSpec>::from_json_bytes(&shipped[..])?));
+            }
+            LAB_FROM_SOURCE => ("JamaicaCHAIN Lab from source", LAB),
             CANDIDATE => ("JamaicaCHAIN Candidate", CANDIDATE),
             path => return Ok(Box::new(<GenericChainSpec>::from_json_file(path.into())?)),
         };
