@@ -115,12 +115,12 @@ The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-cha
 | Network | What IANI takes | What it leaves |
 |---|---|---|
 | Bitcoin | Permissionless mining, independent verification, predictable issuance, public improvement proposals | Hardware-specialised mining |
-| Monero | RandomX and a mining community built on ordinary computers [[2]](#references) [[3]](#references) | Default shielded transfers |
+| Monero | RandomX, a mining community built on ordinary computers [[2]](#references) [[3]](#references), and privacy that is on for everyone | Ring signatures |
 | Bitcoin Cash | ASERT difficulty adjustment [[4]](#references) | Large blocks at launch |
-| Zcash | Slow-start issuance [[5]](#references) | Founder reward |
+| Zcash | Slow-start issuance [[5]](#references) and shielded payments (section 6) | Founder reward, public addresses |
 | Ethereum | Token interfaces, readable signing, contract tooling as a later option [[6]](#references) | Proof of stake, fee burning |
 | Polkadot | A Rust SDK for building a standalone chain [[7]](#references) | Relay chain, DOT staking, token voting |
-| Cardano | Written design reasons, money rules checked against independent models [[8]](#references) | Unspent-output accounting, stake pools |
+| Cardano | Written design reasons, money rules checked against independent models [[8]](#references) | Stake pools |
 | Avalanche | Special-purpose networks, if ever needed [[9]](#references) | Several chains at launch |
 | TRON | Simple payments and one common token format [[10]](#references) | Elected block producers |
 | Stellar | Claimable balances and cash-service interfaces [[11]](#references) [[12]](#references) | Pre-issued supply |
@@ -297,10 +297,35 @@ Trading goods tokens for IANI or for each other uses swap offers that complete i
 
 ## 6. Accounts, transactions and fees
 
+The list below describes what is built today, on test networks. Private payments replace it before the public network.
+
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
 - **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. LIGNUM uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
 - **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. LIGNUM always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
+
+### Private payments
+
+Every IANI payment hides its sender, receiver and amount, with no public option (**Decided**, not built). Test networks use public accounts until this replaces them.
+
+| Part | Design | State |
+|---|---|---|
+| Money | Separate private coins ("notes") in one pool that starts empty, instead of account balances | Decided |
+| Who paid | Hidden among every coin in the pool. A one-time marker stops double spending | Decided |
+| Base | Zcash's Orchard protocol as corrected for Ironwood: written in Rust, no trusted setup, live since July 28, 2026, supply rule machine-checked [[66]](#references) [[67]](#references) | Proposed (open question L) |
+| Mining reward | Paid as a private coin. The amount is public and checked against the schedule | Proposed |
+| Fee | Public, paid to the miner | Proposed |
+| Viewing keys | The holder can let someone see their payments without being able to spend | Proposed |
+
+What this changes and costs:
+
+- **Supply.** Nobody can add up balances. Total supply rests on public rewards and on the proofs being sound. An outside audit of this part is required before any network with real value.
+- **Size.** A payment in Zcash's format with two actions takes about 9.2 kB [[68]](#references). With 75% of a 1 MiB block, that is about 85 payments a block, or 0.7 a second, against 26 for today's 250-byte transfers. Open question G has to be settled with this in mind.
+- **Keys and wallets.** Orchard uses its own key type, so Ed25519 accounts do not carry over. A wallet has to scan new coins to find its own, and make proofs on the phone.
+- **The node.** The Polkadot SDK's account, nonce and fee modules no longer fit payments. Mining, difficulty and fork choice do not change.
+- **What still leaks.** Internet addresses, timing, fees and public goods actions.
+
+**Goods tokens.** Listings stay public, because they are offers to everyone, and so do each seller's counts of units sold, handed over and refunded. The locked IANI is public per listing, so it can still be checked. Who bought is hidden (**Decided**). Hiding how a unit moves between holders is harder. Zcash's extension for other assets, ZIP 226, is specified but was not live in November 2026 [[69]](#references). A simpler start is a fresh one-time key for each unit, which hides the person but shows that the unit moved (open question M).
 
 ### Sponsored fees
 
@@ -429,7 +454,7 @@ A person should be able to prove one fact without handing over the document behi
 
 Midnight's mainnet has been live since March 2026. As of November 2026, its blocks were produced by permissioned operators, while anyone could deploy contracts [[30]](#references). Kingston-based Yaad Labs and the Midnight Jamaica community run developer education locally [[31]](#references). They are possible collaborators. No partnership exists.
 
-IANI does not depend on Midnight, does not use its NIGHT or DUST tokens, and does not hide ordinary transfers. Balances and payments are public.
+IANI does not depend on Midnight and does not use its NIGHT or DUST tokens. Private payments are IANI's own (section 6). Midnight is for proving a fact about a person, which a private payment cannot do.
 
 ### 11.2 First use: one claim per person
 
@@ -583,6 +608,8 @@ Goods tokens come before Midnight because they are the reason people would come.
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
 | J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | LIGNUM |
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
+| L | Which private payment system to build on. **Proposed:** Zcash's corrected Orchard protocol. The alternative is Monero's FCMP++, once it is live and audited | Public testnet |
+| M | Do goods tokens start with one-time keys, or wait for private assets? **Proposed:** start with one-time keys | Public testnet |
 
 Answers are recorded in [decisions.md](decisions.md) and then written into this document.
 
@@ -612,12 +639,15 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 - **The two-minute block interval** (**Proposed**) [[3]](#references).
 - **P2Pool**, which lets small miners share rewards without a pool operator [[19]](#references).
 - **Tail emission**, the small permanent reward in open question A [[3]](#references).
-- **Different here:** ordinary IANI transfers are public. Private proofs are handled separately (section 11).
+- **Privacy for everyone, always on** (**Decided**, not built). Optional privacy makes the few who use it stand out.
+- **Different here:** no ring signatures, which hide a sender among 16 possible coins. Monero is testing a replacement, FCMP++, that covers every coin on the chain. It had no mainnet date in November 2026 [[65]](#references).
 
 ### Zcash
 
 - **Slow-start issuance** (**Built**), where the reward rises gradually at launch [[5]](#references).
-- **Different here:** no founder reward.
+- **Shielded payments** that hide sender, receiver and amount (**Proposed** as the base for section 6).
+- **A lesson about hidden supply.** A flaw in Zcash's Orchard pool from 2022 to 2026 could have created coins unseen. Its replacement, Ironwood, went live on July 28, 2026 with machine-checked proofs [[66]](#references).
+- **Different here:** no founder reward and no public addresses.
 
 ### Ethereum
 
@@ -644,7 +674,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 - **Written design reasons** (**Built**, in [decisions.md](decisions.md)) [[8]](#references).
 - **Checking money rules against independent models** (**Built**). The coin schedule exists twice, and the node and lab chain are compared on random transactions.
 - **Rehearsed upgrades.** Its hard-fork combinator is a precedent for planned transitions [[52]](#references).
-- **Different here:** accounts with balances instead of extended unspent outputs, and no stake pools.
+- **Different here:** no stake pools.
 
 ### Avalanche
 
@@ -768,3 +798,8 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 62. [Midnight DUST architecture](https://docs.midnight.network/concepts/dust-architecture)
 63. [Monument Bank, tokenized savings announcement](https://www.monument.co/blog/monument-launches-tokenised-savings)
 64. [Iyaric, on the meaning of "I and I"](https://en.wikipedia.org/wiki/Iyaric)
+65. [FCMP++ status](https://blog.monerica.com/articles/what-is-fcmp-plus-plus)
+66. [Formal verification of Zcash Ironwood](https://tachyon.z.cash/blog/ironwood-verification-complete/)
+67. [Ironwood is live on Zcash](https://zodl.com/ironwood-is-live-on-zcash/)
+68. [ZIP 225, transaction format and sizes](https://zips.z.cash/zip-0225)
+69. [Zcash Shielded Assets, status](https://zechub.wiki/zcash-tech/zcash-shielded-assets)

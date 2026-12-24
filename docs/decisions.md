@@ -30,6 +30,8 @@ Each one can still change before a public network exists. After that, changing a
 | 20 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
 | 21 | The whitepaper follows the November 2024 original section by section, with today's design in each, and carries the founding declaration of December 1, 2024. JAM-DEX integration and parish-based validation are gone. Technical detail moved to `docs/design.md`. | A whitepaper says what the network is and why. Test results, the wallet and links to other documents made it too detailed. |
 | 22 | Only the founding declaration speaks for Jamaica. The rest of the whitepaper is neutral. | The declaration is a dated historical statement and stays word for word. IANI itself is technology that belongs to no country. |
+| 23 | Every IANI payment is private: sender, receiver and amount are hidden, with no public option. Public accounts are replaced by private coins before the public network. | The owner chose full privacy on December 24, 2026. Optional privacy exposes the few who use it, and changing this after launch would mean a fork. The cost is larger transactions, and a supply that rests on proofs instead of public balances. |
+| 24 | A payment's sender is hidden among every private coin, not a small group. | A larger crowd is harder to see through. Zcash works this way, and Monero is moving to it. |
 
 ## Open
 
@@ -46,3 +48,5 @@ Each one can still change before a public network exists. After that, changing a
 | I | Which verifier, credential and claim design to use with Midnight? | Midnight |
 | J | On the node, an account emptied to exactly zero IANI is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. LIGNUM already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | LIGNUM |
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |
+| L | Which private payment system to build on? **Proposed:** Zcash's Orchard protocol as corrected for Ironwood. It is in Rust, live and machine-checked. Monero's FCMP++ is the alternative once it is live and audited. | Public testnet |
+| M | How do goods tokens move privately? **Proposed:** start with a one-time key for each unit, and move to private assets once a reviewed design is live. | Public testnet |

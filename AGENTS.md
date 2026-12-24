@@ -17,6 +17,7 @@ If the code, the whitepaper and the design document disagree, say so in your pul
 
 - Its own proof-of-work Layer 1, mined with RandomX on ordinary CPUs.
 - IANI is the native coin. It comes only from mining, and its price floats.
+- Payments are to be fully private: sender, receiver and amount. This is decided but not built, and today's test networks use public accounts. Don't describe IANI as private in anything a user of a test network sees.
 - Goods tokens are claims on everyday things such as jerk chicken or apples, with IANI locked behind each unit.
 
 ## What this project is not

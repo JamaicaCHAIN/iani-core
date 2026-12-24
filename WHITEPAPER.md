@@ -5,6 +5,7 @@
 This white paper introduces IANI, said "I an' I", an independent blockchain infrastructure built on Bitcoin's principles and designed to give people everywhere an equal place in the digital economy. It includes:
 
 - Proof of work that ordinary computers can mine
+- Payments that are private for everyone
 - Cultural heritage preservation
 - Tokens that can be redeemed for real, everyday goods
 
@@ -137,14 +138,15 @@ Three convictions decide what is taken:
 - **The idea:** a network belongs to the people who can afford to run it. If only factories can mine, only factories decide.
 - **What IANI takes:** RandomX, which runs small random programs that suit an ordinary processor. Its key changes every 2,048 blocks. IANI also uses Monero's two-minute block time. Shared mining without a pool operator is *planned*. Monero's small permanent reward is one possible answer to an open question about paying miners in the far future.
 - **Why:** a laptop should be able to earn IANI, so that the first way to get the coin is to take part.
-- **What it leaves out:** hidden payments. Balances and transfers on IANI are public, so anyone can check them.
+- **What IANI takes for privacy:** the principle that privacy belongs to everyone or it protects no one. Every payment on IANI is to hide who sent it, who received it and how much it was. There is no public option, because the few people who chose the private one would stand out.
+- **What it leaves out:** ring signatures, which hide a sender among 16 possible coins. IANI is to hide the sender among every private coin on the network.
 
 ##### Zcash (2016)
 
 - **The idea:** a fair launch is about time as well as rules. The first days of a network are when it is easiest to mine and fewest people have heard of it.
-- **What IANI takes:** the slow start. The reward climbs evenly from almost nothing to 250 IANI over the first 43,200 blocks, about 60 days.
-- **Why:** hearing about IANI a week late should not cost someone their chance.
-- **What it leaves out:** the founders' share of the reward. All IANI goes to miners.
+- **What IANI takes:** the slow start, and private coins. The reward climbs evenly from almost nothing to 250 IANI over the first 43,200 blocks, about 60 days.
+- **Why:** hearing about IANI a week late should not cost someone their chance. For privacy, Zcash's proofs hide the sender, receiver and amount together, need no secret setup, and have been checked by machine for flaws that would let someone create coins.
+- **What it leaves out:** the founders' share of the reward, and public addresses. All IANI goes to miners, and all payments are private.
 
 ##### Bitcoin Cash (2017)
 
@@ -167,7 +169,7 @@ Three convictions decide what is taken:
 - **The idea:** software that holds people's money should be argued for in writing and checked like a proof.
 - **What IANI takes:** the discipline. Reasons are recorded next to decisions. The coin schedule and difficulty are written twice, independently and in different languages, and the two must agree exactly.
 - **Why:** a mistake in money rules cannot be quietly undone once people rely on them.
-- **What it leaves out:** stake pools, and Cardano's way of recording coins as separate unspent pieces. IANI uses plain accounts with balances.
+- **What it leaves out:** stake pools.
 
 ##### Ethereum (2015)
 
@@ -226,10 +228,10 @@ Three convictions decide what is taken:
 
 - **The idea:** privacy is choosing what to show. A person can prove one fact without handing over the document behind it.
 - **What IANI takes:** private proofs for claiming a gift once without revealing who you are (*planned*), and for art, music and crafts made as NFTs (*planned*). Whatever becomes public must be stated openly.
-- **Why:** a public ledger is good for checking money and bad for keeping secrets. Personal details should never have to go on it.
+- **Why:** private payments hide who paid whom. They cannot show that someone finished a course or has not claimed before. That needs a proof about a fact.
 - **What it leaves out:** permissioned block producers and a second token for fees. IANI works without Midnight.
 
-Taken together, Bitcoin gives IANI its principle, Monero its doorway, and Zcash and Bitcoin Cash a fair and steady start. Polkadot, Cardano and Ethereum shape how it is built, and the rest shape how it should feel, grow and protect people. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
+Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Polkadot, Cardano and Ethereum shape how it is built, and the rest shape how it should feel, grow and protect people. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
 
 These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
 
@@ -241,9 +243,9 @@ IANI follows Bitcoin's proven architecture while introducing several key modific
 
 - RandomX mining in place of SHA-256
 - A new difficulty target for every block
-- Accounts with balances
+- Private coins in place of public balances
 - Goods tokens built into the protocol
-- A record of all balances and tokens committed to in every header
+- A fingerprint of the whole ledger in every header
 
 #### 2.1.1 Block Structure
 
@@ -256,8 +258,8 @@ class CBlockHeader {
 
     // Added by IANI
     uint32_t nHeight;            // position in the chain
-    uint256  hashStateRoot;      // every balance and token after this block
-    uint256  minerAccount;       // earns the reward
+    uint256  hashStateRoot;      // fingerprint of the ledger after this block
+    uint256  minerAccount;       // earns the reward; to become a private coin
 };
 
 class CBlock {
@@ -275,24 +277,33 @@ Three fields of Bitcoin's header are kept elsewhere:
 | `nTime` | The first entry inside the block, so `hashMerkleRoot` covers it |
 | `nBits` | Not written in the block. Every node works the target out for itself |
 
-The miner's account and the nonce are stored in the header's digest, a list of short records at its end. The nonce is added last, as the seal. The header says nothing about who or where the miner is.
+The miner's account and the nonce are stored in the header's digest, a list of short records at its end. The nonce is added last, as the seal. The header says nothing about who or where the miner is. In the private design, the reward is paid as a private coin. Its amount stays public, so anyone can check it against the schedule.
 
-A transaction carries:
+#### 2.1.2 Private Transactions
+
+IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much. This part is designed but not yet built. Test networks use public accounts for now, and the public network will not open until this has replaced them.
+
+There are no public balances. Money is held as separate private coins, much like cash in a pocket:
+
+- **A coin** is recorded only as a sealed commitment. Its owner and amount are encrypted, and only the receiver can open them.
+- **Spending** publishes a one-time marker. It stops the coin from being spent twice, and does not say which coin it was.
+- **A proof** shows that the coins spent exist, that the sender may spend them, and that no more comes out than went in.
 
 ```cpp
 class CTransaction {
-    Account   sender;
-    Signature signature;         // Ed25519, sr25519 or secp256k1
-    uint64_t  nExpiry;           // optional; the block after which it is void
-    uint32_t  nNumber;           // counts up, so a payment cannot be repeated
-    uint128_t nTip;              // optional extra fee for the miner
-    Action    action;            // what to do, from the list in 7.3
+    uint32_t nVersion;           // which rules it follows
+    uint32_t nExpiry;            // the block after which it is void
+    uint256  hashAnchor;         // the ledger the proof was made against
+    vector<uint256> markers;     // one for each coin spent, never repeated
+    vector<SealedCoin> outputs;  // new coins, encrypted to their receivers
+    uint64_t nFee;               // public, paid to the miner
+    Action   action;             // optional goods action, from the list in 7.3
+    Proof    proof;              // shows all of the above is honest
+    vector<Signature> signatures;
 };
 ```
 
-A payment without an expiry could be repeated only if its account was emptied to exactly zero and funded again, so wallets should always set one.
-
-The signature also covers the network's first block and the version of its rules, so a transaction signed for one network is worthless on another.
+These fields are proposed. IANI will use an existing, reviewed proof system and will not invent its own.
 
 ### 2.2 Consensus Mechanism
 
@@ -345,7 +356,7 @@ bool ValidateBlock(const CBlock& block) {
     if (RandomX(key, HashWithoutSeal(block.header), block.header.nNonce) > target)
         return false;
 
-    // Every transaction is properly signed, numbered and paid for
+    // Every proof is valid, no marker is repeated, and every fee is paid
     if (!ApplyTransactions(block)) return false;
 
     // The miner is owed exactly the reward and fees, and the results match
@@ -363,11 +374,12 @@ A transaction that is valid but cannot be completed, such as buying something so
 Identity on IANI is cryptographic. It is a pair of keys that a person makes and holds, and nothing else. This provides:
 
 - **Keys.** Anyone can make an identity on their own device, without asking, registering or being online. A person can have as many as they like.
-- **Addresses.** An address comes from the public key and is safe to share. It carries no name.
-- **Signatures.** Only the private key can sign for its address, and every node checks every signature. Ed25519, sr25519 and secp256k1 keys all work.
+- **Addresses.** An address can be shared safely. It carries no name, and nobody can use it to look up a balance or a payment.
+- **Viewing keys.** A person can let someone they choose, such as an accountant, see their payments without being able to spend.
+- **Signatures.** Only the private key can sign for its address, and every node checks every signature.
 - **Self-custody.** Nobody can sign for someone else, freeze their account or recover a lost key.
 
-Zero-knowledge proofs are planned. They would let a person prove one fact, such as "I have not claimed this yet", without showing which address or person is behind it.
+Private payments already rest on zero-knowledge proofs. Proofs about a person are planned as a later addition, such as "I have not claimed this yet", without showing who is asking.
 
 ### 3.2 Cultural Heritage Integration
 
@@ -392,11 +404,12 @@ A goods token is a claim on one real thing from one seller: a plate of jerk chic
 5. The token is burned and the locked IANI goes to the seller.
 6. If the offer ends first, the holder takes the locked IANI back.
 
-The network cannot see whether food changed hands. It limits what a dishonest seller can take, and it keeps a public record of every sale and handover.
+The network cannot see whether food changed hands. It limits what a dishonest seller can take, and it keeps a public count of what each seller has sold, handed over and refunded. The listing is public because it is an offer to everyone. Who bought is not.
 
 ### 3.4 Payments and Financial Inclusion
 
 - Direct payments from one person to another, with nobody in between
+- Private payments by default, for everyone
 - No account to open and no minimum balance to keep
 - Fees that a sponsor can pay, so a free meal token would cost its holder nothing to use (*planned*)
 
@@ -562,17 +575,30 @@ A failure in one application is repaired in that application. The ledger's histo
 
 #### 5.5.1 Continuous Monitoring
 
-- Anyone can check every block, balance and coin ever issued
+- Anyone can check every block, every proof and every reward ever issued
 - Mining concentration is estimated and published, and a group near 25% is looked into
-- Sellers' records of sales, handovers and refunds are public
+- Sellers' counts of sales, handovers and refunds are public, and buyers are not
 
 ### 5.6 Privacy Considerations
 
 #### 5.6.1 Data Protection
 
-- Balances and payments are public
-- Private information stays off the ledger, because the ledger cannot forget
-- Zero-knowledge proofs and selective disclosure are planned as a later addition
+- Every payment hides its sender, receiver and amount
+- Rewards, fees, listings, and the number of units each seller has sold are public
+- People choose who may see their own payments, with viewing keys
+- Personal details stay off the ledger even in private form, because the ledger cannot forget
+
+#### 5.6.2 The Cost of Privacy
+
+Private money asks for a different kind of trust. On a public ledger, anyone can add up every balance. On a private one, the proofs stand in for that sum, so a flaw in them could let someone create coins without being seen. Zcash found and repaired such a flaw in 2026. IANI answers this in three ways:
+
+- It uses a proof system that others have already reviewed and checked by machine.
+- Rewards are public, so the coins that should exist are always known.
+- An outside audit of the private payments is required before any network with real value.
+
+Privacy on the ledger is not complete anonymity. Internet addresses, timing, and what people tell each other can still give someone away.
+
+Private transactions are also larger, and need more work to check.
 
 ## 6. Governance
 
@@ -620,13 +646,13 @@ struct NetworkParameters {
     uint32_t randomxKeyDelay    = 64;          // blocks before a new key is used
     uint32_t randomxMemoryMB    = 256;         // to check blocks, and for each mining thread
 
-    // Accounts
+    // Coins
     uint64_t COIN             = 100000000;     // smallest parts in 1 IANI
-    // Blocks, accounts and state are hashed with BLAKE2b-256
+    // Blocks and state are hashed with BLAKE2b-256
 };
 ```
 
-By size alone, this leaves room for about 26 transactions of 250 bytes a second. The limits grow only if household computers can keep up. These settings are proposed for the public network, and are fixed before it opens. Test networks may use shorter times.
+A private payment is likely to take about 9,000 bytes. At this block size, that is fewer than one payment a second, so block size has to be settled together with privacy. The limits grow only if household computers can keep up. These settings are proposed for the public network, and are fixed before it opens. Test networks may use shorter times.
 
 ### 7.2 Node Interface
 
@@ -635,7 +661,7 @@ Any node answers the same questions, with no account or permission needed:
 ```text
 Transactions    submit, follow until included, estimate the fee
 Blocks          by height, by hash, latest
-Accounts        balance, next transaction number
+Sealed coins    new ones, for wallets to find their own
 Goods           listings, holdings, presented tokens
 Network         current rules, connected nodes
 ```
@@ -644,7 +670,7 @@ Network         current rules, connected nodes
 
 ```cpp
 enum TransactionType {
-    TRANSFER,         // send IANI
+    TRANSFER,         // send IANI privately
     LIST_GOODS,       // offer an item
     BUY_GOODS,
     SEND_GOODS,       // give or send a token
@@ -655,7 +681,7 @@ enum TransactionType {
 };
 ```
 
-These are the only things an account can do. There is no action that mints, seizes, pauses or changes the rules. General-purpose smart contracts are not part of the first network.
+These are the only things a person can do on the network. There is no action that mints, seizes, pauses or changes the rules. General-purpose smart contracts are not part of the first network.
 
 ## 8. Future Development
 
@@ -675,7 +701,7 @@ These are the only things an account can do. There is no action that mints, seiz
 ### 8.2 Research Areas
 
 - **Scaling:** adaptive block size, rollups, parallel processing
-- **Privacy:** zero-knowledge proofs, private credentials
+- **Privacy:** hiding how goods tokens move, smaller and faster proofs, private credentials
 - **Contracts:** smart contracts, if people need them
 - **Preservation:** keeping cultural works available for the long term
 
@@ -685,7 +711,7 @@ These are the only things an account can do. There is no action that mints, seiz
 
 IANI represents an approach to blockchain technology that combines:
 
-- **Technical innovation** through accessible mining and redeemable goods
+- **Technical innovation** through accessible mining, private payments and redeemable goods
 - **Economic empowerment** via self-custody and financial inclusion
 - **Cultural heritage preservation** using blockchain technology
 - **Sustainable development** through fair issuance and community participation
@@ -730,6 +756,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
 - Ethereum Foundation. "Ethereum Yellow Paper: A Formal Specification of Ethereum"
 - RandomX. https://github.com/tevador/RandomX
 - ASERT difficulty algorithm. https://reference.cash/protocol/forks/2020-11-15-asert
+- Zcash Protocol Specification. https://zips.z.cash/protocol/protocol.pdf
 
 **Cultural Preservation**
 
@@ -748,7 +775,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
         |                    |                    |
         +--------------------+--------------------+
                              |
-              [ IANI: blocks, balances, goods ]
+            [ IANI: blocks, private coins, goods ]
                              |
         +--------------------+--------------------+
         |                    |                    |
@@ -773,7 +800,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
 |------------------------------|
 | - Timestamp                  |
 | - Transactions               |
-|     Payments                 |
+|     Private Payments         |
 |     Goods Token Actions      |
 |     Cultural Records, later  |
 +------------------------------+
@@ -794,7 +821,7 @@ struct Listing {
 };
 
 struct Goods {
-    Account   seller;
+    Account   seller;            // a public key for the shop
     Listing   listing;           // never changes
     uint64_t  sold;
     uint64_t  redeemed;          // handed over and burned
