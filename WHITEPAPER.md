@@ -131,7 +131,7 @@ These networks' security and economics do not carry over, and naming them does n
 | Consensus | Nakamoto-style proof of work | Decided |
 | Hash function | RandomX, unmodified reference implementation | Decided |
 | Chain choice | Most total valid work, never block count | Decided |
-| Exact tie in work | Lower block id wins | Decided |
+| Exact tie in work | The lower hash wins, so all nodes agree | Decided |
 | Block interval | 120 seconds on average | Proposed |
 | Difficulty | ASERT, adjusted every block, 12-hour half-life | Proposed |
 | Timestamp floor | Later than the median of the previous 11 blocks | Proposed |
@@ -142,9 +142,9 @@ These networks' security and economics do not carry over, and naming them does n
 | Empty blocks | Valid | Decided |
 | Finality | Probabilistic; more confirmations lower the risk but never remove it | Decided |
 
-The lab chain implements every row except the separate execution limit (**Built**).
+The lab chain implements every row except the separate execution limit (**Built**). Section 3.6 lists where the networked node differs.
 
-A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A block containing one invalid transaction is invalid, so nobody pays for a failed transaction and no half-applied state exists.
+A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
 
 ### 3.2 Why RandomX
 
@@ -152,7 +152,7 @@ RandomX is designed around what general-purpose processors do well. Miners can u
 
 ### 3.3 Difficulty
 
-ASERT sets each target from how far the chain is ahead of or behind schedule since genesis, using integer arithmetic only [[4]](#references). At the 12-hour candidate setting, falling 12 hours behind makes mining twice as easy. Before a public testnet, the 6, 12, 24 and 48-hour settings are compared under sudden changes from 0.1x to 10x hash power, dishonest clocks and network splits. No difficulty rule creates blocks if everybody stops mining.
+ASERT sets each target from how far the chain is ahead of or behind schedule since its start, using integer arithmetic only [[4]](#references). At the 12-hour candidate setting, falling 12 hours behind makes mining twice as easy. Before a public testnet, the 6, 12, 24 and 48-hour settings are compared under sudden changes from 0.1x to 10x hash power, dishonest clocks and network splits. No difficulty rule creates blocks if everybody stops mining.
 
 ### 3.4 Who does what
 
@@ -167,6 +167,19 @@ Anyone in the world can do any of these without identity papers, membership or a
 Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. A 250-byte transaction gives roughly 35 transactions a second by size alone. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
 
 Adaptive block sizes, payment channels and rollups are **Later**, and only if sustained demand justifies them.
+
+### 3.6 Lab chain and networked node
+
+The networked node is being built on the Polkadot SDK and differs from the lab chain in four places. The node column is **Proposed** for a public network.
+
+| Rule | Lab chain | Networked node |
+|---|---|---|
+| Block time, lower limit | Later than the median of the previous 11 blocks | Later than its parent |
+| Difficulty measured from | Genesis | Block 1, so no launch date is built in |
+| Exact tie in work | Lower block id | Lower proof-of-work hash |
+| Transaction that fails | Makes its block invalid; no fee is paid | Its changes are undone; the fee is still paid |
+
+Neither chain has a finality vote. Both allow a block's time to be at most 600 seconds ahead of the checking node's clock.
 
 ## 4. Monetary policy
 
@@ -276,7 +289,7 @@ Trading goods tokens for JMC or for each other uses swap offers that complete in
 ## 6. Accounts, transactions and fees
 
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
-- **Signatures.** The lab chain uses Ed25519 (**Built**). The final choice between Ed25519, sr25519 and secp256k1 is open question C. It affects hardware wallets, Ethereum tools and future swap services.
+- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now, and the wallet's default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
 - **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node also charges for execution and storage once those costs are measured (**Proposed**). Nothing is burned.
 
@@ -300,12 +313,12 @@ General-purpose smart contracts are **Later**. A coin and goods tokens do not ne
 
 Using the Polkadot SDK does not make JamaicaCHAIN part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[15]](#references). All three are removed and replaced with proof of work [[16]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
 
-The lab chain and the networked node run the same transactions and must end with the same balances. Tests cover these properties:
+Given the same successful transactions, the lab chain and the networked node must end with the same balances. Tests cover these properties:
 
 - New JMC equals the schedule exactly, and nothing else creates any.
 - All balances, unspendable rewards and locked JMC add up to the coins issued.
 - Each goods token is redeemed or refunded at most once.
-- A failed transaction changes nothing, and a reorganisation undoes everything it should.
+- A failed transaction changes nothing except, on the networked node, the fee. A reorganisation undoes everything it should.
 - Replayed, wrong-network and unauthorised transactions fail.
 
 No new cryptography is invented here. Dependencies are pinned, and public releases are reproducible, with checksums.
@@ -535,7 +548,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 |---|---|---|
 | A | Finite supply, or a small permanent reward to pay for security? | Public testnet |
 | B | Difficulty half-life: 6, 12, 24 or 48 hours? | Public testnet |
-| C | Signature type: Ed25519, sr25519 or secp256k1? | Networked node |
+| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | JamWallet |
 | D | Starting difficulty | Public testnet |
 | E | JMC floats, so a listing's price can drift from what the food costs. Is a short expiry enough for sellers? | Seller app |
 | F | The final name for goods tokens | Seller app |

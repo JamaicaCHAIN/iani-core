@@ -52,7 +52,7 @@ cargo run --release --locked -p jamaica-lab -- demo
 
 - `crates/rules` stays pure: no clock, network, files, randomness, floating point or signature checks. It must build without `std`.
 - Amounts are integers in atomic units (1 JMC = 100,000,000). Use checked arithmetic wherever input could overflow.
-- Check everything before changing any state. A failed transaction changes nothing.
+- Check everything before changing any state. A failed transaction leaves no half-applied change.
 - Block rewards are the only way JMC is created. Never add a mint, pause, seizure or administrator call.
 - Don't invent cryptography.
 - Coin schedule and difficulty exist twice on purpose. Change both, write the Python from the whitepaper instead of copying the Rust, and regenerate `vectors/`.
