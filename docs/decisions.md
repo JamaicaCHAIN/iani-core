@@ -16,12 +16,12 @@ Each one can still change before a public network exists. After that, changing a
 | 6 | An invalid transaction makes its block invalid. | Nobody pays for failed transactions, and there are no half-applied states. The networked node differs: it charges the fee for a failed call and undoes the rest, because the SDK has no other way to stop free spam. |
 | 7 | Exact ties in work go to the lower block id. | Nodes that saw the two blocks in a different order still agree. The node compares the hash of the proof of work, which it knows sooner. |
 | 8 | No admin key, pause, or mint call exists. | The network has to outlive the people who started it. |
-| 9 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
-| 10 | Difficulty is measured from block 1, not from a launch date in the genesis file. | A late launch does not make the first blocks free. |
-| 11 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
-| 12 | JMC floats. It is not pegged to the Jamaican dollar. | A peg needs a reserve and someone in charge of it. |
-| 13 | Goods tokens are built before the Midnight integration. | They are the reason people would come. |
-| 14 | `WHITEPAPER.md` is the source of truth. Older designs are in `docs/history/`. | One place to look, for people and for coding agents. |
+| 9 | JMC floats. It is not pegged to the Jamaican dollar. | A peg needs a reserve and someone in charge of it. |
+| 10 | Goods tokens are built before the Midnight integration. | They are the reason people would come. |
+| 11 | `WHITEPAPER.md` is the source of truth. Older designs are in `docs/history/`. | One place to look, for people and for coding agents. |
+| 12 | A block's time only has to be later than its parent's, and at most 10 minutes ahead of the checker's clock. | Simple, and home computers drift. |
+| 13 | Difficulty is measured from block 1, not from a launch date in the genesis file. | A late launch does not make the first blocks free. |
+| 14 | There is no finality vote. More blocks on top means safer. | A vote needs a fixed set of voters, which this network does not have. |
 
 ## Open
 
