@@ -1,0 +1,9 @@
+{
+  "name": "JamWallet",
+  "short_name": "JamWallet",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef3ee",
+  "theme_color": "#0b3d26",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

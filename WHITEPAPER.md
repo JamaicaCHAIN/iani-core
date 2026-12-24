@@ -295,8 +295,8 @@ Trading goods tokens for JMC or for each other uses swap offers that complete in
 ## 6. Accounts, transactions and fees
 
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
-- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now, and the wallet's default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
-- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. How to close this gap is open question J.
+- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. JamWallet uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
+- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. JamWallet always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
 
 ### Sponsored fees
@@ -333,14 +333,14 @@ No new cryptography is invented here. Dependencies are pinned, and public releas
 
 ### 8.1 JamWallet
 
-JamWallet is a phone-first, self-custodial wallet (**Proposed**, milestone 3).
+JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). App sign-in and fingerprint unlock are still **Proposed**.
 
 - Keys are made and kept on the device, with backup and restore. No server receives them.
 - It shows JMC and goods tokens, with each token's seller, expiry and locked JMC.
-- The holder presents a token by QR code, and the seller confirms.
+- The holder presents a token by QR code, and the seller confirms. The code carries a signature that is good for two minutes, so the seller can tell the person who placed the order from someone who only knows its number.
 - Every approval shows the network, action, amount, recipient, fee and who pays it, in plain words.
 - Payments show as pending, included or confirmed. An unconfirmed payment is never shown as final, though a seller may choose to accept the risk on a small sale.
-- Users can switch to another node or run their own.
+- Users can switch to another node or run their own. The wallet believes what its node says about listings and balances, so the choice of node matters (open question K).
 
 Signing in to an app with JamWallet proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
 
@@ -579,6 +579,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 | H | How a sponsor's approval is limited, and what happens if it runs out | JamWallet |
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
 | J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | JamWallet |
+| K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 
 Answers are recorded in [docs/decisions.md](docs/decisions.md) and then written into this paper.
 

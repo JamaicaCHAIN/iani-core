@@ -53,3 +53,5 @@ SKIP_WASM_BUILD=1 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo build --release --locked -p jamaica-node
 cargo test --release --locked -p jamaica-runtime -p jamaica-node
 ```
+
+The wallet's checks are in [JamWallet](jamwallet.md#checks).
