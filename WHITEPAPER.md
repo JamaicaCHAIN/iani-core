@@ -189,9 +189,10 @@ Three convictions decide what is taken:
 
 ##### Stellar (2014)
 
-- **The idea:** money should be able to reach someone before they are ready for it.
-- **What IANI takes:** gifts locked on the network until they are claimed. The sponsor sets who may claim and by when, and whatever is left returns to them (*planned*).
-- **Why:** a meal can be given to someone who has never held a coin, and a promise can be kept without a company holding the money.
+- **The idea:** sending money to another part of the world should be as easy as sending a message. Regions such as Africa have often paid the most and waited the longest to move small amounts across a border. Stellar was made to connect them, and payment companies there use it today.
+- **What IANI takes:** a payment that ignores borders. The network does not know or ask which country either person is in, so a payment from the Caribbean to West Africa works like one across the street, with the same rules and the same way of working out the fee. A person could also pay with one thing and have the other side receive another, with the network finding the route (*planned*).
+- **Also from Stellar:** gifts locked on the network until they are claimed. The sponsor sets who may claim and by when, and whatever is left returns to them (*planned*).
+- **Why:** families, artists and small traders are spread across the world. Their money should reach each other directly, even when the receiver has never held a coin before.
 - **What it leaves out:** a supply created at the start, and choosing which validators to trust.
 
 ##### TRON (2018)
@@ -410,6 +411,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 ### 3.4 Payments and Financial Inclusion
 
 - Direct payments from one person to another, with nobody in between
+- The same payment within a town or between continents, with no added charge for crossing a border
 - Private payments by default, for everyone
 - No account to open and no minimum balance to keep
 - Fees that a sponsor can pay, so a free meal token would cost its holder nothing to use (*planned*)

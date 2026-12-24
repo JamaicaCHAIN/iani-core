@@ -702,6 +702,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 
 - **Claimable balances** (**Proposed**). A sponsor locks funds, the recipient claims them, and unclaimed funds return [[11]](#references). This is the model for airdrops in section 13.
 - **Anchors** (**Proposed**). Independent businesses connect cash to the network through common interfaces for discovery, sign-in, identity checks, cross-border payment and quotes [[12]](#references). JamAnchors would follow this pattern.
+- **Payments between regions.** Stellar is used to move money across borders, including into Africa [[72]](#references). An IANI payment has no notion of a border. Turning it into local money at either end still needs someone there who will trade (section 9).
 - **Path payments.** A customer pays in one asset and a seller receives another, using offers along the way [[53]](#references).
 - **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to IANI, and a wallet must show them.
 - **Different here:** no supply created at launch, and no trusted validator lists.
@@ -817,3 +818,4 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 69. [Zcash Shielded Assets, status](https://zechub.wiki/zcash-tech/zcash-shielded-assets)
 70. [Building on Midnight with Compact](https://midnight.network/blog/Developer-Experience)
 71. [Midnight.js](https://docs.midnight.network/sdks/official/midnight-js)
+72. [Flutterwave, Europe to Africa payments on Stellar](https://stellar.org/press/flutterwave-enables-new-europe-africa-payment-corridors-via-stellar)
