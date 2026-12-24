@@ -86,7 +86,7 @@ pub fn new_partial(
         import_queue,
         keystore_container,
         select_chain,
-        transaction_pool: transaction_pool.into(),
+        transaction_pool,
         other: (Box::new(block_import), pow),
     })
 }
