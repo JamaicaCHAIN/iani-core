@@ -162,6 +162,8 @@ The rest of this section says what each network does, and what IANI adapts from 
 
 Bitcoin is digital money with no company behind it. Miners compete to solve a puzzle about every ten minutes. The winner adds a block of payments to a public ledger and is paid in new bitcoin. Every node checks every block for itself and follows the chain with the most work. The reward halves every 210,000 blocks, so there will never be more than 21 million. Since 2017 it has measured blocks by weight: signatures, which are only needed to check a payment, count for a quarter of what other data does. It proved that strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
 
+**The idea:** trust can come from proof instead of permission. Strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
+
 IANI adapts:
 
 - Open mining, where the chain with the most total work wins
@@ -170,6 +172,9 @@ IANI adapts:
 - A 100-block wait before mined coins can be spent
 - Block weight, where the proofs and signatures count for a quarter of other data
 - Changes proposed and argued in public
+- Restraint about upgrades, and capacity counted by cost instead of bytes alone
+
+**Why:** nobody can print, freeze or confiscate money when nobody is in charge of it.
 
 Bitcoin's own puzzle now needs specialised machines, so IANI uses a different one.
 
@@ -177,12 +182,20 @@ Bitcoin's own puzzle now needs specialised machines, so IANI uses a different on
 
 Monero is private digital cash. Every payment hides three things. One-time addresses hide who received it. Ring signatures mix the real sender with 15 decoys. The amount is encrypted, with a proof that nothing was created. Privacy is on for everyone, so using it makes nobody stand out. Its mining algorithm, RandomX, runs small random programs that suit an ordinary processor, and a block arrives about every two minutes.
 
+**The idea:** a network belongs to the people who can afford to run it. If only factories can mine, only factories decide.
+
 IANI adapts:
 
 - RandomX, so that a laptop can mine
 - The two-minute block
 - Privacy for every payment, with no public option
 - Shared mining without a pool operator
+- A RandomX key that changes every 2,048 blocks
+- The small permanent reward, as one possible answer to how miners are paid in the far future
+
+**On privacy:** privacy belongs to everyone or it protects no one. If there were a public option, the few people who chose the private one would stand out.
+
+**Why:** a laptop should be able to earn IANI, so that the first way to get the coin is to take part.
 
 Instead of ring signatures, IANI hides the sender among every private coin on the network, not a group of 16.
 
@@ -190,11 +203,15 @@ Instead of ring signatures, IANI hides the sender among every private coin on th
 
 Zcash brought zero-knowledge proofs to money. Its shielded payments are encrypted, and a short proof shows that the sender had the coins, had not spent them before and created none. Nodes can check the proof without seeing who paid, who was paid or how much. Zcash also offers public addresses, so privacy there is a choice. Its mining rewards started near zero and grew over the first weeks, and part of the early rewards went to its founders.
 
+**The idea:** a fair launch is about time as well as rules. The first days of a network are when it is easiest to mine and fewest people have heard of it.
+
 IANI adapts:
 
 - Shielded coins and proofs as the way every payment works
 - Viewing keys, which let someone show their own payments to a person they choose
 - The slow start: the reward climbs evenly to 250 IANI over the first 43,200 blocks, about 60 days
+
+**Why:** hearing about IANI a week late should not cost someone their chance. For privacy, Zcash's proofs hide the sender, receiver and amount together, need no secret setup, and have been checked by machine for flaws that would let someone create coins.
 
 IANI has no public addresses, and no founders' share.
 
@@ -202,11 +219,16 @@ IANI has no public addresses, and no founders' share.
 
 Bitcoin Cash split from Bitcoin on August 1, 2017, after a long argument about how to handle more payments. It chose larger blocks, to keep everyday payments cheap on the main chain. In 2020 it adopted ASERT, a formula that sets each block's difficulty from how far the chain is ahead of or behind its schedule. In 2024 it let its block limit adjust to demand.
 
+**The idea:** a network should stay steady even when its miners do not.
+
 IANI adapts:
 
 - ASERT, with a 12-hour half-life, so blocks stay steady when miners come and go
 - The lesson of the split: people must be free to disagree and leave
 - Block size that follows demand, as a research subject
+- Whole-number arithmetic, so every computer gets the same answer
+
+**Why:** a young network can lose half its miners overnight. Blocks should recover quickly, without anyone stepping in.
 
 IANI limits its blocks by weight, so that household computers can keep up.
 
@@ -215,6 +237,8 @@ IANI limits its blocks by weight, so that household computers can keep up.
 ##### Ethereum (2015)
 
 Ethereum is a shared computer. Anyone can put a program on it, called a smart contract, and every node runs it the same way. Common standards came out of it: ERC-20 for tokens that are all alike, and ERC-721 for one-of-a-kind items, or NFTs. Because of them, any wallet or market can handle any token. Rollups settle many payments on it at once. Ethereum used proof of work until September 2022, when it moved to proof of stake, and it burns part of every fee.
+
+**The idea:** a ledger can hold agreements as well as money, and common standards let strangers' software work together.
 
 IANI adapts:
 
@@ -225,18 +249,28 @@ IANI adapts:
 - Price limits and deadlines on trades, because whoever builds a block can choose the order of the trades in it
 - Standard wallet connections, so one wallet can use apps on several networks while each account stays separate
 - Smart contracts that developers can write with Ethereum's familiar tools, and rollups, if people need them
+- Counters and expiry dates on approvals, so an old one cannot be used again
+
+**Why:** a shared format lets a small seller appear everywhere without asking each app.
 
 When a contract failed in 2016, Ethereum changed its history to repair it, and the network split. IANI does not rewrite its history to rescue an application.
+
+**What it leaves out:** proof of stake, and burning fees.
 
 ##### Cardano (2017)
 
 Cardano is a proof-of-stake network built from published, peer-reviewed research. Its core is written in Haskell, a language suited to checking that a program does what its mathematics says. It records money as separate unspent pieces instead of account balances, and it moves from one set of rules to the next through planned, rehearsed transitions.
+
+**The idea:** software that holds people's money should be argued for in writing and checked like a proof.
 
 IANI adapts:
 
 - Reasons written down next to every decision
 - Money rules written twice, independently, and required to agree exactly
 - Upgrades that are rehearsed before they are used
+- Money rules checked against independent models
+
+**Why:** a mistake in money rules cannot be quietly undone once people rely on them.
 
 IANI has no stake pools.
 
@@ -244,11 +278,16 @@ IANI has no stake pools.
 
 Polkadot connects many blockchains. A central relay chain, secured by staked coins, protects the chains attached to it and lets them exchange messages. To make building those chains easier, it offers an open toolkit in Rust, with networking, storage, a transaction queue and modules that fit together. The toolkit can also build a chain that stands alone.
 
+**The idea:** a new chain should be free to make its own rules without rebuilding everything beneath them.
+
 IANI adapts:
 
 - The toolkit, for its networking, storage and module system
 - Separate modules for mining rewards and goods tokens, each tested by itself
 - A common format for messages between chains
+- Versioned upgrades with checks, which node operators still choose for themselves
+
+**Why:** proven parts leave more care for the parts that are new.
 
 IANI stands alone. It does not use Polkadot's shared security, coin, validators or voting by coins held.
 
@@ -258,16 +297,23 @@ IANI stands alone. It does not use Polkadot's shared security, coin, validators 
 
 The XRP Ledger settles payments in seconds and has an exchange built into it. People can trade any asset issued there through order books and shared pools. When two assets rarely trade with each other, the ledger can route the trade through its own coin, XRP, if that is cheaper. Agreement comes from lists of validators that each participant trusts, not from mining, and all XRP was created at the start.
 
+**The idea:** one coin in the middle can connect many things that would never trade directly.
+
 IANI adapts:
 
 - The coin as a bridge between goods: a jerk chicken token swapped for an apple token through IANI, when that route is cheaper
 - Order books and shared pools working together, with the full cost shown before anyone agrees to a trade
+- Routes that are never forced through IANI
+
+**Why:** it gives the coin a job, and small goods a market.
 
 IANI has open mining, and no coins existed before it.
 
 ##### Stellar (2014)
 
 Stellar was made to move money across borders. Independent businesses called anchors connect it to local money. For example, someone in Europe can pay in euros, and the person in Nigeria or Kenya can receive naira or shillings, with Stellar carrying the value between them in seconds for a tiny fee. Its path payments let the sender pay in one currency while the receiver gets another. Its claimable balances let money wait for someone who has not opened an account yet. Payment companies use it to reach regions such as Africa, where sending small amounts has long been slow and expensive.
+
+**The idea:** money should be able to reach someone before they are ready for it.
 
 IANI adapts:
 
@@ -276,6 +322,9 @@ IANI adapts:
 - Anchors: independent local businesses that trade IANI for local money at each end, with no power over the network
 - One common way for anchors to quote a price, so the sender sees the full cost and what arrives before agreeing
 - Gifts that wait to be claimed, and return to the sponsor if they are not
+- Controls that an issuer can place only on its own asset, never on IANI, and that a wallet must show
+
+**Why:** a meal can be given to someone who has never held a coin, and a promise can be kept without a company holding the money.
 
 Stellar created its whole supply at the start and relies on validators that participants choose to trust. IANI does neither.
 
@@ -283,16 +332,23 @@ Stellar created its whole supply at the start and relies on validators that part
 
 TRON carries a very large share of the world's everyday stablecoin payments. Its TRC-20 tokens follow one familiar format. Instead of a plain fee, each action uses bandwidth and energy, which people get by locking up coins, and an app can cover them for its users. Twenty-seven elected representatives produce its blocks.
 
+**The idea:** most people want to send something and be done. The chain should stay out of the way.
+
 IANI adapts:
 
 - Plain, familiar token payments
 - Businesses that can cover their customers' fees
+- Predictable costs
+
+**Why:** a customer at a counter should not have to think about fees.
 
 IANI has no elected block producers, and nobody locks up coins to earn cheaper use.
 
 ##### Sui (2023)
 
 Sui treats everything on the ledger as an object with its own identity, owner and history, much like a thing in the real world. One transaction can string many steps together, and either all of them happen or none do. An app can pay a user's fees, and a person can sign in with an account they already have. Transactions that do not touch the same objects run side by side.
+
+**The idea:** digital things should behave like things. Each has an owner and a history, and can be handed over.
 
 IANI adapts:
 
@@ -302,14 +358,21 @@ IANI adapts:
 - Easy sign-in, without making any one company's login necessary
 - Clearing away offers that have ended, so the ledger does not grow forever
 - Running unrelated transactions side by side, as a research subject
+- Paying for what stays stored
+
+**Why:** paying and receiving should be one step, with no moment when one side has everything.
 
 Sui agrees by stake. IANI agrees by work.
+
+**What it leaves out:** consensus by stake, and its contract language.
 
 **The edges: growing, connecting and keeping private**
 
 ##### Avalanche (2020)
 
 Avalanche is a network of networks. A game, a company or an institution can run its own chain on it, with its own rules and validators, and still connect to the others. Its validators agree quickly by repeatedly asking small random groups of each other what they have seen.
+
+**The idea:** one chain does not have to do every job.
 
 IANI adapts:
 
@@ -321,18 +384,25 @@ Proof of work is only as strong as the miners behind it. Splitting a young commu
 
 Polygon runs a low-cost network that works with Ethereum's apps and tools, and is widely used for payments. It also builds Agglayer, which links separate chains together. Agglayer keeps an account for each chain, so one that fails cannot take out more than was put into it.
 
+**The idea:** connect to other chains, but assume that one of them will fail.
+
 IANI adapts:
 
 - A hard limit on any bridge, so a failure somewhere else does not become a loss here
 - One simple payment flow for a shop, whatever happens behind it
 - Wallet access to the apps and stablecoins already there
 - A way out of every connection, because networks do close. Polygon shut down one of its own in July 2026
+- Payment providers that are each named, so people know who they are relying on
+
+**Why:** a failure somewhere else should not become a loss here.
 
 IANI does not need Polygon's coin, and does not settle on another chain.
 
 ##### Midnight (2026)
 
 Midnight is a platform for private apps, and a base for a decentralized web. On most of the internet, an app's owner holds everyone's data and can shut anyone out. On Midnight, an app's rules run on a shared network, while private data stays on each person's own device. The app receives a proof that a rule was met, not the data behind it. Developers write these apps in Compact, a language based on TypeScript, which many web developers already know. Compact makes them declare anything that becomes public.
+
+**The idea:** the internet can be rebuilt so that people own their part of it.
 
 IANI adapts:
 
@@ -342,6 +412,10 @@ IANI adapts:
 - Private agreements, where payment is released when agreed terms are met and the terms stay between the two sides
 - The rule that an app must say openly what it makes public
 - Apps that feel familiar, so nobody has to understand the chain to use it
+- Privacy as choosing what to show
+- Fees kept apart from the coin people hold, which IANI does with sponsors instead of a second token
+
+**Why:** money is only one part of a free internet. IANI keeps its own chain small and simple, so that it stays easy to mine and check, and apps can grow beside it on a network made for them.
 
 This keeps IANI's own chain small and easy to mine, while apps grow beside it on a network made for them. Midnight has its own fees and approved block producers. IANI uses neither, and keeps working without it.
 
@@ -994,7 +1068,7 @@ struct ContractSpecifications {
 ### 8.2 Research Areas
 
 - **Scaling solutions:** optimistic rollups, zero-knowledge proofs, adaptive block size, parallel processing
-- **Privacy enhancements:** confidential transactions, zero-knowledge identity, private smart contracts, hiding how goods tokens move, smaller and faster proofs
+- **Privacy enhancements:** ring signatures, confidential transactions, zero-knowledge identity, private smart contracts, hiding how goods tokens move, smaller and faster proofs
 - **Contracts:** smart contracts, if people need them
 - **Preservation:** keeping cultural works available for the long term
 
