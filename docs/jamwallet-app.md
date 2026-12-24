@@ -20,15 +20,34 @@ npm ci
 npx expo run:android
 ```
 
-The first build takes several minutes. On Windows, keep the repository in a short path or [allow long paths](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation), because the native build makes long file names.
+The first build takes several minutes.
+
+On Windows that last command fails, because the build makes file names longer than Windows allows. Use this instead, from Git Bash:
+
+```sh
+cd mobile
+npm ci
+bash tools/build-windows.sh
+```
 
 In the simulator the app finds the computer at `10.0.2.2:8080`. Anywhere else, set the node under **Settings**, or build with `EXPO_PUBLIC_NODE_URL`.
+
+## Finding your way around
+
+- **Home** has your balance, then JMC and each goods token you hold, with **Send** and **Receive** below.
+- **Markets** lists what sellers offer. Hot markets are the ones people have bought most from. Prices are in JMC, which has no outside price, so nothing is shown in dollars and no price moves.
+- **Counter** is for selling: scan a customer's code, answer orders and list goods.
+- **Activity** is what this phone has sent.
+- The menu button beside the bar reaches everything else.
+
+The layout follows wallets people already know, such as Phantom.
 
 ## How it differs from the web page
 
 - The encrypted 12 words are kept in the phone's own key storage, so they are locked by the phone as well as by your password.
 - Screenshots are blocked while the 12 words show.
 - The logo covers the app when you leave it, so balances don't show in the app switcher.
+- Markets has a search, a list of sellers and favourites. Favourites stay on the phone.
 - Links that start with `jamwallet://` open a screen. They can never sign anything.
 
 ## Not there yet
@@ -36,6 +55,7 @@ In the simulator the app finds the computer at `10.0.2.2:8080`. Anywhere else, s
 - **Ask Jam** shows a fixed set of answers. No AI service is connected.
 - **Profile pictures** can be a goods token you hold. The chain has no NFTs.
 - Fingerprint unlock.
+- Tokens other than JMC and goods. The chain has no other kind.
 
 ## Checks
 

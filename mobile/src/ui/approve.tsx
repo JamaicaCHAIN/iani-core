@@ -1,18 +1,17 @@
 // The one place anything gets signed. It always names the network, the action,
 // the amounts, the fee and who pays it.
 
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, type Href } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatJmc } from '@wallet/amount';
 import type { Ask } from '@wallet/asks';
 import { explain, quoteFee, send, set } from '@wallet/session';
 import { networkName } from '@wallet/words';
 import { useWallet } from '@/wallet';
 import { Button, Facts, Notice, Text } from './parts';
-import { color } from './theme';
+import { Sheet } from './sheet';
 
 const TABS = ['/', '/counter'];
 
@@ -25,13 +24,12 @@ function open(path: string) {
 
 export function Approve({ ask }: { ask: Ask }) {
   const { network, snapshot } = useWallet();
-  const inset = useSafeAreaInsets();
   const [fee, setFee] = useState<bigint | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const close = () => {
+  const close = useCallback(() => {
     if (!busy) set({ ask: null });
-  };
+  }, [busy]);
 
   useEffect(() => {
     let gone = false;
@@ -66,60 +64,33 @@ export function Approve({ ask }: { ask: Ask }) {
   };
 
   return (
-    <Modal transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
-      <View style={styles.room}>
-        <Pressable style={styles.shade} onPress={close} accessibilityLabel="Cancel" />
-        <View style={[styles.sheet, { paddingBottom: inset.bottom + 20 }]}>
-          <View style={styles.grip} />
-          <Text kind="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
-            {ask.title}
-          </Text>
-          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
-            <Facts
-              rows={[
-                ...ask.rows,
-                ['Fee, paid by you', fee === null ? '…' : formatJmc(fee)],
-                ['Network', network ? networkName(network) : '…'],
-              ]}
-            />
-            {ask.note && <Notice tone="warn">{ask.note}</Notice>}
-            {(error || short) !== '' && <Notice tone="bad">{error || short}</Notice>}
-          </ScrollView>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Button kind="second" label="Cancel" disabled={busy} onPress={close} />
-            </View>
-            <View style={{ flex: 1.6 }}>
-              <Button
-                label={busy ? 'Sending…' : ask.button}
-                disabled={busy || fee === null || !!short}
-                onPress={() => void approve()}
-              />
-            </View>
-          </View>
+    <Sheet close={close} closeLabel="Cancel">
+      <Text kind="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
+        {ask.title}
+      </Text>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
+        <Facts
+          rows={[
+            ...ask.rows,
+            ['Fee, paid by you', fee === null ? '…' : formatJmc(fee)],
+            ['Network', network ? networkName(network) : '…'],
+          ]}
+        />
+        {ask.note && <Notice tone="warn">{ask.note}</Notice>}
+        {(error || short) !== '' && <Notice tone="bad">{error || short}</Notice>}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Button kind="second" label="Cancel" disabled={busy} onPress={close} />
+        </View>
+        <View style={{ flex: 1.6 }}>
+          <Button
+            label={busy ? 'Sending…' : ask.button}
+            disabled={busy || fee === null || !!short}
+            onPress={() => void approve()}
+          />
         </View>
       </View>
-    </Modal>
+    </Sheet>
   );
 }
-
-const styles = StyleSheet.create({
-  room: { flex: 1, justifyContent: 'flex-end' },
-  shade: { ...StyleSheet.absoluteFill, backgroundColor: '#000000aa' },
-  sheet: {
-    maxHeight: '88%',
-    backgroundColor: color.ground,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    gap: 16,
-  },
-  grip: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: color.line,
-  },
-});

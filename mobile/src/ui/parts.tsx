@@ -15,7 +15,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import encodeQR from 'qr';
 import { formatJmc } from '@wallet/amount';
 import { lockedPerUnit, type Listing } from '@wallet/chain/node';
@@ -23,7 +23,7 @@ import type { Link } from '@wallet/links';
 import { refresh } from '@wallet/session';
 import { expiry, who } from '@wallet/words';
 import { textOf } from '@/codes';
-import { color, radius } from './theme';
+import { BAR, color, radius } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -38,6 +38,8 @@ export function Button(props: {
   onPress: () => void;
   kind?: 'main' | 'second' | 'plain' | 'danger';
   disabled?: boolean;
+  /** Share a row's width evenly. */
+  wide?: boolean;
 }) {
   const { kind = 'main', disabled } = props;
   return (
@@ -49,6 +51,7 @@ export function Button(props: {
       style={({ pressed }) => [
         styles.button,
         styles[`${kind}Button`],
+        props.wide && { flex: 1 },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
@@ -58,25 +61,14 @@ export function Button(props: {
   );
 }
 
-/** Square buttons under the balance. */
-export function Action(props: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={props.label}
-      onPress={props.onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-    >
-      <Ionicons name={props.icon} size={24} color={color.gold} />
-      <Plain style={styles.actionText}>{props.label}</Plain>
-    </Pressable>
-  );
-}
-
 export function Screen(props: {
   title?: string;
   back?: boolean;
   pull?: boolean;
+  /** Sits opposite the title. */
+  corner?: ReactNode;
+  /** Buttons that float above the bar. */
+  dock?: ReactNode;
   children: ReactNode;
 }) {
   const inset = useSafeAreaInsets();
@@ -85,12 +77,13 @@ export function Screen(props: {
     setPulling(true);
     void refresh().finally(() => setPulling(false));
   };
-  return (
+  const bottom = inset.bottom + (props.pull ? BAR + 20 : 32);
+  const page = (
     <ScrollView
       style={styles.ground}
       contentContainerStyle={{
         paddingTop: inset.top + 12,
-        paddingBottom: inset.bottom + (props.pull ? 104 : 32),
+        paddingBottom: bottom + (props.dock ? 72 : 0),
         paddingHorizontal: 20,
         gap: 16,
       }}
@@ -117,10 +110,29 @@ export function Screen(props: {
           <Text kind="title" accessibilityRole="header" style={{ flex: 1 }}>
             {props.title}
           </Text>
+          {props.corner}
         </View>
       )}
       {props.children}
     </ScrollView>
+  );
+  if (!props.dock) return page;
+  return (
+    <View style={styles.ground}>
+      {page}
+      <View pointerEvents="none" style={[styles.fade, { height: bottom + 90 }]}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color.ground} stopOpacity={0} />
+              <Stop offset="0.5" stopColor={color.ground} stopOpacity={0.94} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#fade)" />
+        </Svg>
+      </View>
+      <View style={[styles.dock, { bottom: bottom - 2 }]}>{props.dock}</View>
+    </View>
   );
 }
 
@@ -210,6 +222,8 @@ export function Row(props: {
   side?: string;
   sideDetail?: string;
   icon: ReactNode;
+  /** Without the card around it. */
+  flat?: boolean;
   onPress?: () => void;
 }) {
   return (
@@ -217,7 +231,7 @@ export function Row(props: {
       accessibilityRole={props.onPress ? 'button' : undefined}
       disabled={!props.onPress}
       onPress={props.onPress}
-      style={({ pressed }) => [styles.card, styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [!props.flat && styles.card, styles.row, pressed && styles.pressed]}
     >
       {props.icon}
       <View style={{ flex: 1, gap: 2 }}>
@@ -225,7 +239,7 @@ export function Row(props: {
           {props.title}
         </Text>
         {props.detail && (
-          <Text kind="soft" numberOfLines={2}>
+          <Text kind="soft" numberOfLines={props.flat ? 1 : 2}>
             {props.detail}
           </Text>
         )}
@@ -354,11 +368,11 @@ const styles = StyleSheet.create({
   ground: { flex: 1, backgroundColor: color.ground },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   body: { color: color.ink, fontSize: 16, lineHeight: 23 },
-  title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
-  heading: { fontSize: 18, fontWeight: '700' },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '800' },
+  heading: { fontSize: 23, lineHeight: 30, fontWeight: '800', marginTop: 8 },
   label: { fontSize: 13, lineHeight: 18, color: color.soft },
   soft: { fontSize: 14, lineHeight: 19, color: color.soft },
-  strong: { fontWeight: '600' },
+  strong: { fontSize: 17, fontWeight: '700' },
   code: { fontFamily: 'monospace', fontSize: 14 },
   button: {
     minHeight: 54,
@@ -378,17 +392,15 @@ const styles = StyleSheet.create({
   dangerButtonText: { color: '#2a0b06' },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
-  action: {
-    flex: 1,
-    height: 76,
-    borderRadius: radius.card,
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  dock: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', gap: 12 },
+  card: {
     backgroundColor: color.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: color.raised,
+    padding: 16,
   },
-  actionText: { color: color.ink, fontSize: 13, fontWeight: '600' },
-  card: { backgroundColor: color.card, borderRadius: radius.card, padding: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   round: {
     width: 42,

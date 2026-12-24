@@ -1,13 +1,13 @@
-// The bar over the home screen: profile, assistant and bell.
+// The top of the home screen: who you are, then assistant, scan and bell.
 
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { find } from '@wallet/words';
+import { router, type Href } from 'expo-router';
+import { find, short } from '@wallet/words';
 import { newsFor } from '@/news';
 import { useProfile } from '@/profile';
-import { useLive, useWallet } from '@/wallet';
-import { Text, TicketBadge } from './parts';
+import { useWallet, type Live, useLive } from '@/wallet';
+import { Text, TicketBadge, type IconName } from './parts';
 import { color } from './theme';
 
 /** The chosen token if it is still held, else initials, else a plain figure. */
@@ -30,63 +30,96 @@ export function Avatar({ size = 40 }: { size?: number }) {
   );
 }
 
-export function Top() {
-  const live = useLive();
+export function RoundButton(props: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  tint?: string;
+  dot?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      onPress={props.onPress}
+      style={({ pressed }) => [styles.round, pressed && { opacity: 0.7 }]}
+    >
+      <Ionicons name={props.icon} size={22} color={props.tint ?? color.ink} />
+      {props.dot && <View style={styles.dot} />}
+    </Pressable>
+  );
+}
+
+const open = (screen: Href) => () => router.push(screen);
+
+export function Top({ live }: { live: Live }) {
   const { activity } = useWallet();
-  const count = live ? newsFor(live, activity).length : 0;
+  const { name } = useProfile();
+  const count = newsFor(live, activity).length;
   return (
     <View style={styles.bar}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Profile"
-        hitSlop={8}
-        onPress={() => router.push('/profile')}
+        onPress={open('/profile')}
+        style={({ pressed }) => [styles.me, pressed && { opacity: 0.7 }]}
       >
-        <Avatar />
+        <Avatar size={42} />
+        <View style={{ flexShrink: 1 }}>
+          <Text kind="strong" numberOfLines={1}>
+            {name || 'My wallet'}
+          </Text>
+          <Text kind="label" numberOfLines={1}>
+            {short(live.account.address)}
+          </Text>
+        </View>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Ask Jam"
-        onPress={() => router.push('/ask')}
-        style={({ pressed }) => [styles.ask, pressed && { opacity: 0.7 }]}
-      >
-        <Ionicons name="sparkles" size={18} color={color.gold} />
-        <Text kind="strong">Ask Jam</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={count ? `Notifications, ${count} new` : 'Notifications'}
-        hitSlop={8}
-        onPress={() => router.push('/notifications')}
-        style={styles.bell}
-      >
-        <Ionicons name="notifications-outline" size={26} color={color.ink} />
-        {count > 0 && <View style={styles.dot} />}
-      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <RoundButton icon="sparkles" label="Ask Jam" tint={color.gold} onPress={open('/ask')} />
+        <RoundButton icon="scan" label="Scan" onPress={open('/scan')} />
+        <RoundButton
+          icon="notifications-outline"
+          label={count ? `Notifications, ${count} new` : 'Notifications'}
+          dot={count > 0}
+          onPress={open('/notifications')}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  face: { backgroundColor: color.raised, alignItems: 'center', justifyContent: 'center' },
-  ask: {
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  me: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    height: 44,
-    paddingHorizontal: 18,
-    borderRadius: 22,
+    gap: 10,
+    padding: 6,
+    paddingRight: 18,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: color.line,
     backgroundColor: color.raised,
   },
-  bell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  face: { backgroundColor: color.deep, alignItems: 'center', justifyContent: 'center' },
+  round: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: color.line,
+    backgroundColor: color.raised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dot: {
     position: 'absolute',
-    top: 6,
-    right: 7,
-    width: 11,
-    height: 11,
-    borderRadius: 6,
+    top: 1,
+    right: 1,
+    width: 13,
+    height: 13,
+    borderRadius: 7,
     borderWidth: 2,
     borderColor: color.ground,
     backgroundColor: color.gold,

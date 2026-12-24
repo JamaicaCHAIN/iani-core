@@ -6,6 +6,7 @@ import type { Snapshot } from '@wallet/chain/node';
 import { read } from '@wallet/links';
 import { forgetWallet } from '@wallet/session';
 import { record } from '@wallet/words';
+import { forgetFavourites } from '@/favourites';
 import { forgetProfile } from '@/profile';
 import { Button, exact, Facts, Field, Notice } from './parts';
 
@@ -64,6 +65,7 @@ export function Forget(props: { cancel: () => void }) {
           if (router.canDismiss()) router.dismissAll();
           forgetWallet();
           forgetProfile();
+          forgetFavourites();
         }}
       />
       <Button kind="second" label="Keep it" onPress={props.cancel} />

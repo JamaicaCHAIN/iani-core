@@ -2,11 +2,14 @@
 // so balances and codes never show in the app switcher.
 
 import { useEffect, useState } from 'react';
-import { AppState, Image, Platform, StyleSheet } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
+import { Bird } from './bird';
 import { color } from './theme';
 
-const MOMENT = 900;
+const MOMENT = 1200;
+/** The same size as the still bird Android shows first, set in app.json. */
+const LOGO = 200;
 
 export function Cover() {
   const [shown, setShown] = useState(true);
@@ -35,7 +38,7 @@ export function Cover() {
   if (!shown) return null;
   return (
     <Animated.View exiting={FadeOut.duration(220)} style={styles.cover}>
-      <Image source={require('../../assets/splash.png')} style={styles.logo} />
+      <Bird size={LOGO} />
     </Animated.View>
   );
 }
@@ -48,5 +51,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logo: { width: 240, height: 240 },
 });
