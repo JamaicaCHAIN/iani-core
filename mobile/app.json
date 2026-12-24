@@ -42,11 +42,12 @@
           "root": "src/app"
         }
       ],
+      "./tools/splash-bird",
       [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
-          "imageWidth": 200,
+          "imageWidth": 174,
           "backgroundColor": "#06120c"
         }
       ],
