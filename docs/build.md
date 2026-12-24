@@ -4,7 +4,7 @@ This covers the consensus rules and the lab chain. For the networked node, see [
 
 You need:
 
-- [Rust](https://rustup.rs) 1.85 or newer
+- [Rust](https://rustup.rs) through rustup, which installs the version pinned in `rust-toolchain.toml` by itself
 - CMake
 - A C++ compiler, because RandomX is written in C++
 - Python 3, only for `tools/reference.py`
