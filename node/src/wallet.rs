@@ -116,7 +116,7 @@ impl Wallet {
     }
 
     async fn act(&self) -> Result<(), Error> {
-        let key = read_key(&std::fs::read_to_string(&self.key_file)?)?;
+        let key = read_key(&text(std::fs::read(&self.key_file)?)?)?;
         let node = Node(HttpClientBuilder::default().build(&self.rpc)?);
         let call = match &self.action {
             Action::Show => return node.show(&key.public().into()).await,
@@ -162,6 +162,19 @@ impl Wallet {
 
 fn address(text: &str) -> Result<AccountId, Error> {
     AccountId::from_ss58check(text).map_err(|_| format!("{text} is not an address").into())
+}
+
+/// Windows PowerShell's `>` writes UTF-16, or UTF-8 with a mark in front.
+fn text(bytes: Vec<u8>) -> Result<String, Error> {
+    if let Some(wide) = bytes.strip_prefix(&[0xff, 0xfe]) {
+        let units: Vec<u16> = wide
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        return Ok(String::from_utf16(&units)?);
+    }
+    let text = String::from_utf8(bytes)?;
+    Ok(text.trim_start_matches('\u{feff}').to_string())
 }
 
 /// Accepts the text `key generate` prints, or just the phrase.
@@ -428,5 +441,13 @@ mod tests {
         assert_eq!(read_key(&printed).unwrap().public(), pair.public());
         assert_eq!(read_key(&phrase).unwrap().public(), pair.public());
         assert!(read_key("nothing here").is_err());
+
+        let mut utf16 = vec![0xff, 0xfe];
+        utf16.extend(printed.encode_utf16().flat_map(u16::to_le_bytes));
+        assert_eq!(text(utf16).unwrap(), printed);
+        assert_eq!(
+            text(format!("\u{feff}{printed}").into_bytes()).unwrap(),
+            printed
+        );
     }
 }
