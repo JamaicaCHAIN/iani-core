@@ -1,0 +1,25 @@
+[package]
+name = "pallet-jamaica-goods"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+codec = { workspace = true }
+frame-support = { workspace = true }
+frame-system = { workspace = true }
+jamaica-rules = { path = "../../crates/rules", default-features = false, features = ["scale-info"] }
+scale-info = { workspace = true }
+sp-runtime = { workspace = true }
+
+[features]
+default = ["std"]
+std = [
+    "codec/std",
+    "frame-support/std",
+    "frame-system/std",
+    "jamaica-rules/std",
+    "scale-info/std",
+    "sp-runtime/std",
+]

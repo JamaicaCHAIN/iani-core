@@ -136,7 +136,7 @@ fn cheating_blocks_are_refused() {
     assert_eq!(c.accept(easy, LATER), Err(Rejected::BadTarget));
 
     let mut old = good.clone();
-    old.header.time = tip.time - 5 * 120;
+    old.header.time = tip.time;
     let old = reseal(&mut c, old);
     assert_eq!(c.accept(old, LATER), Err(Rejected::TooOld));
     assert_eq!(

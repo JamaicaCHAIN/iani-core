@@ -4,11 +4,6 @@
 
 pub mod block;
 pub mod chain;
-pub mod pow;
 pub mod wallet;
 
-/// BLAKE2b with a 32-byte output.
-pub fn blake2_256(data: &[u8]) -> [u8; 32] {
-    use blake2::{digest::consts::U32, Blake2b, Digest};
-    Blake2b::<U32>::digest(data).into()
-}
+pub use jamaica_pow::{self as pow, blake2_256};

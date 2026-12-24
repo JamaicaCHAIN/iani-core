@@ -71,10 +71,9 @@ impl Demo {
 fn demo() {
     let [kemar, tanya, cook, farmer, ann, ben] =
         ["Kemar", "Tanya", "Miss P", "Devon", "Ann", "Ben"].map(Wallet::insecure_named);
-    let spec = Spec::lab();
     let mut d = Demo {
-        time: spec.genesis_time,
-        chain: Chain::new(spec),
+        time: 1_798_000_000,
+        chain: Chain::new(Spec::lab()),
     };
 
     println!("1. Kemar and Tanya mine on ordinary CPUs. Nobody starts with any JMC.");

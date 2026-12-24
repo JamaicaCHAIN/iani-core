@@ -14,16 +14,18 @@ Sellers can issue goods tokens: claims on real things such as a plate of jerk ch
 
 Status: early development. No public network exists, and coins on any network built from this repository are worth nothing.
 
-This repository holds the whitepaper, the consensus rules and a reference chain that runs on one computer:
+This repository holds the whitepaper, the consensus rules, a reference chain that runs on one computer, and an early node that joins several computers into one test network:
 
 | Path | What it is |
 |---|---|
 | [`WHITEPAPER.md`](WHITEPAPER.md) | The design |
 | [`crates/rules`](crates/rules) | Consensus rules: coin schedule, difficulty, ledger, goods tokens |
 | [`crates/lab`](crates/lab) | One-machine reference chain: RandomX mining, signatures, fork choice |
+| [`crates/pow`](crates/pow) | RandomX hashing, shared by the lab chain and the node |
+| [`node`](node), [`runtime`](runtime), [`pallets`](pallets) | The networked node, built on the Polkadot SDK |
 | [`tools/reference.py`](tools/reference.py) | Second implementation of the coin schedule and difficulty, used to check the first |
 | [`vectors`](vectors) | Test vectors both implementations must match |
-| [`docs`](docs) | [Build guide](docs/build.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
+| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
 
 Getting started
 ---------------
@@ -34,7 +36,7 @@ With [Rust](https://rustup.rs), CMake and a C++ compiler installed:
 cargo run --release --locked -p jamaica-lab -- demo
 ```
 
-The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands.
+The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers.
 
 License
 -------
@@ -59,7 +61,7 @@ This is meant to become software that people trust with money, so testing and re
 
 ```sh
 python3 tools/reference.py --check
-cargo test --workspace --locked
+cargo test --locked
 ```
 
 New rules need tests, and bug fixes need a test that fails without the fix. Continuous integration runs these, the formatter, the linter and the demo on every pull request.

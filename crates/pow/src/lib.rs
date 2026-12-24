@@ -42,7 +42,7 @@ impl Hasher {
 
     pub fn hash(&mut self, key: &[u8; 32], input: &[u8]) -> Result<[u8; 32], RandomXError> {
         if self.algorithm == Algorithm::InsecureFast {
-            return Ok(crate::blake2_256(&[key, input].concat()));
+            return Ok(blake2_256(&[key, input].concat()));
         }
         if self.vm.as_ref().is_none_or(|(loaded, _)| loaded != key) {
             // Light mode: 256 MiB instead of 2 GiB, same result, slower.
@@ -54,4 +54,10 @@ impl Hasher {
         let out = vm.calculate_hash(input)?;
         Ok(out.try_into().expect("RandomX returns 32 bytes"))
     }
+}
+
+/// BLAKE2b with a 32-byte output.
+pub fn blake2_256(data: &[u8]) -> [u8; 32] {
+    use blake2::{digest::consts::U32, Blake2b, Digest};
+    Blake2b::<U32>::digest(data).into()
 }

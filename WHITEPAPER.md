@@ -134,7 +134,7 @@ These networks' security and economics do not carry over, and naming them does n
 | Exact tie in work | The lower hash wins, so all nodes agree | Decided |
 | Block interval | 120 seconds on average | Proposed |
 | Difficulty | ASERT, adjusted every block, 12-hour half-life | Proposed |
-| Timestamp floor | Later than the median of the previous 11 blocks | Proposed |
+| Timestamp floor | Later than the parent block | Proposed |
 | Timestamp ceiling | At most 600 seconds ahead of the checking node's clock | Proposed |
 | RandomX key | Id of an earlier block; changes every 2,048 blocks after a 64-block delay | Proposed |
 | Mining reward maturity | 100 blocks, about 200 minutes | Proposed |
@@ -142,9 +142,9 @@ These networks' security and economics do not carry over, and naming them does n
 | Empty blocks | Valid | Decided |
 | Finality | Probabilistic; more confirmations lower the risk but never remove it | Decided |
 
-The lab chain implements every row except the separate execution limit (**Built**). Section 3.6 lists where the networked node differs.
+The lab chain implements every row except the separate execution limit (**Built**). The networked node charges for execution using placeholder costs until they are measured. There is no finality vote, because a vote needs a fixed set of voters. Section 3.6 lists where the networked node differs.
 
-A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
+A block header carries the version, parent id, height, time, target, a root over the transactions, a root over the resulting ledger, the miner's account and a nonce. The RandomX hash of the header and nonce, read as a big-endian number, must not exceed the target. Every node recomputes the target, the work, the ledger and the reward for itself. A failed transaction never leaves a half-applied change behind.
 
 ### 3.2 Why RandomX
 
@@ -152,7 +152,7 @@ RandomX is designed around what general-purpose processors do well. Miners can u
 
 ### 3.3 Difficulty
 
-ASERT sets each target from how far the chain is ahead of or behind schedule since its start, using integer arithmetic only [[4]](#references). At the 12-hour candidate setting, falling 12 hours behind makes mining twice as easy. Before a public testnet, the 6, 12, 24 and 48-hour settings are compared under sudden changes from 0.1x to 10x hash power, dishonest clocks and network splits. No difficulty rule creates blocks if everybody stops mining.
+ASERT sets each target from how far the chain is ahead of or behind schedule since block 1, using integer arithmetic only [[4]](#references). At the 12-hour candidate setting, falling 12 hours behind makes mining twice as easy. Before a public testnet, the 6, 12, 24 and 48-hour settings are compared under sudden changes from 0.1x to 10x hash power, dishonest clocks and network splits. No difficulty rule creates blocks if everybody stops mining.
 
 ### 3.4 Who does what
 
@@ -170,16 +170,12 @@ Adaptive block sizes, payment channels and rollups are **Later**, and only if su
 
 ### 3.6 Lab chain and networked node
 
-The networked node is being built on the Polkadot SDK and differs from the lab chain in four places. The node column is **Proposed** for a public network.
+Both chains share the coin schedule, difficulty and goods-token rules. They differ in two places:
 
 | Rule | Lab chain | Networked node |
 |---|---|---|
-| Block time, lower limit | Later than the median of the previous 11 blocks | Later than its parent |
-| Difficulty measured from | Genesis | Block 1, so no launch date is built in |
-| Exact tie in work | Lower block id | Lower proof-of-work hash |
-| Transaction that fails | Makes its block invalid; no fee is paid | Its changes are undone; the fee is still paid |
-
-Neither chain has a finality vote. Both allow a block's time to be at most 600 seconds ahead of the checking node's clock.
+| Exact tie in work | Lower block id | Lower hash of the proof-of-work seal, which the node knows sooner |
+| Transaction that fails | Makes its block invalid; no fee is paid | Its changes are undone; the fee is still paid, which stops free spam |
 
 ## 4. Monetary policy
 
@@ -241,7 +237,7 @@ Miners are paid by new coins plus fees. Once new coins run out, only fees pay fo
 
 ## 5. Goods tokens
 
-"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain.
+"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node has it too, but it has not been tested there yet.
 
 ### 5.1 What one is
 
@@ -291,7 +287,7 @@ Trading goods tokens for JMC or for each other uses swap offers that complete in
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
 - **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now, and the wallet's default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
 - **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions.
-- **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node also charges for execution and storage once those costs are measured (**Proposed**). Nothing is burned.
+- **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
 
 ### Sponsored fees
 
@@ -307,7 +303,7 @@ General-purpose smart contracts are **Later**. A coin and goods tokens do not ne
 |---|---|---|
 | Consensus rules | One Rust crate of pure functions, with no clock, network or signature code | Built |
 | Lab chain | One-machine reference chain: RandomX mining, signatures, fork choice | Built |
-| Networked node | Standalone chain on the Polkadot SDK, using the rules crate | Decided, in progress |
+| Networked node | Standalone chain on the Polkadot SDK, using the rules crate | First version, tested with three nodes on one machine; not audited |
 | Mining library | RandomX reference implementation through a thin Rust wrapper | Built |
 | Client SDK | TypeScript first, for web and mobile | Proposed |
 

@@ -1,5 +1,7 @@
 # Build guide
 
+This covers the consensus rules and the lab chain. For the networked node, see [Run a node](running-a-node.md).
+
 You need:
 
 - [Rust](https://rustup.rs) 1.85 or newer
@@ -19,6 +21,8 @@ Then, from the repository folder:
 cargo build --release --locked
 ```
 
+This skips the node, which pulls in the whole Polkadot SDK.
+
 ## Commands
 
 ```sh
@@ -36,8 +40,15 @@ These are the checks that run on every pull request:
 ```sh
 python3 tools/reference.py --check
 cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
 cargo build -p jamaica-rules --no-default-features --locked
 cargo run --release --locked -p jamaica-lab -- demo
+```
+
+If you changed `node/`, `runtime/` or `pallets/`, also run these. They need the extra tools in [Run a node](running-a-node.md), and the first build takes 10 to 20 minutes:
+
+```sh
+SKIP_WASM_BUILD=1 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo build --release --locked -p jamaica-node
 ```
