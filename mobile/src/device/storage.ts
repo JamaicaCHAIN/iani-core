@@ -3,6 +3,7 @@
 
 import * as SecureStore from 'expo-secure-store';
 import Files from 'expo-sqlite/kv-store';
+import * as fingerprint from './fingerprint';
 import type { Storage } from '@wallet/session';
 
 const VAULT = 'jamwallet.vault';
@@ -18,6 +19,7 @@ export const storage: Storage = {
   },
   clear: () => {
     void SecureStore.deleteItemAsync(VAULT, options);
+    void fingerprint.turnOff();
     Files.clearSync();
   },
 };

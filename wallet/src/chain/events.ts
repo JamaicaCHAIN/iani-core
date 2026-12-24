@@ -76,6 +76,7 @@ const LAYOUTS: Record<string, string> = {
   '2.16': 'i',
   '2.17': 'a',
   '2.18': 'a',
+  '3.0': 'iaa',
   '4.0': 'iaa',
   '4.1': 'ia',
   '5.0': 'ui',
@@ -87,38 +88,102 @@ const LAYOUTS: Record<string, string> = {
   '5.6': 'uiua',
 };
 
-/** What happened to transaction number `index` of the block. */
-export function outcome(events: Uint8Array, index: number): Outcome {
+interface Happening {
+  /** The transaction that caused it, or null for the block itself. */
+  tx: number | null;
+  /** Pallet and event number, such as 5.1. */
+  name: string;
+  fields: (Uint8Array | bigint | number)[];
+  error?: string;
+}
+
+const WORKED = '0.0';
+const FAILED = '0.1';
+const FEE_PAID = '3.0';
+const TRANSFER = '2.2';
+const BOUGHT = '5.1';
+const SENT = '5.2';
+
+function* happenings(events: Uint8Array): Generator<Happening> {
   const r = new Reader(events);
-  let fee = 0n;
   for (let left = r.compact(); left > 0n; left--) {
-    const phase = r.u8();
-    const mine = phase === 0 && r.u32() === index;
-    const pallet = r.u8();
-    const event = r.u8();
-    if (pallet === 0 && event === 0) {
+    const tx = r.u8() === 0 ? r.u32() : null;
+    const name = `${r.u8()}.${r.u8()}`;
+    const happening: Happening = { tx, name, fields: [] };
+    if (name === WORKED) info(r);
+    else if (name === FAILED) {
+      happening.error = dispatchError(r);
       info(r);
-      if (mine) return { fee, error: null };
-    } else if (pallet === 0 && event === 1) {
-      const error = dispatchError(r);
-      info(r);
-      if (mine) return { fee, error };
-    } else if (pallet === 3 && event === 0) {
-      r.id();
-      const paid = r.u128();
-      r.u128();
-      if (mine) fee = paid;
     } else {
-      const layout = LAYOUTS[`${pallet}.${event}`];
-      if (!layout) throw new Error(`Unknown event ${pallet}.${event}`);
-      for (const field of layout) {
-        if (field === 'i') r.id();
-        else if (field === 'a') r.u128();
-        else if (field === 'u') r.u64();
-        else r.u8();
-      }
+      const layout = LAYOUTS[name];
+      if (!layout) throw new Error(`Unknown event ${name}`);
+      happening.fields = [...layout].map((field) =>
+        field === 'i' ? r.id() : field === 'a' ? r.u128() : field === 'u' ? r.u64() : r.u8(),
+      );
     }
     r.list(r.id); // topics
+    yield happening;
+  }
+}
+
+/** What happened to transaction number `index` of the block. */
+export function outcome(events: Uint8Array, index: number): Outcome {
+  let fee = 0n;
+  for (const { tx, name, fields, error } of happenings(events)) {
+    if (tx !== index) continue;
+    if (name === FEE_PAID) fee = fields[1] as bigint;
+    else if (name === WORKED || name === FAILED) return { fee, error: error ?? null };
   }
   throw new Error('The block has no result for this transaction.');
+}
+
+/** Something another person's transaction brought to this account. */
+export interface Incoming {
+  tx: number;
+  from: Uint8Array;
+  /** IANI that arrived with it. */
+  amount: bigint;
+  /** Goods that were sent here, or that this account sold. */
+  goods?: { id: bigint; units: bigint; sold: boolean };
+}
+
+/** Everything the block brought to `me`. `sells` tells which listings are theirs. */
+export function incoming(
+  events: Uint8Array,
+  me: Uint8Array,
+  sells: (goods: bigint) => boolean,
+): Incoming[] {
+  const mine = (id: unknown) => (id as Uint8Array).every((byte, i) => byte === me[i]);
+  const found = new Map<number, Incoming>();
+  const payers = new Map<number, Uint8Array>();
+  const failed = new Set<number>();
+  const at = (tx: number, from: Uint8Array) => {
+    if (!found.has(tx)) found.set(tx, { tx, from, amount: 0n });
+    return found.get(tx)!;
+  };
+  for (const { tx, name, fields } of happenings(events)) {
+    if (tx === null) continue;
+    if (name === FEE_PAID) payers.set(tx, fields[0] as Uint8Array);
+    else if (name === FAILED) failed.add(tx);
+    else if (name === TRANSFER && mine(fields[1])) {
+      at(tx, fields[0] as Uint8Array).amount += fields[2] as bigint;
+    } else if (name === SENT && mine(fields[2])) {
+      at(tx, fields[1] as Uint8Array).goods = {
+        id: fields[0] as bigint,
+        units: fields[3] as bigint,
+        sold: false,
+      };
+    } else if (name === BOUGHT && sells(fields[0] as bigint)) {
+      at(tx, fields[1] as Uint8Array).goods = {
+        id: fields[0] as bigint,
+        units: fields[2] as bigint,
+        sold: true,
+      };
+    }
+  }
+  // What this account did itself is already in its activity.
+  return [...found.values()].filter(({ tx }) => {
+    const payer = payers.get(tx);
+    return !failed.has(tx) && !(payer && mine(payer));
+  });
 }

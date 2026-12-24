@@ -33,6 +33,20 @@ export function span(blocks: number, spacing: number): string {
   return `about ${whole} ${unit}${whole === 1 ? '' : 's'}`;
 }
 
+/** How long ago something happened, in Unix seconds. */
+export function ago(at: number, now: number): string {
+  const minutes = Math.max(now - at, 0) / 60;
+  if (minutes < 1) return 'just now';
+  const [n, unit] =
+    minutes < 60
+      ? [minutes, 'minute']
+      : minutes < 60 * 24
+        ? [minutes / 60, 'hour']
+        : [minutes / 60 / 24, 'day'];
+  const whole = Math.floor(n);
+  return `${whole} ${unit}${whole === 1 ? '' : 's'} ago`;
+}
+
 export function expiry(listing: Listing, height: number, spacing: number): string {
   const left = listing.expiresAt - height;
   return left < 0 ? 'Expired' : `${span(left + 1, spacing)} left`;
