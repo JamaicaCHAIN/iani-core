@@ -313,7 +313,7 @@ Every IANI payment hides its sender, receiver and amount, with no public option 
 | Money | Separate private coins ("notes") in one pool that starts empty, instead of account balances | Decided |
 | Who paid | Hidden among every coin in the pool. A one-time marker stops double spending | Decided |
 | Base | Zcash's Orchard protocol as corrected for Ironwood: written in Rust, no trusted setup, live since July 28, 2026, supply rule machine-checked [[66]](#references) [[67]](#references) | Decided, subject to a trial of the library |
-| Mining reward | Paid as a private coin. The amount is public and checked against the schedule | Proposed |
+| Mining reward | Paid as a private coin, named in the header where the miner's account is today. The amount is public and checked against the schedule | Proposed |
 | Fee | Public, paid to the miner | Proposed |
 | Viewing keys | The holder can let someone see their payments without being able to spend | Proposed |
 

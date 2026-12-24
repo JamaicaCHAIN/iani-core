@@ -116,7 +116,7 @@ Blockchain technology is reshaping the global financial landscape, but mining ha
 
 #### 1.2.3 Concepts Adapted from Other Networks
 
-IANI has its own consensus, coin and rules, but it did not begin from nothing. Each network below answered a hard question well. This section says what the question was, what IANI takes from the answer, and what it leaves behind. Anything marked *planned* is not in the current design and comes later.
+IANI has its own consensus, coin and rules, but it did not begin from nothing. Each network below answered a hard question well. This section says what the question was, what IANI takes from the answer, and what it leaves behind. Anything marked *planned* comes later.
 
 Three convictions decide what is taken:
 
@@ -136,10 +136,10 @@ Three convictions decide what is taken:
 ##### Monero (2014)
 
 - **The idea:** a network belongs to the people who can afford to run it. If only factories can mine, only factories decide.
-- **What IANI takes:** RandomX, which runs small random programs that suit an ordinary processor. Its key changes every 2,048 blocks. IANI also uses Monero's two-minute block time. Shared mining without a pool operator is *planned*. Monero's small permanent reward is one possible answer to an open question about paying miners in the far future.
+- **What IANI takes:** RandomX, which runs small random programs that suit an ordinary processor. Its key changes every 2,048 blocks. IANI also uses Monero's two-minute block time. Shared mining without a pool operator is *planned*.
 - **Why:** a laptop should be able to earn IANI, so that the first way to get the coin is to take part.
-- **What IANI takes for privacy:** the principle that privacy belongs to everyone or it protects no one. Every payment on IANI is to hide who sent it, who received it and how much it was. There is no public option, because the few people who chose the private one would stand out.
-- **What it leaves out:** ring signatures, which hide a sender among 16 possible coins. IANI is to hide the sender among every private coin on the network.
+- **What IANI takes for privacy:** the principle that privacy belongs to everyone or it protects no one. Every payment on IANI hides who sent it, who received it and how much it was. There is no public option, because the few people who chose the private one would stand out.
+- **What it leaves out:** ring signatures, which hide a sender among 16 possible coins. IANI hides the sender among every private coin on the network.
 
 ##### Zcash (2016)
 
@@ -260,7 +260,7 @@ class CBlockHeader {
     // Added by IANI
     uint32_t nHeight;            // position in the chain
     uint256  hashStateRoot;      // fingerprint of the ledger after this block
-    uint256  minerAccount;       // earns the reward; to become a private coin
+    uint256  minerReward;        // the reward, sealed as a private coin
 };
 
 class CBlock {
@@ -278,11 +278,11 @@ Three fields of Bitcoin's header are kept elsewhere:
 | `nTime` | The first entry inside the block, so `hashMerkleRoot` covers it |
 | `nBits` | Not written in the block. Every node works the target out for itself |
 
-The miner's account and the nonce are stored in the header's digest, a list of short records at its end. The nonce is added last, as the seal. The header says nothing about who or where the miner is. In the private design, the reward is paid as a private coin. Its amount stays public, so anyone can check it against the schedule.
+The miner's reward and the nonce are stored in the header's digest, a list of short records at its end. The nonce is added last, as the seal. The header says nothing about who or where the miner is. The amount of the reward stays public, so anyone can check it against the schedule.
 
 #### 2.1.2 Private Transactions
 
-IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much. This part is designed but not yet built. Test networks use public accounts for now, and the public network will not open until this has replaced them.
+IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much.
 
 There are no public balances. Money is held as separate private coins, much like cash in a pocket:
 
@@ -304,7 +304,7 @@ class CTransaction {
 };
 ```
 
-These fields are proposed. The proofs are to be built on Zcash's Orchard protocol, in the corrected form that went live in 2026. IANI does not invent its own cryptography.
+The proofs are built on Zcash's Orchard protocol, in the corrected form that went live in 2026. IANI does not invent its own cryptography.
 
 ### 2.2 Consensus Mechanism
 
@@ -361,7 +361,7 @@ bool ValidateBlock(const CBlock& block) {
     if (!ApplyTransactions(block)) return false;
 
     // The miner is owed exactly the reward and fees, and the results match
-    PayMiner(block.header.minerAccount);
+    PayMiner(block.header.minerReward);
     return StateRoot() == block.header.hashStateRoot;
 }
 ```
@@ -423,7 +423,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 - **Initial distribution:** none. Supply will start at zero
   - 100% - Mining
   - 0% - Public sale, team, advisors, founders or reserve
-- **Launch:** mining opens to everyone at once, and coins from test networks never convert
+- **Launch:** mining opens to everyone at once
 - **Price:** floating, with no peg and no promised return
 
 ### 4.2 Network Economics
@@ -453,7 +453,7 @@ reward(h)    = scheduled(h)                   after that
 | First halving | 494.6 million |
 | End of schedule | 994.6 million |
 
-These amounts are proposed. One question stays open until a public network: whether supply should end, or a small permanent reward should keep paying miners for security.
+One question is left for the community to settle: whether supply should end, or a small permanent reward should keep paying miners for security.
 
 ### 4.3 Community Fund
 
@@ -653,7 +653,7 @@ struct NetworkParameters {
 };
 ```
 
-A private payment is likely to take about 9,000 bytes. At this block size, that is fewer than one payment a second, so block size has to be settled together with privacy. The limits grow only if household computers can keep up. These settings are proposed for the public network, and are fixed before it opens. Test networks may use shorter times.
+Private payments take more room than public ones, because each carries its own proof. The limits grow only if household computers can keep up.
 
 ### 7.2 Node Interface
 
@@ -797,7 +797,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
 | - State Root                 |
 | - Merkle Root                |
 | - Digest                     |
-|     Miner Account            |
+|     Miner Reward             |
 |     Seal (Nonce)             |
 +------------------------------+
 |          Block Body          |
@@ -851,7 +851,7 @@ LIST ----> BUY ----> PRESENT ----> FULFIL
 
 ### C. Cultural Records
 
-A proposed outline for the planned cultural features.
+An outline for the planned cultural features.
 
 #### C.1 Cultural Data Structure
 

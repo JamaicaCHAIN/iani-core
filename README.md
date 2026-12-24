@@ -12,7 +12,7 @@ IANI is said "I an' I". It comes from the Rastafari "I and I": you and me, as on
 
 Sellers can issue goods tokens: claims on real things such as a plate of jerk chicken or a bag of apples. They trade like a memecoin, but each one has IANI locked behind it and is burned when the goods are handed over.
 
-Status: early development. No public network exists, and coins on any network built from this repository are worth nothing.
+Status: early development. No public network exists, and coins on any network built from this repository are worth nothing. The whitepaper describes the finished design. Some of it, including private payments, is not built yet, and test networks show every account and payment publicly.
 
 This repository holds the whitepaper, the consensus rules, a reference chain that runs on one computer, and an early node that joins several computers into one test network:
 
