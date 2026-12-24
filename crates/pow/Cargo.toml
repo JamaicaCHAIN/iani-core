@@ -1,0 +1,11 @@
+[package]
+name = "jamaica-pow"
+description = "RandomX proof of work for JamaicaCHAIN"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+blake2 = "0.10"
+randomx-rs = "1.6"
