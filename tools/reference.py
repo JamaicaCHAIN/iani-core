@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Second, independent implementation of the coin schedule and difficulty rule.
 
-Written from the whitepaper formulas, not from the Rust code. It writes the
+Written from the formulas in docs/design.md, not from the Rust code. It writes the
 files in vectors/, which the Rust tests must reproduce exactly.
 
     python3 tools/reference.py           rewrite vectors/
@@ -75,7 +75,7 @@ def difficulty_rows():
 
 
 def main():
-    # Numbers printed in the whitepaper. If these fail, one of them is wrong.
+    # Numbers printed in docs/design.md. If these fail, one of them is wrong.
     assert subsidy(1) == 578_703 and subsidy(2) == 1_157_407
     assert issued_through(10**9) == 99_460_012_469_979_200
 

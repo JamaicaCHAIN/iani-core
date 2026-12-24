@@ -3,7 +3,7 @@ IANI Core
 
 A proof-of-work Layer 1 that ordinary computers can mine, and tokens for real everyday goods.
 
-**Read the [whitepaper](WHITEPAPER.md).** It is the source of truth for the design.
+**Read the [whitepaper](WHITEPAPER.md).** The technical detail is in the [design](docs/design.md).
 
 What is IANI?
 -------------
@@ -18,7 +18,8 @@ This repository holds the whitepaper, the consensus rules, a reference chain tha
 
 | Path | What it is |
 |---|---|
-| [`WHITEPAPER.md`](WHITEPAPER.md) | The design |
+| [`WHITEPAPER.md`](WHITEPAPER.md) | What IANI is |
+| [`docs/design.md`](docs/design.md) | How it works, in detail |
 | [`crates/rules`](crates/rules) | Consensus rules: coin schedule, difficulty, ledger, goods tokens |
 | [`crates/lab`](crates/lab) | One-machine reference chain: RandomX mining, signatures, fork choice |
 | [`crates/pow`](crates/pow) | RandomX hashing, shared by the lab chain and the node |
@@ -50,7 +51,7 @@ Development process
 
 The `main` branch is tested on every change but is not guaranteed to be stable. There are no releases yet.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) describes how to propose a change. A change to the design starts in the whitepaper. AI coding agents should read [AGENTS.md](AGENTS.md) first.
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how to propose a change. A change to how the network works starts in the design document. AI coding agents should read [AGENTS.md](AGENTS.md) first.
 
 Report security problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
