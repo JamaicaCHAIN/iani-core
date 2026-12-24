@@ -209,7 +209,6 @@ Holding, sending and mining IANI needs no bank account and nobody's approval. Ex
 | Property | Value |
 |---|---|
 | Name | IANI |
-| Small amounts | iyah: 1 IANI = 1,000 iyah |
 | Supply at genesis | 0 |
 | Source of new coins | Mining only |
 | Full block reward | 250 IANI |
