@@ -147,7 +147,7 @@ These networks' security and economics do not carry over, and naming them does n
 | Timestamp ceiling | At most 600 seconds ahead of the checking node's clock | Proposed |
 | RandomX key | Id of an earlier block; changes every 2,048 blocks after a 64-block delay | Proposed |
 | Mining reward maturity | 100 blocks, about 200 minutes | Proposed |
-| Block size | At most 1 MiB, plus a separate execution limit on the networked node | Proposed |
+| Block limit | By weight, as in Bitcoin (section 3.5). Today's code uses a plain 1 MiB limit. The networked node also has a separate execution limit | Method decided, not built; numbers proposed |
 | Empty blocks | Valid | Decided |
 | Finality | Probabilistic; more confirmations lower the risk but never remove it | Decided |
 
@@ -173,7 +173,22 @@ Anyone in the world can do any of these without identity papers, membership or a
 
 ### 3.5 Capacity
 
-Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. By size alone, 250-byte transactions fit about 35 a second on the lab chain, and about 26 on the networked node, which keeps a quarter of each block free of ordinary transactions. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
+Blocks are to be limited by weight, following Bitcoin's BIP 141 [[40]](#references) (**Decided**, not built):
+
+`weight = 4 × ledger bytes + 1 × proof and signature bytes`, with at most 4,194,304 units in a block (**Proposed**).
+
+Ledger bytes are what every node keeps and searches: headers, new coins, spent markers, encrypted notes, fees and goods actions. Proofs and signatures are only needed to check a block. Fees follow weight at 25 atomic units per unit, so a ledger byte still costs 100 (**Proposed**).
+
+| Private payment of about 9.2 kB | 1 MiB size limit | 4 MiB weight limit |
+|---|---:|---:|
+| Counts as | 9,163 bytes | about 14,280 units |
+| Payments in a block, using 75% of it | about 85 | about 220 |
+| Payments a second | 0.7 | 1.8 |
+| Real bytes in such a block | 0.8 MB | 2.0 MB |
+
+The gain has a cost. Blocks full of private payments would add about 530 GB a year, or about 100 GB for a node that drops old proofs after checking them. A block made almost only of proofs could approach 4 MiB. Checking time needs its own limit, because proofs are light in weight and slow to check. All of this has to be measured on household computers (open question G).
+
+The rest of this section describes today's code. Full 1 MiB blocks at the target interval would add about 257 GiB of raw blocks a year. By size alone, 250-byte transactions fit about 35 a second on the lab chain, and about 26 on the networked node, which keeps a quarter of each block free of ordinary transactions. Neither number is a performance claim. Limits for a public network come from measuring sync time, disk, memory and bandwidth on ordinary Jamaican household computers. A change that shuts those computers out does not ship.
 
 Adaptive block sizes, payment channels and rollups are **Later**, and only if sustained demand justifies them.
 
@@ -320,7 +335,7 @@ Every IANI payment hides its sender, receiver and amount, with no public option 
 What this changes and costs:
 
 - **Supply.** Nobody can add up balances. Total supply rests on public rewards and on the proofs being sound. An outside audit of this part is required before any network with real value.
-- **Size.** A payment in Zcash's format with two actions takes about 9.2 kB [[68]](#references). With 75% of a 1 MiB block, that is about 85 payments a block, or 0.7 a second, against 26 for today's 250-byte transfers. Open question G has to be settled with this in mind.
+- **Size.** A payment in Zcash's format with two actions takes about 9.2 kB [[68]](#references). With block weight, about 1.8 fit in a second, against 26 for today's 250-byte transfers (section 3.5).
 - **Keys and wallets.** Orchard uses its own key type, so Ed25519 accounts do not carry over. A wallet has to scan new coins to find its own, and make proofs on the phone.
 - **The node.** The Polkadot SDK's account, nonce and fee modules no longer fit payments. Mining, difficulty and fork choice do not change.
 - **What still leaks.** Internet addresses, timing, fees and public goods actions.
@@ -634,7 +649,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 - **A public, fixed issuance schedule with halvings** (**Built**). IANI halves every 2,000,000 blocks, against Bitcoin's 210,000, because blocks come every two minutes.
 - **Rewards that cannot be spent until buried** (**Built**). IANI uses the same 100-block wait [[39]](#references).
 - **A public improvement process** (**Decided**). IIPs follow the BIPs [[34]](#references). Editors organise; node operators decide.
-- **Upgrade restraint.** SegWit's block-weight limit shows capacity can be counted by cost, not just bytes [[40]](#references). The networked node also limits size and execution separately.
+- **Block weight** (**Decided**, not built). SegWit counts signature data at a quarter of other data [[40]](#references). IANI does the same for proofs and signatures (section 3.5).
 - **Different here:** RandomX in place of SHA-256, so ordinary computers can take part.
 
 ### Bitcoin Cash
@@ -642,7 +657,7 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 - **ASERT difficulty** (**Built**), including its integer-only design and published test vectors [[4]](#references).
 - **Adaptive block size** as the main precedent if demand ever justifies bigger blocks [[41]](#references). Any version here needs hard upper and lower limits, a slow rate of change, resistance to miners filling their own blocks, and proof that household computers keep up.
 - **A lesson about splits.** Bitcoin and Bitcoin Cash shared one history until August 1, 2017, then divided over scaling [[42]](#references). Lasting technical disagreement can become a permanent fork, which is why section 14 covers forks.
-- **Different here:** launch blocks stay at 1 MiB.
+- **Different here:** the block limit is fixed at launch, and counted by weight.
 
 ### Monero
 

@@ -33,6 +33,7 @@ Each one can still change before a public network exists. After that, changing a
 | 23 | Every IANI payment is private: sender, receiver and amount are hidden, with no public option. Public accounts are replaced by private coins before the public network. | The owner chose full privacy on December 24, 2026. Optional privacy exposes the few who use it, and changing this after launch would mean a fork. The cost is larger transactions, and a supply that rests on proofs instead of public balances. |
 | 24 | A payment's sender is hidden among every private coin, not a small group. | A larger crowd is harder to see through. Zcash works this way, and Monero is moving to it. |
 | 25 | Private payments are built on Zcash's Orchard protocol as corrected for Ironwood. | It is written in Rust, live since July 28, 2026, needs no trusted setup, and its supply rule is machine-checked. Monero's FCMP++ was still in testing. A trial of the library comes first and could still rule it out. |
+| 26 | Blocks are limited by weight, as in Bitcoin: proofs and signatures count for a quarter of ledger data. | Most of a private payment is its proof, so about 2.6 times as many fit. The proof is needed only for checking. The limit itself stays open (G). |
 
 ## Open
 

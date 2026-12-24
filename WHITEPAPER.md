@@ -128,7 +128,7 @@ Three convictions decide what is taken:
 
 ##### Bitcoin (2009)
 
-Bitcoin is digital money with no company behind it. Miners compete to solve a puzzle about every ten minutes. The winner adds a block of payments to a public ledger and is paid in new bitcoin. Every node checks every block for itself and follows the chain with the most work. The reward halves every 210,000 blocks, so there will never be more than 21 million. It proved that strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
+Bitcoin is digital money with no company behind it. Miners compete to solve a puzzle about every ten minutes. The winner adds a block of payments to a public ledger and is paid in new bitcoin. Every node checks every block for itself and follows the chain with the most work. The reward halves every 210,000 blocks, so there will never be more than 21 million. Since 2017 it has measured blocks by weight: signatures, which are only needed to check a payment, count for a quarter of what other data does. It proved that strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
 
 IANI adapts:
 
@@ -136,6 +136,7 @@ IANI adapts:
 - Full nodes that check every rule and are free to refuse a change
 - A public issuance schedule that halves, every 2,000,000 blocks
 - A 100-block wait before mined coins can be spent
+- Block weight, where the proofs and signatures count for a quarter of other data
 - Changes proposed and argued in public
 
 Bitcoin's own puzzle now needs specialised machines, so IANI uses a different one.
@@ -175,7 +176,7 @@ IANI adapts:
 - The lesson of the split: people must be free to disagree and leave
 - Block size that follows demand, as a research subject
 
-IANI keeps its blocks at 1 MiB so that household computers can keep up.
+IANI limits its blocks by weight, so that household computers can keep up.
 
 **The craft: how the network is built and checked**
 
@@ -505,7 +506,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 
 #### 4.2.1 Transaction Fees
 
-- **Base transaction fee:** 0.000001 IANI per byte
+- **Base transaction fee:** 0.00000025 IANI per unit of weight, which is 0.000001 per byte of ledger data
 - **Execution:** a further charge for the computing a transaction needs
 - **Tip:** optional
 - **Fee distribution:** 100% to the miner of the block
@@ -711,7 +712,9 @@ People who disagree deeply enough are free to go separate ways. A change to the 
 struct NetworkParameters {
     // Blocks
     uint32_t blockTime        = 120;           // seconds, on average
-    uint32_t maxBlockSize     = 1024 * 1024;   // bytes
+    uint32_t maxBlockWeight   = 4 * 1024 * 1024; // units of weight
+    uint8_t  ledgerWeight     = 4;             // units for each byte of ledger data
+    uint8_t  proofWeight      = 1;             // units for each byte of proofs and signatures
     uint8_t  transactionShare = 75;            // percent of a block open to transactions
     uint32_t maxExecution     = 2;             // seconds of computing per block
     uint32_t maxClockDrift    = 600;           // seconds ahead of a node's clock
@@ -728,7 +731,15 @@ struct NetworkParameters {
 };
 ```
 
-Private payments take more room than public ones, because each carries its own proof. The limits grow only if household computers can keep up.
+Following Bitcoin, a block is limited by weight instead of plain size:
+
+```text
+weight = 4 * ledger bytes + 1 * proof and signature bytes
+```
+
+Ledger data, such as new coins and spent markers, has to be kept and searched by every node. Proofs and signatures are checked once and matter less after that, so they count for a quarter. This suits a private network, because most of a private payment is its proof. A block of ledger data alone can reach 1 MiB, and no block can pass 4 MiB.
+
+The limits grow only if household computers can keep up.
 
 ### 7.2 Node Interface
 
