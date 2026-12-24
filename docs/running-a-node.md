@@ -2,7 +2,7 @@
 
 The node joins several computers into one chain. It is new and for test networks only: keys, rules and history can all be thrown away.
 
-You need Rust with `rustup target add wasm32v1-none` and `rustup component add rust-src`, a C++ compiler, CMake and [protoc](https://github.com/protocolbuffers/protobuf/releases). The first build takes 10 to 20 minutes and about 6 GB of disk.
+You need [Rust](https://rustup.rs), which fetches the right version by itself, plus a C++ compiler, CMake and [protoc](https://github.com/protocolbuffers/protobuf/releases). The first build takes 10 to 20 minutes and about 6 GB of disk.
 
 ```sh
 cargo build --release -p jamaica-node
