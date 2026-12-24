@@ -2,12 +2,14 @@
 
 import { useState } from 'preact/hooks';
 import { formatJmc, parseJmc, parseUnits } from '../amount.ts';
+import * as asks from '../asks.ts';
 import { utf8 } from '../chain/codec.ts';
-import { lockedPerUnit, type Order } from '../chain/node.ts';
+import { lockedPerUnit } from '../chain/node.ts';
 import { check, type Proof } from '../links.ts';
-import { Field, Page, QrCode, same, span, Ticket, useClock, who } from './parts.tsx';
-import { calls, set, useStore } from './store.ts';
-import { Activity, find, Record, type Live } from './wallet.tsx';
+import { find } from '../words.ts';
+import { Field, Page, QrCode, same, Ticket, useClock, who } from './parts.tsx';
+import { set, useStore } from './store.ts';
+import { Activity, Record, type Live } from './wallet.tsx';
 
 export function Counter({ snapshot, network, account }: Live) {
   const { activity } = useStore();
@@ -131,25 +133,7 @@ export function NewListing({ snapshot, network }: Live) {
       maxUnits: parseUnits(units)!,
       expiresAt: BigInt(snapshot.height + blocks),
     };
-    const locked = lockedPerUnit(listing);
-    set({
-      ask: {
-        title: `List ${symbol}`,
-        button: 'Put it on sale',
-        rows: [
-          ['Sell', `${units} ${symbol}`],
-          ['Each one gets the buyer', listing.redeemsFor],
-          ['Price each', formatJmc(listing.price)],
-          ['You get at sale', formatJmc(listing.price - locked)],
-          ['You get on handover', formatJmc(locked)],
-          ['Open for', span(blocks, network.spacing)],
-        ],
-        note: 'The price and the promise can never be changed. JMC can rise or fall, and you still owe whatever you have sold.',
-        call: calls.list(listing),
-        cost: 0n,
-        next: () => '#/counter',
-      },
-    });
+    set({ ask: asks.list(listing, blocks, network.spacing) });
   };
 
   return (
@@ -267,46 +251,14 @@ export function CheckOrder(props: Live & { id: bigint; proof: Proof | null }) {
       {verdict !== 'wrong' && (
         <button
           class={verdict === 'good' ? '' : 'second'}
-          onClick={() => confirm(order, listing.symbol, lockedPerUnit(listing) * order.units)}
+          onClick={() => set({ ask: asks.handOver(order, listing) })}
         >
           {verdict === 'good' ? 'Food handed over' : 'Hand over without checking'}
         </button>
       )}
-      <button class="plain" onClick={() => decline(order, listing.symbol)}>
+      <button class="plain" onClick={() => set({ ask: asks.decline(order, listing.symbol) })}>
         I can't serve this order
       </button>
     </Page>
   );
-}
-
-function confirm(order: Order, symbol: string, paid: bigint) {
-  set({
-    ask: {
-      title: `Hand over order ${order.id}`,
-      button: 'Yes, they have it',
-      rows: [
-        ['Handed over', `${order.units} ${symbol}`],
-        ['To', who(order.holder)],
-        ['You receive', formatJmc(paid)],
-      ],
-      note: 'Only confirm once the customer has the goods. This cannot be undone.',
-      call: calls.fulfil(order.id),
-      cost: 0n,
-      next: () => '#/counter',
-    },
-  });
-}
-
-function decline(order: Order, symbol: string) {
-  set({
-    ask: {
-      title: `Decline order ${order.id}`,
-      button: 'Give it back',
-      rows: [['Returns to customer', `${order.units} ${symbol}`]],
-      note: 'They get their token back and can use it another time.',
-      call: calls.cancel(order.id),
-      cost: 0n,
-      next: () => '#/counter',
-    },
-  });
 }

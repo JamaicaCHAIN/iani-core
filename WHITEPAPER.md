@@ -333,7 +333,7 @@ No new cryptography is invented here. Dependencies are pinned, and public releas
 
 ### 8.1 JamWallet
 
-JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). App sign-in and fingerprint unlock are still **Proposed**.
+JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). A phone app in `mobile/` does the same with the same key and signing code (**Built** for Android, same limits). App sign-in and fingerprint unlock are still **Proposed**.
 
 - Keys are made and kept on the device, with backup and restore. No server receives them.
 - It shows JMC and goods tokens, with each token's seller, expiry and locked JMC.
