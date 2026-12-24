@@ -36,3 +36,4 @@ Each one can still change before a public network exists. After that, changing a
 | G | Block size, execution limit and fee weights, from measurements. | Public testnet |
 | H | How is a fee sponsor's approval limited, and what happens if it runs out? | JamWallet |
 | I | Which verifier, credential and claim design to use with Midnight? | Midnight |
+| J | On the node, an account emptied to exactly zero JMC is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? | JamWallet |

@@ -50,5 +50,6 @@ If you changed `node/`, `runtime/` or `pallets/`, also run these. They need the 
 
 ```sh
 SKIP_WASM_BUILD=1 cargo clippy --workspace --all-targets --locked -- -D warnings
+SKIP_WASM_BUILD=1 cargo test --locked -p jamaica-runtime
 cargo build --release --locked -p jamaica-node
 ```

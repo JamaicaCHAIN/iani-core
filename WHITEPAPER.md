@@ -237,7 +237,7 @@ Miners are paid by new coins plus fees. Once new coins run out, only fees pay fo
 
 ## 5. Goods tokens
 
-"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node has it too, but it has not been tested there yet.
+"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node's rules match the lab chain's in a test of random transactions. No goods token has been sent between running nodes yet.
 
 ### 5.1 What one is
 
@@ -286,7 +286,7 @@ Trading goods tokens for JMC or for each other uses swap offers that complete in
 
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
 - **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now, and the wallet's default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
-- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions.
+- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. How to close this gap is open question J.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
 
 ### Sponsored fees
@@ -551,6 +551,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 | G | Block size, execution limit and fee weights, from measurements | Public testnet |
 | H | How a sponsor's approval is limited, and what happens if it runs out | JamWallet |
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
+| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | JamWallet |
 
 Answers are recorded in [docs/decisions.md](docs/decisions.md) and then written into this paper.
 
