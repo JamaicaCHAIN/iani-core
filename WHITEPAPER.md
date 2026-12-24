@@ -247,7 +247,7 @@ Miners are paid by new coins plus fees. Once new coins run out, only fees pay fo
 
 ## 5. Goods tokens
 
-"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node's rules match the lab chain's in a test of random transactions. No goods token has been sent between running nodes yet.
+"Goods token" is a working name. The mechanism in 5.1 to 5.3 is **Built** on the lab chain. The networked node's rules match the lab chain's in a test of random transactions. One full sale, from listing to handover, has also gone through three running nodes in the cloud. It has not yet been done between separate home computers.
 
 ### 5.1 What one is
 
