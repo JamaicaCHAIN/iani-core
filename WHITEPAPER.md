@@ -36,7 +36,8 @@ Each part of the design is in one of four states:
 17. [Roadmap](#17-roadmap)
 18. [Open questions](#18-open-questions)
 19. [Conclusion](#19-conclusion)
-20. [References](#references)
+20. [Appendix A. What we derive from other chains](#appendix-a-what-we-derive-from-other-chains)
+21. [References](#references)
 
 ## Abstract
 
@@ -106,7 +107,9 @@ JamPay, JamExchange and JamAnchors are working names. None of the parts below th
  Independent nodes            Other chains
 ```
 
-### Lessons taken from other networks
+### What we derive from other chains
+
+The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-chains) covers each chain in full.
 
 | Network | What JamaicaCHAIN takes | What it leaves |
 |---|---|---|
@@ -116,9 +119,14 @@ JamPay, JamExchange and JamAnchors are working names. None of the parts below th
 | Zcash | Slow-start issuance [[5]](#references) | Founder reward |
 | Ethereum | Token interfaces, readable signing, contract tooling as a later option [[6]](#references) | Proof of stake, fee burning |
 | Polkadot | A Rust SDK for building a standalone chain [[7]](#references) | Relay chain, DOT staking, token voting |
-| Stellar | Claimable balances and cash-service interfaces [[8]](#references) [[9]](#references) | Pre-issued supply |
-| Sui | Sponsored fees and simple sign-in [[10]](#references) | Stake-based consensus |
-| Midnight | Private inputs with public proofs [[11]](#references) | Federated block production, NIGHT and DUST |
+| Cardano | Written design reasons, money rules checked against independent models [[8]](#references) | Unspent-output accounting, stake pools |
+| Avalanche | Special-purpose networks, if ever needed [[9]](#references) | Several chains at launch |
+| TRON | Simple payments and one common token format [[10]](#references) | Elected block producers |
+| Stellar | Claimable balances and cash-service interfaces [[11]](#references) [[12]](#references) | Pre-issued supply |
+| XRP Ledger | Routing trades through a native coin when it is cheaper [[13]](#references) | Trusted validator lists |
+| Sui | Sponsored fees, simple sign-in, assets as objects, several actions in one step [[14]](#references) [[15]](#references) | Stake-based consensus |
+| Polygon and Agglayer | One payment flow over many providers; limiting bridge damage [[16]](#references) [[17]](#references) | POL, shared settlement |
+| Midnight | Private inputs with public proofs [[18]](#references) | Federated block production, NIGHT and DUST |
 
 These networks' security and economics do not carry over, and naming them does not imply a partnership.
 
@@ -160,7 +168,7 @@ ASERT sets each target from how far the chain is ahead of or behind schedule sin
 - **Full nodes** check every rule and relay valid blocks. They earn nothing for this, and they are what stops a dishonest miner from printing coins.
 - **Light clients** check headers and proofs, with their limits shown to the user.
 
-Anyone in the world can do any of these without identity papers, membership or a stake. Someone mining in Florida follows the same rules as someone mining in Kingston. Independent pools and pool-free designs such as P2Pool are encouraged [[12]](#references), and no official pool should control the network. Published figures on parishes, nodes and mining concentration are estimates, never consensus facts.
+Anyone in the world can do any of these without identity papers, membership or a stake. Someone mining in Florida follows the same rules as someone mining in Kingston. Independent pools and pool-free designs such as P2Pool are encouraged [[19]](#references), and no official pool should control the network. Published figures on parishes, nodes and mining concentration are estimates, never consensus facts.
 
 ### 3.5 Capacity
 
@@ -280,7 +288,7 @@ Sellers carry a risk too. JMC floats, so if its price falls, they still owe food
 
 ### 5.5 Trading
 
-Trading goods tokens for JMC or for each other uses swap offers that complete in full or not at all (**Proposed**, milestone 4). Offers carry a price limit and a deadline, because a miner can see waiting transactions and choose their order [[13]](#references).
+Trading goods tokens for JMC or for each other uses swap offers that complete in full or not at all (**Proposed**, milestone 4). Offers carry a price limit and a deadline, because a miner can see waiting transactions and choose their order [[20]](#references).
 
 ## 6. Accounts, transactions and fees
 
@@ -295,7 +303,7 @@ A person holding a free meal token should not have to buy JMC to use it. A spons
 
 ### Other assets and contracts
 
-General-purpose smart contracts are **Later**. A coin and goods tokens do not need them, and they add most of the risk. If demand appears, Ethereum-compatible execution on the Polkadot SDK is the first candidate [[14]](#references), tested on a separate network. Collectibles, tickets and access passes can follow the goods-token pattern first.
+General-purpose smart contracts are **Later**. A coin and goods tokens do not need them, and they add most of the risk. If demand appears, Ethereum-compatible execution on the Polkadot SDK is the first candidate [[21]](#references), tested on a separate network. Collectibles, tickets and access passes can follow the goods-token pattern first.
 
 ## 7. Implementation
 
@@ -307,7 +315,7 @@ General-purpose smart contracts are **Later**. A coin and goods tokens do not ne
 | Mining library | RandomX reference implementation through a thin Rust wrapper | Built |
 | Client SDK | TypeScript first, for web and mobile | Proposed |
 
-Using the Polkadot SDK does not make JamaicaCHAIN part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[15]](#references). All three are removed and replaced with proof of work [[16]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
+Using the Polkadot SDK does not make JamaicaCHAIN part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[22]](#references). All three are removed and replaced with proof of work [[23]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
 
 Given the same successful transactions, the lab chain and the networked node must end with the same balances. Tests cover these properties:
 
@@ -353,7 +361,7 @@ People can get JMC by mining, by selling something for it, as a gift or airdrop,
 Buying and selling JMC for cash is a separate, regulated business. It does not start before a security audit and advice from a Jamaican lawyer (**Decided**). When it does, these rules apply:
 
 - **JamExchange** is an optional business. It does not issue JMC and is not a central bank.
-- **JamAnchors** are independent authorised providers that take deposits and pay out cash under their own terms. Stellar's anchor interfaces are a useful model [[9]](#references).
+- **JamAnchors** are independent authorised providers that take deposits and pay out cash under their own terms. Stellar's anchor interfaces are a useful model [[12]](#references).
 - Customers' money, the operator's own money and the operator's stock of JMC are accounted for separately. Customer deposits are not revenue.
 - A reserve held by an operator belongs to that operator. It gives JMC holders no claim, and the chain cannot prove it exists.
 - Every quote shows the total cost, the amount received, who provides it and when it expires.
@@ -379,15 +387,32 @@ All of this is **Later**. Four different things are often called "interoperabili
 |---|---|---|
 | External access | The wallet signs on another chain, with that chain's rules and fees | The other chain's own |
 | Native swap | Real JMC is exchanged for another chain's real coin | Swap service, liquidity, both chains reorganising |
-| Bridge | JMC is locked here and a stand-in is issued elsewhere | The bridge itself; bridges are frequent targets [[17]](#references) |
+| Bridge | JMC is locked here and a stand-in is issued elsewhere | The bridge itself; bridges are frequent targets [[24]](#references) |
 | Message | An event on one chain authorises a limited action on another | Whoever or whatever verifies the event |
 
-Candidates to study:
+**External access.** The wallet would hold a separate account on each network, always showing which one is in use. Ethereum's EIP-1193 and Sui's Wallet Standard are the interfaces to support [[25]](#references) [[26]](#references), with CAIP identifiers for networks and accounts [[27]](#references).
 
-- **Ethereum, Polygon and Sui** as external networks in the wallet.
-- **Stellar and XRP Ledger** for payment routes.
-- **THORChain** for native swaps. It decides for itself which chains to add, and expects maturity, usage and a dedicated client [[18]](#references).
-- **Agglayer** as an example of limiting the damage one failed chain can do [[19]](#references).
+| Network | First use |
+|---|---|
+| Ethereum | Existing apps, and testing Ethereum-style signing |
+| Polygon | Stablecoin payments and existing apps, with fees in POL |
+| Sui | Sui accounts, apps and objects |
+| Stellar | Cash services and payment routes |
+| XRP Ledger | Assets and liquidity available there |
+| Midnight | Private proofs (section 11) |
+
+**Payment routes.** A route might let a visitor pay in a stablecoin while the seller receives JMC that already exists, or let someone abroad pay a Jamaican seller through a local cash service. Quotes show the full cost, the minimum received and the deadline. No provider is assumed to support JMC.
+
+### 10.3 Bridges, messages and Agglayer
+
+A typical bridge locks JMC here and issues a stand-in on another chain, then burns the stand-in to unlock the original. The stand-in is a different asset with different risks. Any bridge must:
+
+- Prove that stand-ins never exceed locked JMC.
+- Wait long enough for proof-of-work reorganisations, and use each deposit once.
+- Cap the value at risk, and stop only its own funds when something fails.
+- Publish who or what verifies events, and how people get out if it closes.
+
+Agglayer is worth studying because it accounts for each connected chain separately [[17]](#references). A new proof-of-work chain is not accepted automatically: it would need suitable proofs, data and settlement rules. Polygon's CDK, a kit for launching dedicated chains, is a precedent only if one application ever outgrows the main chain [[28]](#references).
 
 A bridge or swap failure must never stop mining or ordinary payments, and no connection adds a mint, seizure or pause power. A screenshot, web request or price feed is not proof that something happened on another chain.
 
@@ -395,9 +420,9 @@ A bridge or swap failure must never stop mining or ordinary payments, and no con
 
 ### 11.1 The idea
 
-A person should be able to prove one fact without handing over the document behind it. Midnight is a network built for this. Private data stays with the user, and a zero-knowledge proof shows only that a stated rule was met [[11]](#references). Its contract language, Compact, makes a developer declare explicitly anything that becomes public [[20]](#references).
+A person should be able to prove one fact without handing over the document behind it. Midnight is a network built for this. Private data stays with the user, and a zero-knowledge proof shows only that a stated rule was met [[18]](#references). Its contract language, Compact, makes a developer declare explicitly anything that becomes public [[29]](#references).
 
-Midnight's mainnet has been live since March 2026. As of November 2026, its blocks were produced by permissioned operators, while anyone could deploy contracts [[21]](#references). Kingston-based Yaad Labs and the Midnight Jamaica community run developer education locally [[22]](#references). They are possible collaborators. No partnership exists.
+Midnight's mainnet has been live since March 2026. As of November 2026, its blocks were produced by permissioned operators, while anyone could deploy contracts [[30]](#references). Kingston-based Yaad Labs and the Midnight Jamaica community run developer education locally [[31]](#references). They are possible collaborators. No partnership exists.
 
 JamaicaCHAIN does not depend on Midnight, does not use its NIGHT or DUST tokens, and does not hide ordinary JMC transfers. JMC balances and payments are public.
 
@@ -423,7 +448,7 @@ A proof shows that a rule was met. It cannot show that the issuer told the truth
 
 ### 11.4 Rules for private data
 
-- Prefer making proofs on the user's own device. A remote prover may see the private inputs [[23]](#references), so using one needs clear consent.
+- Prefer making proofs on the user's own device. A remote prover may see the private inputs [[32]](#references), so using one needs clear consent.
 - Keep private data out of logs, web addresses, analytics and crash reports.
 - Back up private data separately from the wallet key. Losing it can make a proof impossible.
 - Use existing audited tools.
@@ -436,7 +461,7 @@ People should be able to run what they rely on. In practice:
 - The node, wallet and explorer are open source and can be hosted by anyone.
 - Releases are signed and reproducible, and downloadable from more than one place.
 - Several independent operators run the first-contact nodes and public query servers.
-- Learning materials, releases and static app pages can be mirrored by community centres, by ordinary websites or over IPFS [[24]](#references).
+- Learning materials, releases and static app pages can be mirrored by community centres, by ordinary websites or over IPFS [[33]](#references).
 
 IPFS addresses content by its hash. It does not keep a file online unless someone hosts it, and it is not private. Personal records never go there. A matching hash proves the bytes are the ones expected, not that the software is safe.
 
@@ -444,7 +469,7 @@ Volunteers can mine, run a full node, host a mirror or teach. Only mining is pai
 
 ## 13. Community distribution
 
-Airdrops use JMC that has already been mined. A sponsor buys it, mines it or is given it, then locks it for a campaign. Each campaign publishes who can claim, how much, until when and what happens to the remainder. Unclaimed funds go back to the sponsor or to the use stated at the start, following the pattern of Stellar's claimable balances [[8]](#references).
+Airdrops use JMC that has already been mined. A sponsor buys it, mines it or is given it, then locks it for a campaign. Each campaign publishes who can claim, how much, until when and what happens to the remainder. Unclaimed funds go back to the sponsor or to the use stated at the start, following the pattern of Stellar's claimable balances [[11]](#references).
 
 Priorities:
 
@@ -467,7 +492,7 @@ There is no administrator key, pause, seizure, forced upgrade or mint call (**De
 
 Before a public network exists, a change to the design is a pull request that edits this paper, with the reason recorded in [docs/decisions.md](docs/decisions.md).
 
-After that, changing a consensus rule means a fork, so it goes through a JamaicaCHAIN Improvement Proposal (JIP), modelled on Bitcoin's process [[25]](#references). A JIP states the problem, alternatives, exact specification, security effects, test vectors and activation point. Editors keep the process tidy and have no power to approve rules. Each node operator chooses which rules to run. Token holdings give no vote.
+After that, changing a consensus rule means a fork, so it goes through a JamaicaCHAIN Improvement Proposal (JIP), modelled on Bitcoin's process [[34]](#references). A JIP states the problem, alternatives, exact specification, security effects, test vectors and activation point. Editors keep the process tidy and have no power to approve rules. Each node operator chooses which rules to run. Token holdings give no vote.
 
 A change to coin issuance needs its own JIP and independent economic and security review.
 
@@ -481,11 +506,11 @@ Community groups can vote on their own budgets, one verified member to one vote 
 
 This section is not legal advice.
 
-Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[26]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[27]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to JamWallet, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[28]](#references). Services aimed at people in the United States or elsewhere need separate advice.
+Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to JamWallet, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
 
 Proof of work and open-source code do not remove a business's legal duties. A business that must verify identities does so off the chain and keeps those records itself. Running a node, mining or holding a key requires no registration with any project business.
 
-Personal data follows Jamaica's data protection standards [[29]](#references): collect little, protect it and delete it when it is no longer needed. The public ledger cannot delete anything. Identity numbers, hashes of them, home addresses, exact locations and private records therefore never go on it.
+Personal data follows Jamaica's data protection standards [[38]](#references): collect little, protect it and delete it when it is no longer needed. The public ledger cannot delete anything. Identity numbers, hashes of them, home addresses, exact locations and private records therefore never go on it.
 
 ## 16. Security and launch gates
 
@@ -563,6 +588,120 @@ The test of sovereignty is not whether the network makes its founders wealthy. I
 
 Built by Jamaicans. Open to the world. Owned by no one.
 
+## Appendix A. What we derive from other chains
+
+JamaicaCHAIN has its own consensus, coin and rules, and it builds on what earlier networks proved. This appendix lists each one, what is taken from it, and what is deliberately different. The section 1 labels apply here too. An idea without a label is **Later**.
+
+### Bitcoin
+
+- **Mining open to anyone, and every node checks every rule** (**Built**). Sections 3 and 6.
+- **A public, fixed issuance schedule with halvings** (**Built**). JMC halves every 2,000,000 blocks, against Bitcoin's 210,000, because blocks come every two minutes.
+- **Rewards that cannot be spent until buried** (**Built**). JMC uses the same 100-block wait [[39]](#references).
+- **A public improvement process** (**Decided**). JIPs follow the BIPs [[34]](#references). Editors organise; node operators decide.
+- **Upgrade restraint.** SegWit's block-weight limit shows capacity can be counted by cost, not just bytes [[40]](#references). The networked node also limits size and execution separately.
+- **Different here:** RandomX in place of SHA-256, so ordinary computers can take part.
+
+### Bitcoin Cash
+
+- **ASERT difficulty** (**Built**), including its integer-only design and published test vectors [[4]](#references).
+- **Adaptive block size** as the main precedent if demand ever justifies bigger blocks [[41]](#references). Any version here needs hard upper and lower limits, a slow rate of change, resistance to miners filling their own blocks, and proof that household computers keep up.
+- **A lesson about splits.** Bitcoin and Bitcoin Cash shared one history until August 1, 2017, then divided over scaling [[42]](#references). Lasting technical disagreement can become a permanent fork, which is why section 14 covers forks.
+- **Different here:** launch blocks stay at 1 MiB.
+
+### Monero
+
+- **RandomX mining** (**Built**) and the idea that a network belongs to people with ordinary computers [[2]](#references).
+- **The two-minute block interval** (**Proposed**) [[3]](#references).
+- **P2Pool**, which lets small miners share rewards without a pool operator [[19]](#references).
+- **Tail emission**, the small permanent reward in open question A [[3]](#references).
+- **Different here:** ordinary JMC transfers are public. Private proofs are handled separately (section 11).
+
+### Zcash
+
+- **Slow-start issuance** (**Built**), where the reward rises gradually at launch [[5]](#references).
+- **Different here:** no founder reward.
+
+### Ethereum
+
+- **Standard token interfaces.** ERC-20, ERC-721 and ERC-1155 show why wallets, markets and explorers should treat every token the same way [[43]](#references) [[44]](#references) [[45]](#references). Goods tokens follow one common format from the start.
+- **Readable signing** (**Proposed**). EIP-712 is the model for approvals that show the app, network and exact action [[46]](#references). Signing alone does not prevent replay, so counters and expiries are still needed.
+- **Sponsored fees** (**Proposed**). ERC-4337's paymasters show how someone else can pay a user's fee [[47]](#references). JamaicaCHAIN builds this in more simply (section 6).
+- **Contracts and their tools.** If contracts are added, Solidity code could run here with its own addresses, state and liquidity, paying fees in JMC. It would not be connected to the copy on Ethereum [[6]](#references).
+- **Predictable fees.** EIP-1559 separates a base fee from a tip, which makes quotes clearer [[48]](#references). A similar quote could be used here, but the whole fee would still go to miners.
+- **Scaling by layers.** Rollups settle many payments in one transaction [[49]](#references). They need fraud or validity proofs, available data and a safe exit, and a separate chain that posts occasional records is not one.
+- **A lesson about rescues.** After a contract failed in 2016, the DAO fork changed Ethereum's history and left two networks [[50]](#references). Here, failed applications are repaired within the application.
+- **A lesson about ordering.** Miners can profit by choosing the order of trades [[20]](#references), so swaps carry price limits and deadlines.
+- **Different here:** proof of work, no staking and no fee burning.
+
+### Polkadot
+
+- **The Polkadot SDK** (**Decided**). Its networking, storage, transaction pool and module system are the base of the networked node [[7]](#references).
+- **Runtime modules that can be tested alone** (**Built**). Mining rewards and goods tokens are separate modules.
+- **Versioned upgrades with migration checks.** The tools are useful, but an upgrade is still a rule change that node operators must choose.
+- **XCM**, a shared format for messages between chains [[51]](#references). A format does not deliver a message or prove where it came from.
+- **Different here:** no relay chain, shared security, DOT staking or token-weighted voting.
+
+### Cardano
+
+- **Written design reasons** (**Built**, in [docs/decisions.md](docs/decisions.md)) [[8]](#references).
+- **Checking money rules against independent models** (**Built**). The coin schedule exists twice, and the node and lab chain are compared on random transactions.
+- **Rehearsed upgrades.** Its hard-fork combinator is a precedent for planned transitions [[52]](#references).
+- **Different here:** accounts with balances instead of extended unspent outputs, and no stake pools.
+
+### Avalanche
+
+- **Separate networks for special purposes**, once an application truly needs one [[9]](#references).
+- **Different here:** one chain first. Dividing a small mining community across several chains would make each easier to attack.
+
+### TRON
+
+- **Cheap, familiar payments and one common token format** [[10]](#references).
+- **Fees a business can cover for its customers** (**Proposed**), without its stake-based resource system.
+- **Different here:** open mining instead of a small set of elected block producers.
+
+### Stellar
+
+- **Claimable balances** (**Proposed**). A sponsor locks funds, the recipient claims them, and unclaimed funds return [[11]](#references). This is the model for airdrops in section 13.
+- **Anchors** (**Proposed**). Independent businesses connect cash to the network through common interfaces for discovery, sign-in, identity checks, cross-border payment and quotes [[12]](#references). JamAnchors would follow this pattern.
+- **Path payments.** A customer pays in one asset and a seller receives another, using offers along the way [[53]](#references).
+- **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to JMC, and a wallet must show them.
+- **Different here:** no supply created at launch, and no trusted validator lists.
+
+### XRP Ledger
+
+- **Order books and pools working together**, with routes chosen by total cost [[55]](#references).
+- **A native coin as a bridge between other assets** [[13]](#references). Trading JERK for APPLE could route through JMC when that is cheaper, but would never be forced to.
+- **Different here:** open mining in place of trusted validator lists.
+
+### Sui
+
+- **Assets as objects** with an id, a type, an owner and a history [[15]](#references). This suits goods tokens, tickets and collectibles.
+- **Several actions in one step** [[56]](#references). Pay, receive a token and get a receipt, all or nothing. This covers actions on the chain, never the physical handover.
+- **Sponsored fees and easy sign-in** [[14]](#references). A person's first use should not require buying a coin. Optional sign-in with a familiar account needs study first [[57]](#references), and no single company's login can become required.
+- **Paying for what stays stored** [[58]](#references). Long-lived data has a cost, so expired listings and campaigns should be cleaned up.
+- **Running unrelated transactions in parallel** [[59]](#references), only once the one-at-a-time version is proven, and with identical results.
+- **Different here:** proof of work, and no Move contracts unless demand justifies a second system.
+
+### Polygon and Agglayer
+
+- **One payment flow over many providers.** Polygon's Open Money Stack brings cash access, wallets, stablecoins and settlement together [[16]](#references). JamPay and JamAnchors could offer merchants the same simplicity, with each provider named.
+- **Existing stablecoin and Ethereum-style apps** through a wallet connection to Polygon Chain [[60]](#references).
+- **Containing damage.** Agglayer's pessimistic proof aims to stop a broken chain from withdrawing more than it deposited [[17]](#references). Any bridge here needs a limit like that.
+- **A lesson about endings.** Polygon shut down its zkEVM Mainnet Beta in July 2026 [[61]](#references). Every outside connection needs an exit plan.
+- **Different here:** POL is not needed for anything on JamaicaCHAIN.
+
+### Midnight
+
+- **Proving a fact without showing the document** (**Proposed**, section 11) [[18]](#references).
+- **Explicit disclosure.** A developer must say what becomes public [[29]](#references).
+- **Fees separated from the coin people hold.** Holding NIGHT generates DUST, which pays fees and cannot be transferred [[62]](#references). JamaicaCHAIN reaches a similar goal with sponsored fees, without a second token.
+- **Familiar products on new rails.** Monument Bank's tokenized savings, announced in November 2026, mirror ordinary deposits, and the bank's own records stay official [[63]](#references). People should not need to understand the chain to use it.
+- **Different here:** open mining instead of permissioned block producers.
+
+### What none of this means
+
+These are precedents, not partnerships. Copying an idea does not copy a network's security, liquidity or users, and no project named here has endorsed JamaicaCHAIN.
+
 ## References
 
 Links were consulted in December 2026. Cited projects are precedents, not endorsements.
@@ -574,25 +713,59 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 5. [Zcash protocol specification, slow start](https://zips.z.cash/protocol/protocol.pdf)
 6. [Ethereum Virtual Machine](https://ethereum.org/developers/docs/evm/)
 7. [Polkadot SDK](https://github.com/paritytech/polkadot-sdk)
-8. [Stellar claimable balances](https://developers.stellar.org/docs/build/guides/transactions/claimable-balances)
-9. [Stellar anchors](https://developers.stellar.org/docs/learn/fundamentals/anchors)
-10. [Sui sponsored transactions](https://docs.sui.io/develop/transaction-payment/sponsor-txn)
-11. [Midnight, what it is and how private state works](https://docs.midnight.network/what-is-midnight)
-12. [Monero mining approaches, including P2Pool](https://docs.getmonero.org/interacting/mining/)
-13. [Maximal extractable value](https://ethereum.org/developers/docs/mev/)
-14. [Smart contracts on the Polkadot SDK](https://docs.parity.io/polkadot-sdk/customize-runtime/add-smart-contract-functionality/)
-15. [Polkadot SDK standalone chain template](https://github.com/paritytech/polkadot-sdk-solochain-template)
-16. [Substrate proof-of-work consensus crate](https://docs.rs/sc-consensus-pow/latest/sc_consensus_pow/)
-17. [Blockchain bridges and their risks](https://ethereum.org/developers/docs/bridges/)
-18. [THORChain, evaluating new chains](https://dev.thorchain.org/new-chains/evaluating-new-chains.html)
-19. [Agglayer pessimistic proof](https://docs.polygon.technology/interoperability/agglayer/core-concepts/pessimistic-proof/architecture)
-20. [Compact, explicit disclosure](https://docs.midnight.network/compact/reference/explicit-disclosure)
-21. [Midnight consensus architecture](https://docs.midnight.network/concepts/network-architecture/consensus)
-22. [Midnight and Yaad Labs in Jamaica](https://made-in.dev/blog/midnight-network-and-yaad-labs-bring-blockchain-privacy-innovation-to-jamaica)
-23. [Midnight proof server and sensitive inputs](https://docs.midnight.network/guides/run-proof-server)
-24. [IPFS persistence and pinning](https://docs.ipfs.tech/concepts/persistence/)
-25. [Bitcoin improvement proposal process](https://github.com/bitcoin/bips/blob/master/bip-0003.md)
-26. [Jamaica Information Service, virtual assets regulations approved in the Senate](https://jis.gov.jm/features/virtual-assets-regulations-approved-in-the-senate/)
-27. [Financial Services Commission of Jamaica, licensing consultation paper, June 2026](https://www.fscjamaica.org/wp-content/uploads/2026/06/2.-Public-Consultation-Paper-Proposed-Licensing-Regime-and-Regulatory-Measures-for-VASPs.pdf)
-28. [Bank of Jamaica regulatory sandbox](https://boj.org.jm/core-functions/financial-system/payment-systems/sandbox/)
-29. [Jamaica Office of the Information Commissioner, data protection standards](https://www.oic.gov.jm/page/data-protection-standards)
+8. [Cardano design rationale](https://docs.cardano.org/about-cardano/evolution/cardano-design-rationale)
+9. [Avalanche multi-chain architecture](https://build.avax.network/academy/avalanche-l1/avalanche-fundamentals/03-multi-chain-architecture-intro/03-L1)
+10. [TRON TRC-20 and resource model](https://developers.tron.network/docs/resource-model)
+11. [Stellar claimable balances](https://developers.stellar.org/docs/build/guides/transactions/claimable-balances)
+12. [Stellar anchors](https://developers.stellar.org/docs/learn/fundamentals/anchors)
+13. [XRP Ledger auto-bridging](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/autobridging)
+14. [Sui sponsored transactions](https://docs.sui.io/develop/transaction-payment/sponsor-txn)
+15. [Sui object model](https://docs.sui.io/develop/objects)
+16. [Polygon Open Money Stack](https://docs.polygon.technology/oms/overview)
+17. [Agglayer pessimistic proof](https://docs.polygon.technology/interoperability/agglayer/core-concepts/pessimistic-proof/architecture)
+18. [Midnight, what it is and how private state works](https://docs.midnight.network/what-is-midnight)
+19. [Monero mining approaches, including P2Pool](https://docs.getmonero.org/interacting/mining/)
+20. [Maximal extractable value](https://ethereum.org/developers/docs/mev/)
+21. [Smart contracts on the Polkadot SDK](https://docs.parity.io/polkadot-sdk/customize-runtime/add-smart-contract-functionality/)
+22. [Polkadot SDK standalone chain template](https://github.com/paritytech/polkadot-sdk-solochain-template)
+23. [Substrate proof-of-work consensus crate](https://docs.rs/sc-consensus-pow/latest/sc_consensus_pow/)
+24. [Blockchain bridges and their risks](https://ethereum.org/developers/docs/bridges/)
+25. [EIP-1193 wallet provider interface](https://eips.ethereum.org/EIPS/eip-1193)
+26. [Sui Wallet Standard](https://docs.sui.io/onchain-finance/asset-custody/wallets/wallet-standard)
+27. [CAIP-2 chain identifiers](https://standards.chainagnostic.org/CAIPs/caip-2)
+28. [Polygon Chain Development Kit](https://docs.polygon.technology/chain-development/cdk/index)
+29. [Compact, explicit disclosure](https://docs.midnight.network/compact/reference/explicit-disclosure)
+30. [Midnight consensus architecture](https://docs.midnight.network/concepts/network-architecture/consensus)
+31. [Midnight and Yaad Labs in Jamaica](https://made-in.dev/blog/midnight-network-and-yaad-labs-bring-blockchain-privacy-innovation-to-jamaica)
+32. [Midnight proof server and sensitive inputs](https://docs.midnight.network/guides/run-proof-server)
+33. [IPFS persistence and pinning](https://docs.ipfs.tech/concepts/persistence/)
+34. [Bitcoin improvement proposal process](https://github.com/bitcoin/bips/blob/master/bip-0003.md)
+35. [Jamaica Information Service, virtual assets regulations approved in the Senate](https://jis.gov.jm/features/virtual-assets-regulations-approved-in-the-senate/)
+36. [Financial Services Commission of Jamaica, licensing consultation paper, June 2026](https://www.fscjamaica.org/wp-content/uploads/2026/06/2.-Public-Consultation-Paper-Proposed-Licensing-Regime-and-Regulatory-Measures-for-VASPs.pdf)
+37. [Bank of Jamaica regulatory sandbox](https://boj.org.jm/core-functions/financial-system/payment-systems/sandbox/)
+38. [Jamaica Office of the Information Commissioner, data protection standards](https://www.oic.gov.jm/page/data-protection-standards)
+39. [Bitcoin developer guide, block chain](https://developer.bitcoin.org/devguide/block_chain.html)
+40. [BIP 141, Segregated Witness](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki)
+41. [Bitcoin Cash 2024 upgrade, adaptive block size limit](https://upgradespecs.bitcoincashnode.org/2024-05-15-upgrade/)
+42. [Bitcoin Cash upgrade history](https://bitcoincash.org/en/upgrade-history/)
+43. [ERC-20 token standard](https://ethereum.org/developers/docs/standards/tokens/erc-20/)
+44. [ERC-721 unique token standard](https://ethereum.org/developers/docs/standards/tokens/erc-721/)
+45. [ERC-1155 multi-token standard](https://ethereum.org/developers/docs/standards/tokens/erc-1155/)
+46. [EIP-712 typed data signing](https://eips.ethereum.org/EIPS/eip-712)
+47. [ERC-4337 account abstraction and paymasters](https://eips.ethereum.org/EIPS/eip-4337)
+48. [EIP-1559 fee market](https://eips.ethereum.org/EIPS/eip-1559)
+49. [Zero-knowledge rollups](https://ethereum.org/developers/docs/scaling/zk-rollups/)
+50. [EIP-779, the DAO fork](https://eips.ethereum.org/EIPS/eip-779)
+51. [Cross-consensus message format](https://paritytech.github.io/xcm-docs/overview/format.html)
+52. [Cardano hard forks](https://docs.cardano.org/about-cardano/evolution/about-hard-forks)
+53. [Stellar path payments](https://developers.stellar.org/docs/build/guides/transactions/path-payments)
+54. [Stellar asset issuer controls](https://developers.stellar.org/docs/tokens/control-asset-access)
+55. [XRP Ledger automated market makers](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/automated-market-makers)
+56. [Sui programmable transaction blocks](https://docs.sui.io/develop/transactions/ptbs/prog-txn-blocks)
+57. [Sui zkLogin](https://docs.sui.io/sui-stack/zklogin-integration/)
+58. [Sui storage](https://docs.sui.io/develop/sui-architecture/sui-storage)
+59. [Sui consensus and parallel execution](https://docs.sui.io/develop/sui-architecture/consensus)
+60. [Polygon Chain overview](https://docs.polygon.technology/pos/overview)
+61. [Polygon zkEVM Mainnet Beta sunset notice](https://polygon.technology/polygon-zkevm)
+62. [Midnight DUST architecture](https://docs.midnight.network/concepts/dust-architecture)
+63. [Monument Bank, tokenized savings announcement](https://www.monument.co/blog/monument-launches-tokenised-savings)
