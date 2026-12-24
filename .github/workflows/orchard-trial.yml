@@ -1,0 +1,43 @@
+name: Orchard trial
+
+on:
+  pull_request:
+    paths: [trials/orchard/**, .github/workflows/orchard-trial.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: trials/orchard
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --release --workspace --locked
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" > /dev/null
+      - run: phone/build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orchard-trial-apk
+          path: trials/orchard/target/apk/orchard-trial.apk
+      - name: Let the emulator use hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: trials/orchard/phone/check-on-emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-screen
+          path: trials/orchard/target/apk/screen.png
+          if-no-files-found: ignore
