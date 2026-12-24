@@ -599,6 +599,8 @@ A goods token is a claim on one real thing from one seller: a plate of jerk chic
 5. The token is burned and the locked IANI goes to the seller.
 6. If the offer ends first, the holder takes the locked IANI back.
 
+Steps 4 and 5 can happen in one scan. The holder's phone signs an order that names the token, the seller and a last block. The seller scans it and sends it, the token is burned, and the network fee comes out of the locked IANI. The holder needs no IANI and does not wait for a block. For a large order, a seller can ask for the token to be presented first.
+
 The network cannot see whether food changed hands. It limits what a dishonest seller can take, and it keeps a public count of what each seller has sold, handed over and refunded. The listing is public because it is an offer to everyone. Who bought is not.
 
 ### 3.4 Payments and Financial Inclusion
@@ -1017,6 +1019,7 @@ enum TransactionType {
     SEND_GOODS,       // give or send a token
     PRESENT,          // show a token at the counter
     FULFIL,           // seller confirms the handover
+    REDEEM,           // both in one scan: the holder signs, the seller sends
     CANCEL,           // seller declines, or holder takes the token back
     REFUND            // reclaim locked IANI after an offer ends
 };
@@ -1210,6 +1213,9 @@ LIST ----> BUY ----> PRESENT ----> FULFIL
                  |
                  +---------------> REFUND, after the offer ends
                                       token burned, locked IANI to the holder
+                 |
+                 +---------------> REDEEM, in one scan
+                                      token burned, locked IANI to the seller, less the fee
 ```
 
 ### C. Cultural Records
