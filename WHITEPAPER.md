@@ -116,7 +116,7 @@ Blockchain technology is reshaping the global financial landscape, but mining ha
 
 #### 1.2.3 Concepts Adapted from Other Networks
 
-IANI has its own consensus, coin and rules, but it did not begin from nothing. This section says what each network before it does, and what IANI adapts from it. Anything marked *planned* comes later.
+IANI has its own consensus, coin and rules, but it did not begin from nothing. This section says what each network before it does, and what IANI adapts from it.
 
 Three convictions decide what is taken:
 
@@ -149,7 +149,7 @@ IANI adapts:
 - RandomX, so that a laptop can mine
 - The two-minute block
 - Privacy for every payment, with no public option
-- Shared mining without a pool operator (*planned*)
+- Shared mining without a pool operator
 
 Instead of ring signatures, IANI hides the sender among every private coin on the network, not a group of 16.
 
@@ -188,9 +188,9 @@ IANI adapts:
 - One common format for every goods token, so any wallet can show any seller's token
 - Approval screens that say in plain words what is being signed
 - A clear quote of the fee before anyone signs, though the whole fee goes to the miner and none is burned
-- Fees that someone else can pay for a user (*planned*)
-- Price limits and deadlines on trades, because whoever builds a block can choose the order of the trades in it (*planned*)
-- Smart contracts that developers can write with Ethereum's familiar tools, and rollups, if people need them (*planned*)
+- Fees that someone else can pay for a user
+- Price limits and deadlines on trades, because whoever builds a block can choose the order of the trades in it
+- Smart contracts that developers can write with Ethereum's familiar tools, and rollups, if people need them
 
 When a contract failed in 2016, Ethereum changed its history to repair it, and the network split. IANI does not rewrite its history to rescue an application.
 
@@ -214,7 +214,7 @@ IANI adapts:
 
 - The toolkit, for its networking, storage and module system
 - Separate modules for mining rewards and goods tokens, each tested by itself
-- A common format for messages between chains, if IANI ever connects to one (*planned*)
+- A common format for messages between chains
 
 IANI stands alone. It does not use Polkadot's shared security, coin, validators or voting by coins held.
 
@@ -226,8 +226,8 @@ The XRP Ledger settles payments in seconds and has an exchange built into it. Pe
 
 IANI adapts:
 
-- The coin as a bridge between goods: a jerk chicken token swapped for an apple token through IANI, when that route is cheaper (*planned*)
-- Order books and shared pools working together, with the full cost shown before anyone agrees to a trade (*planned*)
+- The coin as a bridge between goods: a jerk chicken token swapped for an apple token through IANI, when that route is cheaper
+- Order books and shared pools working together, with the full cost shown before anyone agrees to a trade
 
 IANI has open mining, and no coins existed before it.
 
@@ -238,9 +238,9 @@ Stellar was made to move money across borders. Independent businesses called anc
 IANI adapts:
 
 - Payments that ignore borders. A payment from the Caribbean to West Africa works like one across the street, with no added charge for the distance
-- Paying with one thing while the other side receives another (*planned*)
-- Anchors: independent local businesses that trade IANI for local money at each end, with no power over the network (*planned*)
-- Gifts that wait to be claimed, and return to the sponsor if they are not (*planned*)
+- Paying with one thing while the other side receives another
+- Anchors: independent local businesses that trade IANI for local money at each end, with no power over the network
+- Gifts that wait to be claimed, and return to the sponsor if they are not
 
 Stellar created its whole supply at the start and relies on validators that participants choose to trust. IANI does neither.
 
@@ -251,7 +251,7 @@ TRON carries a very large share of the world's everyday stablecoin payments. Its
 IANI adapts:
 
 - Plain, familiar token payments
-- Businesses that can cover their customers' fees (*planned*)
+- Businesses that can cover their customers' fees
 
 IANI has no elected block producers, and nobody locks up coins to earn cheaper use.
 
@@ -261,11 +261,11 @@ Sui treats everything on the ledger as an object with its own identity, owner an
 
 IANI adapts:
 
-- Tickets and collectibles as objects of their own (*planned*)
-- Several actions that succeed or fail together (*planned*)
-- Fees paid by a sponsor (*planned*)
-- Easy sign-in, without making any one company's login necessary (*planned*)
-- Clearing away offers that have ended, so the ledger does not grow forever (*planned*)
+- Tickets and collectibles as objects of their own
+- Several actions that succeed or fail together
+- Fees paid by a sponsor
+- Easy sign-in, without making any one company's login necessary
+- Clearing away offers that have ended, so the ledger does not grow forever
 - Running unrelated transactions side by side, as a research subject
 
 Sui agrees by stake. IANI agrees by work.
@@ -278,7 +278,7 @@ Avalanche is a network of networks. A game, a company or an institution can run 
 
 IANI adapts:
 
-- A separate network for a special purpose, if one is ever truly needed (*planned*)
+- A separate network for a special purpose, when one is truly needed
 
 Proof of work is only as strong as the miners behind it. Splitting a young community would make every part easier to attack, so IANI starts as one chain.
 
@@ -288,9 +288,9 @@ Polygon runs a low-cost network that works with Ethereum's apps and tools, and i
 
 IANI adapts:
 
-- A hard limit on any future bridge, so a failure somewhere else does not become a loss here (*planned*)
-- One simple payment flow for a shop, whatever happens behind it (*planned*)
-- Wallet access to the apps and stablecoins already there (*planned*)
+- A hard limit on any bridge, so a failure somewhere else does not become a loss here
+- One simple payment flow for a shop, whatever happens behind it
+- Wallet access to the apps and stablecoins already there
 
 IANI does not need Polygon's coin, and does not settle on another chain.
 
@@ -300,9 +300,9 @@ Midnight is a platform for private apps, and a base for a decentralized web. On 
 
 IANI adapts:
 
-- Midnight's infrastructure as a place to build private apps with IANI as the money, such as a marketplace for art, music and crafts made as NFTs, private community votes, and tickets that do not name their holder (*planned*)
-- Proof of a single fact, such as claiming a gift once without revealing who you are (*planned*)
-- The rule that an app must say openly what it makes public (*planned*)
+- Midnight's infrastructure as a place to build private apps with IANI as the money, such as a marketplace for art, music and crafts made as NFTs, private community votes, and tickets that do not name their holder
+- Proof of a single fact, such as claiming a gift once without revealing who you are
+- The rule that an app must say openly what it makes public
 
 This keeps IANI's own chain small and easy to mine, while apps grow beside it on a network made for them. Midnight has its own fees and approved block producers. IANI uses neither, and keeps working without it.
 
@@ -454,11 +454,11 @@ Identity on IANI is cryptographic. It is a pair of keys that a person makes and 
 - **Signatures.** Only the private key can sign for its address, and every node checks every signature.
 - **Self-custody.** Nobody can sign for someone else, freeze their account or recover a lost key.
 
-Private payments already rest on zero-knowledge proofs. Proofs about a person are planned as a later addition, such as "I have not claimed this yet", without showing who is asking.
+Private payments rest on zero-knowledge proofs. The same kind of proof lets a person show one fact, such as "I have not claimed this yet", without showing who is asking.
 
 ### 3.2 Cultural Heritage Integration
 
-This is planned to follow goods tokens. It will enable:
+Cultural records on the ledger enable:
 
 - Digital preservation of cultural assets
 - NFTs for art, music and crafts, made and sold by the people who create them
@@ -487,7 +487,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 - The same payment within a town or between continents, with no added charge for crossing a border
 - Private payments by default, for everyone
 - No account to open and no minimum balance to keep
-- Fees that a sponsor can pay, so a free meal token would cost its holder nothing to use (*planned*)
+- Fees that a sponsor can pay, so a free meal token costs its holder nothing to use
 
 ## 4. Economic Model
 
@@ -495,7 +495,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 
 - **Native token:** IANI
 - **Total supply:** about 994.6 million IANI, never more than 1 billion
-- **Initial distribution:** none. Supply will start at zero
+- **Initial distribution:** none. Supply starts at zero
   - 100% - Mining
   - 0% - Public sale, team, advisors, founders or reserve
 - **Launch:** mining opens to everyone at once
@@ -545,7 +545,7 @@ A suggested split:
 
 #### 4.3.2 Distribution Mechanism
 
-Gifts from a fund will use claims that the network enforces (*planned*):
+Gifts from a fund use claims that the network enforces:
 
 ```cpp
 struct Campaign {
@@ -561,7 +561,7 @@ struct Campaign {
 
 #### 4.4.1 Cultural Asset Registration
 
-Registering a work creates no new coins. Artists will earn by selling their own NFTs, tickets and passes, and sponsors can reward preservation work from IANI they already hold.
+Registering a work creates no new coins. Artists earn by selling their own NFTs, tickets and passes, and sponsors can reward preservation work from IANI they already hold.
 
 #### 4.4.2 Cultural Fund Distribution
 
@@ -628,7 +628,7 @@ Location is never checked by the protocol, because it cannot be proved.
 
 #### 5.3.1 Cultural Data Protection
 
-Cultural records will follow these rules:
+Cultural records follow these rules:
 
 - Only a fingerprint of the work goes on the ledger
 - The work itself is stored by its keepers, in more than one place
@@ -757,11 +757,11 @@ enum TransactionType {
 };
 ```
 
-These are the only things a person can do on the network. There is no action that mints, seizes, pauses or changes the rules. General-purpose smart contracts are not part of the first network.
+These are the core actions. There is no action that mints, seizes, pauses or changes the rules.
 
 ## 8. Future Development
 
-### 8.1 Planned Features
+### 8.1 Features
 
 - **Layer 2 Scaling Solutions**
   - Payment channels for small, frequent payments
@@ -858,7 +858,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
                              |
         +--------------------+--------------------+
         |                    |                    |
-     [Wallet]       [Seller's Counter]   [Cultural Records, later]
+     [Wallet]       [Seller's Counter]     [Cultural Records]
 ```
 
 #### A.2 Block Structure Diagram
@@ -881,7 +881,7 @@ The test of sovereignty is not whether the network can make its founders wealthy
 | - Transactions               |
 |     Private Payments         |
 |     Goods Token Actions      |
-|     Cultural Records, later  |
+|     Cultural Records         |
 +------------------------------+
 ```
 
@@ -926,7 +926,7 @@ LIST ----> BUY ----> PRESENT ----> FULFIL
 
 ### C. Cultural Records
 
-An outline for the planned cultural features.
+How a cultural work is recorded and checked.
 
 #### C.1 Cultural Data Structure
 
