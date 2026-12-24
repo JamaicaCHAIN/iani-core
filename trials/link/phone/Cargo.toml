@@ -1,0 +1,16 @@
+[package]
+name = "link-trial-phone"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+iroh = "=1.7.0"
+jni = "0.21"
+link-trial = { path = ".." }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
