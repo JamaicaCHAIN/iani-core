@@ -1,4 +1,4 @@
-# JamWallet logo
+# LIGNUM logo
 
 The J bird is the doctor bird, Jamaica's national bird. Its bill, body and two long tail streamers make a J. The wing and tail repeat in fading steps, like a wingbeat too fast to see.
 

@@ -1,4 +1,4 @@
-# JamWallet and the counter
+# LIGNUM and the counter
 
 A web page for buying, giving and redeeming goods tokens, and for selling them. Buyers and sellers use the same page; sellers open the **Counter** tab.
 

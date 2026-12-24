@@ -1,5 +1,5 @@
 {
-  "name": "jamwallet-mobile",
+  "name": "lignum-mobile",
   "version": "0.1.0",
   "main": "index.ts",
   "dependencies": {
@@ -51,5 +51,5 @@
   },
   "private": true,
   "license": "MIT",
-  "description": "JamWallet for phones"
+  "description": "LIGNUM for phones"
 }

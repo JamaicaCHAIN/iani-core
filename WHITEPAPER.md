@@ -24,7 +24,7 @@ Each part of the design is in one of four states:
 5. [Goods tokens](#5-goods-tokens)
 6. [Accounts, transactions and fees](#6-accounts-transactions-and-fees)
 7. [Implementation](#7-implementation)
-8. [JamWallet and applications](#8-jamwallet-and-applications)
+8. [LIGNUM and applications](#8-lignum-and-applications)
 9. [Getting and exchanging JMC](#9-getting-and-exchanging-jmc)
 10. [SDKs and other networks](#10-sdks-and-other-networks)
 11. [Data sovereignty and Midnight](#11-data-sovereignty-and-midnight)
@@ -45,7 +45,7 @@ JamaicaCHAIN is an independent Layer 1 blockchain secured by proof of work that 
 
 On top of JMC, any seller can issue **goods tokens**: tradable claims on real everyday things, such as a plate of jerk chicken or a bag of apples. A goods token moves as freely as a memecoin, but every unit has JMC locked behind it. When the seller hands over the food, the token is burned and the seller is paid. If the listing expires first, the holder takes the locked JMC back.
 
-People use the network through JamWallet, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no JMC to eat. Private eligibility proofs come later through Midnight, an external privacy network. JamaicaCHAIN does not depend on it, or on any other chain, exchange, bank or company.
+People use the network through LIGNUM, a self-custodial wallet. A sponsor can pay the network fee, so someone with a free meal token needs no JMC to eat. Private eligibility proofs come later through Midnight, an external privacy network. JamaicaCHAIN does not depend on it, or on any other chain, exchange, bank or company.
 
 The project puts Jamaica first through access, education and local commerce, and stays open to everyone. It should keep working after the people who started it are gone.
 
@@ -82,7 +82,7 @@ Homes, land, vehicles, company shares and other titled property are out of scope
 | Part | What it does | Who controls it |
 |---|---|---|
 | JamaicaCHAIN | JMC, goods tokens, blocks, consensus | Independent miners and full nodes |
-| JamWallet | Keys, signing, payments, presenting tokens, discovery | The user; replaceable software |
+| LIGNUM | Keys, signing, payments, presenting tokens, discovery | The user; replaceable software |
 | Seller page | Listing goods, confirming handovers | Each seller |
 | JamExplorer | Blocks, transactions, tokens and seller records | Anyone who runs an indexer |
 | JamPay | Checkout button and SDK for websites | Merchants and their customers |
@@ -95,7 +95,7 @@ JamPay, JamExchange and JamAnchors are working names. None of the parts below th
 ```text
    Buyers, sellers, sponsors, developers
                     |
-   JamWallet   Seller page   JamExplorer   JamPay
+   LIGNUM   Seller page   JamExplorer   JamPay
                     |
         SDKs and public node interfaces
                     |
@@ -295,8 +295,8 @@ Trading goods tokens for JMC or for each other uses swap offers that complete in
 ## 6. Accounts, transactions and fees
 
 - **Accounts.** Each account is a public key with a balance and a counter. Whoever holds the key holds the account.
-- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. JamWallet uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
-- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. JamWallet always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
+- **Signatures.** The lab chain uses Ed25519 (**Built**). The networked node accepts Ed25519, sr25519 and secp256k1 for now. LIGNUM uses Ed25519 (**Proposed**), and whether that stays the default is open question C. It affects hardware wallets, Ethereum tools and future swap services.
+- **Replay protection.** Every transaction names the network's genesis hash, the account's counter and the last block at which it is valid. Signatures carry a fixed prefix, so a login or document signature can never be replayed as a payment. The genesis hash covers the network's rules, so lab, testnet and later networks never accept each other's transactions. The networked node also allows transactions with no expiry, and forgets an account's counter when its balance reaches exactly zero. If that account is funded again, an old transaction without an expiry could be replayed. LIGNUM always sets an expiry of about 64 blocks and will not empty an account (**Proposed**). That protects its users, not people using other software, so open question J stays open.
 - **Fees.** The lab minimum is 100 atomic units per encoded byte, all paid to the miner (**Built**). The networked node charges the same per byte plus a placeholder for execution, to be set from measurements (**Proposed**). Nothing is burned.
 
 ### Sponsored fees
@@ -329,11 +329,11 @@ Given the same successful transactions, the lab chain and the networked node mus
 
 No new cryptography is invented here. Dependencies are pinned, and public releases are reproducible, with checksums.
 
-## 8. JamWallet and applications
+## 8. LIGNUM and applications
 
-### 8.1 JamWallet
+### 8.1 LIGNUM
 
-JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). A phone app in `mobile/` does the same with the same key and signing code (**Built** for Android, same limits). App sign-in and fingerprint unlock are still **Proposed**.
+LIGNUM, called JamWallet in earlier drafts, is a phone-first, self-custodial wallet. It is named after lignum vitae, Jamaica's national flower and a very hard wood. A first version is in `wallet/`. It is a web page that covers the list below except someone else paying the fee (**Built**, for test networks only and not audited). A phone app in `mobile/` does the same with the same key and signing code (**Built** for Android, same limits). App sign-in and fingerprint unlock are still **Proposed**.
 
 - Keys are made and kept on the device, with backup and restore. No server receives them.
 - It shows JMC and goods tokens, with each token's seller, expiry and locked JMC.
@@ -342,7 +342,7 @@ JamWallet is a phone-first, self-custodial wallet. A first version is in `wallet
 - Payments show as pending, included or confirmed. An unconfirmed payment is never shown as final, though a seller may choose to accept the risk on a small sale.
 - Users can switch to another node or run their own. The wallet believes what its node says about listings and balances, so the choice of node matters (open question K).
 
-Signing in to an app with JamWallet proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
+Signing in to an app with LIGNUM proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
 
 ### 8.2 Discover
 
@@ -508,7 +508,7 @@ Community groups can vote on their own budgets, one verified member to one vote 
 
 This section is not legal advice.
 
-Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to JamWallet, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
+Jamaica's Parliament passed a Virtual Asset Service Providers law in October 2026, and the Senate affirmed its licensing regulations on October 30, 2026 [[35]](#references). The Financial Services Commission's June consultation proposed licence classes that included exchanges, cash conversion and wallet services [[36]](#references). A Jamaican lawyer needs to confirm which rules are in force and how they apply to LIGNUM, goods tokens, airdrops and any exchange. The Bank of Jamaica also runs a regulatory sandbox for financial technology [[37]](#references). Services aimed at people in the United States or elsewhere need separate advice.
 
 Proof of work and open-source code do not remove a business's legal duties. A business that must verify identities does so off the chain and keeps those records itself. Running a node, mining or holding a key requires no registration with any project business.
 
@@ -558,7 +558,7 @@ The order is **Decided**. Dates are deliberately absent. Tasks for each mileston
 |---|---|
 | 1. Lab chain | Run mining, payments and the jerk chicken flow on one computer |
 | 2. Networked node | Mine one chain together from several computers |
-| 3. JamWallet and the counter | Redeem a plate of food from a phone, without owning JMC for fees |
+| 3. LIGNUM and the counter | Redeem a plate of food from a phone, without owning JMC for fees |
 | 4. Market and Discover | Trade JERK for APPLE, and find sellers nearby |
 | 5. Public testnet | Join from any parish |
 | 6. Midnight | Claim a one-per-person airdrop without revealing who they are |
@@ -571,14 +571,14 @@ Goods tokens come before Midnight because they are the reason people would come.
 |---|---|---|
 | A | Finite supply, or a small permanent reward to pay for security? | Public testnet |
 | B | Difficulty half-life: 6, 12, 24 or 48 hours? | Public testnet |
-| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | JamWallet |
+| C | Default signature type for the wallet: Ed25519, sr25519 or secp256k1? | LIGNUM |
 | D | Starting difficulty | Public testnet |
 | E | JMC floats, so a listing's price can drift from what the food costs. Is a short expiry enough for sellers? | Seller app |
 | F | The final name for goods tokens | Seller app |
 | G | Block size, execution limit and fee weights, from measurements | Public testnet |
-| H | How a sponsor's approval is limited, and what happens if it runs out | JamWallet |
+| H | How a sponsor's approval is limited, and what happens if it runs out | LIGNUM |
 | I | Which verifier, credential and claim design to use with Midnight | Midnight |
-| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | JamWallet |
+| J | Replay after an account is emptied: should wallets always set an expiry, or should the node remember such accounts? | LIGNUM |
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 
 Answers are recorded in [docs/decisions.md](docs/decisions.md) and then written into this paper.

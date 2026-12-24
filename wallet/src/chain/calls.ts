@@ -1,4 +1,4 @@
-// Everything JamWallet can sign, and nothing else. The numbers are the call
+// Everything LIGNUM can sign, and nothing else. The numbers are the call
 // positions in runtime/src/lib.rs and pallets/goods/src/lib.rs. A test there
 // checks these encodings against the runtime (tests/encoding.json).
 

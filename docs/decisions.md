@@ -31,12 +31,12 @@ Each one can still change before a public network exists. After that, changing a
 |---|---|---|
 | A | Finite supply (current: 994.6M JMC, under a 1B ceiling) or a small permanent reward to pay for security? | Public testnet |
 | B | Difficulty half-life. Candidate is 12 hours; compare 6, 24 and 48 under sudden loss of miners. | Public testnet |
-| C | Signature type. The lab uses ed25519. The node accepts ed25519, sr25519 and secp256k1 for now; the wallet has to pick one default. **Proposed:** Ed25519, which JamWallet uses. The lab chain uses it too, audited JavaScript code exists for it, and hardware wallets support it. | JamWallet |
+| C | Signature type. The lab uses ed25519. The node accepts ed25519, sr25519 and secp256k1 for now; the wallet has to pick one default. **Proposed:** Ed25519, which LIGNUM uses. The lab chain uses it too, audited JavaScript code exists for it, and hardware wallets support it. | LIGNUM |
 | D | Starting difficulty. The lab's is trivially easy. | Public testnet |
 | E | JMC's price floats, so a listing priced in JMC can drift from what the food costs. Short expiry limits this. Is that enough for sellers? | Seller app |
 | F | Final name for the "goods token" idea. | Seller app |
 | G | Block size, execution limit and fee weights, from measurements. | Public testnet |
-| H | How is a fee sponsor's approval limited, and what happens if it runs out? | JamWallet |
+| H | How is a fee sponsor's approval limited, and what happens if it runs out? | LIGNUM |
 | I | Which verifier, credential and claim design to use with Midnight? | Midnight |
-| J | On the node, an account emptied to exactly zero JMC is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. JamWallet already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | JamWallet |
+| J | On the node, an account emptied to exactly zero JMC is forgotten, including its transaction count. If it is funded again, an old transaction signed without an expiry could be replayed. Should wallets always sign with an expiry, or should the node remember such accounts? **Proposed:** both. LIGNUM already sets an expiry and never empties an account. The node should also remember, because other software may do neither. That changes consensus, so it needs its own pull request. | LIGNUM |
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |

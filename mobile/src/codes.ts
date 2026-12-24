@@ -5,7 +5,7 @@ import { read, write, type Link } from '@wallet/links';
 
 export const textOf = (link: Link) => `jamwallet://open${write(link)}`;
 
-/** Null if it is not a JamWallet code. */
+/** Null if it is not a LIGNUM code. */
 export function screenFor(text: string): Href | null {
   const link = read(text);
   switch (link?.page) {

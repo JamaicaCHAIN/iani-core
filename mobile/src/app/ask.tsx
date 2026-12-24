@@ -22,7 +22,7 @@ const ANSWERS = [
   ],
   [
     'Why does my payment say "waiting for a miner"?',
-    'A miner has to put it in a block first. After that, each new block on top makes it harder to undo. JamWallet calls it confirmed at 6 blocks.',
+    'A miner has to put it in a block first. After that, each new block on top makes it harder to undo. LIGNUM calls it confirmed at 6 blocks.',
   ],
   [
     'Can a payment be reversed?',
@@ -33,7 +33,7 @@ const ANSWERS = [
 export default function Ask() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <Screen title="Ask Jam" back>
+    <Screen title="Ask Lignum" back>
       <Notice>
         The AI assistant isn't connected yet. For now, these answers are built into the app. Jam will
         never ask for your 12 words.

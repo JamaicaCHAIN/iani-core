@@ -1,4 +1,4 @@
-//! A small command-line wallet, for trying the chain before JamWallet exists.
+//! A small command-line wallet, for trying the chain before LIGNUM exists.
 //! It signs here and only sends finished transactions to the node.
 
 use std::{fmt, path::PathBuf, time::Duration};

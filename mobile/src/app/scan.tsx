@@ -13,7 +13,7 @@ export default function Scan() {
   const found = (text: string) => {
     if (done.current) return;
     const screen = screenFor(text);
-    if (!screen) return setError('That is not a JamWallet code.');
+    if (!screen) return setError('That is not a LIGNUM code.');
     done.current = true;
     router.replace(screen);
   };
@@ -29,9 +29,9 @@ export default function Scan() {
         </View>
       ) : (
         <>
-          <Text>JamWallet needs the camera to read codes. Nothing it sees is saved or sent.</Text>
+          <Text>LIGNUM needs the camera to read codes. Nothing it sees is saved or sent.</Text>
           {permission?.canAskAgain === false ? (
-            <Notice>The camera is off for JamWallet. Turn it on in your phone's settings.</Notice>
+            <Notice>The camera is off for LIGNUM. Turn it on in your phone's settings.</Notice>
           ) : (
             <Button label="Use the camera" onPress={() => void ask()} />
           )}

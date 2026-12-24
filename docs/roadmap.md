@@ -32,11 +32,11 @@ Depends on: node
 - `M:feature:infra` Release builds for Windows, macOS and Linux with checksums.
 - `S:test:infra` Measure memory, disk and hash rate on older desktops.
 
-## M3 — JamWallet and the counter
+## M3 — LIGNUM and the counter
 Goal: Someone who has never used crypto redeems a plate of food from a phone.
 Exit: A buyer and a seller complete the full jerk chicken flow by QR code on the test network.
 
-### wallet — JamWallet
+### wallet — LIGNUM
 Depends on: node
 - `L:feature:sec` Keys created and kept on the device, with backup and restore.
 - `M:feature:web` Send, receive, and show goods tokens with their expiry and locked JMC.
@@ -65,7 +65,7 @@ Depends on: wallet
 - `M:feature:money` Swap offers that complete in full or not at all.
 - `M:feature:web` Prices, volume and holders for each token.
 
-### discover — JamWallet Discover
+### discover — LIGNUM Discover
 Depends on: wallet
 - `L:feature:web` Map of sellers who opted in. Searching never sends or stores an exact location.
 - `M:feature:web` Quests: visit three sellers, unlock a sponsored meal.

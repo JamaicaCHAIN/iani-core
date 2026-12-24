@@ -1,4 +1,4 @@
-// What JamWallet puts in QR codes. Each is an ordinary web link, so a phone's
+// What LIGNUM puts in QR codes. Each is an ordinary web link, so a phone's
 // own camera app can open it, and the part after # never reaches a server.
 
 import { base64urlnopad } from '@scure/base';

@@ -1,6 +1,6 @@
-# The JamWallet phone app
+# The LIGNUM phone app
 
-JamWallet as an Android app, in `mobile/`. It does what the [web page](jamwallet.md) does and shares its key, signing and chain code, so both sign exactly the same transactions.
+LIGNUM as an Android app, in `mobile/`. It does what the [web page](lignum.md) does and shares its key, signing and chain code, so both sign exactly the same transactions.
 
 It is new, has not been audited and is for test networks only. Don't put anything in it you would mind losing. It has not been built for iPhone.
 
@@ -52,7 +52,7 @@ The layout follows wallets people already know, such as Phantom.
 
 ## Not there yet
 
-- **Ask Jam** shows a fixed set of answers. No AI service is connected.
+- **Ask Lignum** shows a fixed set of answers. No AI service is connected.
 - **Profile pictures** can be a goods token you hold. The chain has no NFTs.
 - Fingerprint unlock.
 - Tokens other than JMC and goods. The chain has no other kind.

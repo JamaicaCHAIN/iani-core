@@ -1,4 +1,4 @@
-//! JamWallet encodes transactions, storage keys and records by hand in
+//! LIGNUM encodes transactions, storage keys and records by hand in
 //! TypeScript. This writes down what the runtime expects, and `wallet/tests`
 //! must produce the same bytes. After a deliberate change, regenerate with:
 //!

@@ -1,6 +1,6 @@
 {
-  "name": "jamwallet",
-  "description": "JamWallet and the seller's counter for JamaicaCHAIN",
+  "name": "lignum",
+  "description": "LIGNUM and the seller's counter for JamaicaCHAIN",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",

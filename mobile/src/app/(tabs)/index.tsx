@@ -9,7 +9,7 @@ import { useLive } from '@/wallet';
 
 export default function Home() {
   const live = useLive();
-  if (!live) return <Loading title="JamWallet" />;
+  if (!live) return <Loading title="LIGNUM" />;
   const { snapshot, network, account } = live;
   const mine = snapshot.listings.filter((l) => snapshot.held.has(l.id));
   const orders = snapshot.orders.filter((o) => same(o.holder, account.id));
