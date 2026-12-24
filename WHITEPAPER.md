@@ -115,59 +115,121 @@ Blockchain technology is reshaping the global financial landscape, but mining ha
 
 #### 1.2.3 Concepts Adapted from Other Networks
 
-IANI has its own consensus, coin and rules. It adapts several key concepts from the networks that came before it. Those marked *planned* are not in the current design and come later.
+IANI has its own consensus, coin and rules, but it did not begin from nothing. Each network below answered a hard question well. This section says what the question was, what IANI takes from the answer, and what it leaves behind. Anything marked *planned* is not in the current design and comes later.
 
-**Bitcoin (2009)** proved that strangers can agree on one ledger without a company in the middle. IANI adapts:
+Three convictions decide what is taken:
 
-- Mining open to anyone, with every node checking every rule
-- A public issuance schedule with halvings
-- A 100-block wait before mined coins can be spent
-- Public improvement proposals that node operators are free to refuse
+- **Work over wealth.** Power over the network is earned by doing work that anyone can do. It is not bought by holding coins.
+- **Rules over rulers.** What can be written as a rule and checked by everyone should not depend on trusting someone.
+- **Use over speculation.** A coin is worth having when it can get a person something real, such as a plate of food.
 
-**Monero (2014)** kept mining within reach of ordinary computers. IANI adapts:
+**The foundation: who may write the ledger, and how money is made**
 
-- RandomX, a mining algorithm designed for general-purpose processors
-- A block about every two minutes
-- Shared mining without a pool operator (*planned*)
+##### Bitcoin (2009)
 
-IANI differs in that ordinary payments are public.
+- **The idea:** trust can come from proof instead of permission. Strangers can keep one honest ledger if writing to it costs real work and checking it costs almost nothing.
+- **What IANI takes:** open mining, where the chain with the most total work wins. Every node checks every rule for itself. Issuance is written into the rules and halves on a schedule, every 2,000,000 blocks. Mined coins wait 100 blocks before they can be spent. Changes are proposed in public, and node operators are free to refuse them.
+- **Why:** nobody can print, freeze or confiscate money when nobody is in charge of it.
+- **What it leaves out:** SHA-256 mining, which now needs specialised machines.
 
-**Zcash (2016)** began with small rewards that grew over its first weeks. IANI adapts the slow start, so the first people to hear of it do not take an outsized share. It leaves out the founder reward.
+##### Monero (2014)
 
-**Bitcoin Cash (2017)** adopted ASERT, a formula that corrects difficulty at every block. IANI uses it so that blocks stay steady as miners come and go. Block size that adapts to demand is a subject for research.
+- **The idea:** a network belongs to the people who can afford to run it. If only factories can mine, only factories decide.
+- **What IANI takes:** RandomX, which runs small random programs that suit an ordinary processor. Its key changes every 2,048 blocks. IANI also uses Monero's two-minute block time. Shared mining without a pool operator is *planned*. Monero's small permanent reward is one possible answer to an open question about paying miners in the far future.
+- **Why:** a laptop should be able to earn IANI, so that the first way to get the coin is to take part.
+- **What it leaves out:** hidden payments. Balances and transfers on IANI are public, so anyone can check them.
 
-**Ethereum (2015)** showed the value of common standards. IANI adapts:
+##### Zcash (2016)
 
-- One common format for every goods token, so any wallet can show any seller's token
-- Approval screens that say in plain words what is being signed
-- Smart contracts and rollups remain possible later, if people need them
+- **The idea:** a fair launch is about time as well as rules. The first days of a network are when it is easiest to mine and fewest people have heard of it.
+- **What IANI takes:** the slow start. The reward climbs evenly from almost nothing to 250 IANI over the first 43,200 blocks, about 60 days.
+- **Why:** hearing about IANI a week late should not cost someone their chance.
+- **What it leaves out:** the founders' share of the reward. All IANI goes to miners.
 
-IANI differs in using proof of work and burning no fees.
+##### Bitcoin Cash (2017)
 
-**Polkadot (2020)** offers an open toolkit for building independent chains. IANI adapts its networking, storage and module system. It does not use Polkadot's shared security, coin or validators.
+- **The idea:** a network should stay steady even when its miners do not.
+- **What IANI takes:** ASERT, a formula that sets each block's difficulty from how far the chain is ahead of or behind its schedule. It uses whole numbers only, so every computer gets the same answer. IANI's half-life is 12 hours: running 12 hours behind makes the next block half as hard.
+- **Why:** a young network can lose half its miners overnight. Blocks should recover quickly, without anyone stepping in.
+- **What it leaves out:** large blocks. IANI keeps to 1 MiB so that household computers can keep up. Block size that adapts to demand is a research subject. The 2017 split with Bitcoin also taught that people must be free to disagree and leave.
 
-**Cardano (2017)** treats design as something to be written down and checked. IANI adapts the habit of recording its reasons, and of checking its money rules with two independent implementations.
+**The craft: how the network is built and checked**
 
-**Stellar (2014)** made it simple to send money to someone who is not ready to receive it yet. IANI adapts gifts that wait to be claimed, and return to the sponsor if they are not (*planned*).
+##### Polkadot (2020)
 
-**XRP Ledger (2012)** uses its native coin as a bridge between other assets. IANI adapts the idea for goods: a jerk chicken token could be traded for an apple token through IANI when that is cheaper (*planned*).
+- **The idea:** a new chain should be free to make its own rules without rebuilding everything beneath them.
+- **What IANI takes:** its open Rust toolkit. The networking, storage, transaction queue and module system come from there. Proof of work, mining rewards and goods tokens are IANI's own modules on top.
+- **Why:** proven parts leave more care for the parts that are new.
+- **What it leaves out:** Polkadot's shared security, coin, validators and voting by coins held. IANI is not part of Polkadot.
 
-**TRON (2018)** made sending tokens feel simple and familiar. IANI adapts the idea that a business can cover its customers' fees (*planned*), without elected block producers.
+##### Cardano (2017)
 
-**Sui (2023)** made a person's first use of a blockchain easier. IANI adapts:
+- **The idea:** software that holds people's money should be argued for in writing and checked like a proof.
+- **What IANI takes:** the discipline. Reasons are recorded next to decisions. The coin schedule and difficulty are written twice, independently and in different languages, and the two must agree exactly.
+- **Why:** a mistake in money rules cannot be quietly undone once people rely on them.
+- **What it leaves out:** stake pools, and Cardano's way of recording coins as separate unspent pieces. IANI uses plain accounts with balances.
 
-- Fees paid by a sponsor (*planned*)
-- Several actions that succeed or fail together (*planned*)
-- Tickets and collectibles as objects with an owner and a history (*planned*)
+##### Ethereum (2015)
 
-**Avalanche (2020)** lets a special purpose have its own network. IANI starts as one chain, because splitting a young mining community would weaken it. Separate networks remain an option if one is ever truly needed (*planned*).
+- **The idea:** a ledger can hold agreements as well as money, and common standards let strangers' software work together.
+- **What IANI takes:** one common format for every goods token, so any wallet can show any seller's token. Approval screens say in plain words what is being signed. Smart contracts and rollups remain possible later (*planned*, if people need them).
+- **Why:** a shared format lets a small seller appear everywhere without asking each app.
+- **What it leaves out:** proof of stake, and burning fees. When a contract failed in 2016, Ethereum's history was changed to repair it, and the network split. IANI does not rewrite its history to rescue an application.
 
-**Polygon (2020)** works on limiting the damage when a connected chain fails. IANI adapts the idea for any future bridge (*planned*).
+**The experience: what it feels like to use**
 
-**Midnight (2026)** lets a person prove a fact without showing the document behind it. IANI adapts:
+##### XRP Ledger (2012)
 
-- Claiming a gift once without revealing who you are (*planned*)
-- Private proofs for art, music and crafts made as NFTs (*planned*)
+- **The idea:** one coin in the middle can connect many things that would never trade directly.
+- **What IANI takes:** the coin as a bridge, applied to goods. Someone could swap a jerk chicken token for an apple token through IANI, when that route is cheaper (*planned*).
+- **Why:** it gives the coin a job, and small goods a market.
+- **What it leaves out:** lists of trusted validators, and a supply created at the start.
+
+##### Stellar (2014)
+
+- **The idea:** money should be able to reach someone before they are ready for it.
+- **What IANI takes:** gifts locked on the network until they are claimed. The sponsor sets who may claim and by when, and whatever is left returns to them (*planned*).
+- **Why:** a meal can be given to someone who has never held a coin, and a promise can be kept without a company holding the money.
+- **What it leaves out:** a supply created at the start, and choosing which validators to trust.
+
+##### TRON (2018)
+
+- **The idea:** most people want to send something and be done. The chain should stay out of the way.
+- **What IANI takes:** plain, familiar token payments, and businesses that can cover their customers' fees (*planned*).
+- **Why:** a customer at a counter should not have to think about fees.
+- **What it leaves out:** a small elected group of block producers, and locking up coins to earn cheaper use.
+
+##### Sui (2023)
+
+- **The idea:** digital things should behave like things. Each has an owner and a history, and can be handed over.
+- **What IANI takes:** tickets and collectibles as objects of their own (*planned*), several actions that succeed or fail together (*planned*), and fees paid by a sponsor (*planned*). Goods tokens already have a clear life: bought, sent, presented, then fulfilled or refunded.
+- **Why:** paying and receiving should be one step, with no moment when one side has everything.
+- **What it leaves out:** consensus by stake, and its contract language.
+
+**The edges: growing, connecting and keeping private**
+
+##### Avalanche (2020)
+
+- **The idea:** one chain does not have to do every job.
+- **What IANI takes:** the option of a separate network for a special purpose, if one is ever truly needed (*planned*).
+- **Why it waits:** proof of work is only as strong as the miners behind it. Splitting a young community would make every part easier to attack, so IANI starts as one chain.
+- **What it leaves out:** several chains at launch, and security by stake.
+
+##### Polygon (2020)
+
+- **The idea:** connect to other chains, but assume that one of them will fail.
+- **What IANI takes:** a hard limit for any future bridge, so that a broken chain can never take out more than was put in through it (*planned*).
+- **Why:** a failure somewhere else should not become a loss here.
+- **What it leaves out:** its coin, and settling on another chain.
+
+##### Midnight (2026)
+
+- **The idea:** privacy is choosing what to show. A person can prove one fact without handing over the document behind it.
+- **What IANI takes:** private proofs for claiming a gift once without revealing who you are (*planned*), and for art, music and crafts made as NFTs (*planned*). Whatever becomes public must be stated openly.
+- **Why:** a public ledger is good for checking money and bad for keeping secrets. Personal details should never have to go on it.
+- **What it leaves out:** permissioned block producers and a second token for fees. IANI works without Midnight.
+
+Taken together, Bitcoin gives IANI its principle, Monero its doorway, and Zcash and Bitcoin Cash a fair and steady start. Polkadot, Cardano and Ethereum shape how it is built, and the rest shape how it should feel, grow and protect people. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
 
 These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
 
