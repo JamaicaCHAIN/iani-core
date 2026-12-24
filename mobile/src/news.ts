@@ -53,7 +53,7 @@ export function newsFor({ snapshot, network, account }: Live, activity: Entry[])
       title: left < 0 ? `${listing.symbol} expired` : `${listing.symbol} expires soon`,
       detail:
         left < 0
-          ? `Take back the JMC locked behind ${plural(units, listing.symbol)}`
+          ? `Take back the IANI locked behind ${plural(units, listing.symbol)}`
           : `${span(left + 1, network.spacing)} left to use ${plural(units, listing.symbol)}`,
       screen: `/token/${id}` as Href,
     });

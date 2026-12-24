@@ -32,7 +32,7 @@ export default function ProfileScreen() {
         {held.length
           ? 'Pick a token you hold.'
           : 'Once you hold a token, you can use it as your picture.'}{' '}
-        JamaicaCHAIN has no NFTs yet, so NFT pictures come later.
+        IANI has no NFTs yet, so NFT pictures come later.
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {held.map((listing) => {

@@ -4,8 +4,14 @@
 
 import { bytes, compact, join, u128, u16, u32, u64, u8, utf8 } from './codec.ts';
 
-/** Rules this wallet was written for. It refuses to sign for any others. */
-export const RULES = { name: 'jamaicachain', spec: 1, transaction: 1 };
+/**
+ * Rules this wallet was written for. It refuses to sign for any others. The
+ * first test network reports the chain's earlier name.
+ */
+export const RULES = { names: ['jamaicachain', 'iani'], spec: 1, transaction: 1 };
+
+/** Names a listing cannot use: the coin, and what the first test network calls it. */
+export const COIN_NAMES = ['IANI', 'JMC'];
 
 /** Blocks a transaction stays valid for. It can never be replayed after that. */
 export const LIFETIME = 64;
@@ -13,7 +19,7 @@ export const LIFETIME = 64;
 export interface NewListing {
   symbol: string;
   redeemsFor: string;
-  /** Atomic JMC per unit. */
+  /** Atomic IANI per unit. */
   price: bigint;
   /** Hundredths of a percent paid to the seller at sale. */
   upfrontBps: number;

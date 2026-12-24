@@ -17,7 +17,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import encodeQR from 'qr';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import { lockedPerUnit, type Listing } from '@wallet/chain/node';
 import type { Link } from '@wallet/links';
 import { refresh } from '@wallet/session';
@@ -289,7 +289,7 @@ export function TokenRow(props: {
       icon={<TicketBadge symbol={listing.symbol} />}
       title={listing.symbol}
       detail={listing.redeemsFor}
-      side={units === undefined ? formatJmc(listing.price) : `× ${units}`}
+      side={units === undefined ? formatIani(listing.price) : `× ${units}`}
       sideDetail={expiry(listing, props.height, props.spacing)}
       onPress={props.onPress}
     />
@@ -306,8 +306,8 @@ export function TokenFacts(props: { listing: Listing; height: number; spacing: n
       </View>
       <Facts
         rows={[
-          ['Price', formatJmc(listing.price)],
-          ['Locked behind each', formatJmc(lockedPerUnit(listing))],
+          ['Price', formatIani(listing.price)],
+          ['Locked behind each', formatIani(lockedPerUnit(listing))],
           ['Expires', expiry(listing, props.height, props.spacing)],
           ['Sold by', who(listing.seller)],
         ]}

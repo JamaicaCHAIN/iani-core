@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import * as asks from '@wallet/asks';
 import { lockedPerUnit } from '@wallet/chain/node';
 import { check, read } from '@wallet/links';
@@ -62,7 +62,7 @@ export default function CheckOrder() {
       <Facts
         rows={[
           ['Customer', who(order.holder)],
-          ['You will receive', formatJmc(lockedPerUnit(listing) * order.units)],
+          ['You will receive', formatIani(lockedPerUnit(listing) * order.units)],
           ['Confirmations', `${Math.max(snapshot.height - order.openedAt + 1, 1)}`],
         ]}
       />

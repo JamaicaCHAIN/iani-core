@@ -24,9 +24,9 @@ export default function Token() {
         </>
       ) : (
         <>
-          <Text>This listing expired. You can take back the JMC locked behind it.</Text>
+          <Text>This listing expired. You can take back the IANI locked behind it.</Text>
           <Button
-            label="Take back locked JMC"
+            label="Take back locked IANI"
             onPress={() => set({ ask: asks.refund(listing, held) })}
           />
         </>

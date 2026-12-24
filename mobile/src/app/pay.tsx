@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { formatJmc, parseJmc } from '@wallet/amount';
+import { formatIani, parseIani } from '@wallet/amount';
 import * as asks from '@wallet/asks';
 import { set } from '@wallet/session';
 import { useAddress } from '@/ui/forms';
@@ -14,7 +14,7 @@ export default function Pay() {
   const [text, setText] = useState('');
   if (!live) return <Loading title="Pay" back />;
   const { balance } = live.snapshot;
-  const amount = parseJmc(text);
+  const amount = parseIani(text);
   const error = !text
     ? null
     : amount === null
@@ -26,8 +26,8 @@ export default function Pay() {
     <Screen title="Pay" back>
       {field}
       <Field
-        label="Amount in JMC"
-        hint={`You have ${formatJmc(balance)}`}
+        label="Amount in IANI"
+        hint={`You have ${formatIani(balance)}`}
         error={error}
         value={text}
         onChangeText={setText}

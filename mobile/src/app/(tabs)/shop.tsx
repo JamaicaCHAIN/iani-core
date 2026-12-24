@@ -1,11 +1,11 @@
 // What sellers offer, laid out like a market. Everything shown is read from the
-// chain: JMC has no outside price, and a listing's price never moves.
+// chain: IANI has no outside price, and a listing's price never moves.
 
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import type { Listing } from '@wallet/chain/node';
 import { expiry, record, same, who } from '@wallet/words';
 import { useFavourites } from '@/favourites';
@@ -95,7 +95,7 @@ export default function Markets() {
                   </View>
                   <View style={styles.price}>
                     <Text kind="strong" style={{ color: color.green }}>
-                      {formatJmc(l.price)}
+                      {formatIani(l.price)}
                     </Text>
                   </View>
                 </View>
@@ -152,7 +152,7 @@ export default function Markets() {
             icon={<TicketBadge symbol={l.symbol} size={52} />}
             title={l.symbol}
             detail={l.redeemsFor}
-            side={formatJmc(l.price)}
+            side={formatIani(l.price)}
             sideDetail={`${l.maxUnits - l.sold} left`}
             onPress={() => router.push(`/goods/${l.id}`)}
           />

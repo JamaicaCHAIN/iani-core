@@ -1,4 +1,4 @@
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import type { Entry } from '@wallet/activity';
 import { status } from '@wallet/words';
 import { Loading, RoundIcon, Row, Screen, Text } from '@/ui/parts';
@@ -27,7 +27,7 @@ export default function Activity() {
           title={entry.title}
           detail={
             status(entry, live.snapshot.height) +
-            (entry.fee ? `. Fee ${formatJmc(BigInt(entry.fee))}` : '')
+            (entry.fee ? `. Fee ${formatIani(BigInt(entry.fee))}` : '')
           }
         />
       ))}

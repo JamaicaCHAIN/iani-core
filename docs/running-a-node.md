@@ -21,7 +21,7 @@ Leave out `--mine` for a node that only checks blocks. Each mining thread uses a
 
 ## Sell and redeem something
 
-For a phone, use [LIGNUM](lignum.md). From a terminal, these commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.
+For a phone, use [JamWallet](jamwallet.md). From a terminal, these commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.
 
 ```sh
 # Seller: 10 units at 0.02 JMC, a quarter paid at sale, the rest locked until handover

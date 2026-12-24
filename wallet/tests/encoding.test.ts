@@ -100,7 +100,7 @@ test('results are read from a block full of events', () => {
   const events = fromHex(expected.events);
   expect(outcome(events, 0)).toEqual({ fee: 1_000n, error: null });
   expect(outcome(events, 1)).toEqual({ fee: 2_000n, error: 'It sold out first.' });
-  expect(outcome(events, 2).error).toMatch(/not enough JMC/);
+  expect(outcome(events, 2).error).toMatch(/not enough IANI/);
   expect(outcome(events, 3).error).toMatch(/refused/);
   expect(outcome(events, 4)).toEqual({ fee: 5_000n, error: null });
   expect(() => outcome(events, 5)).toThrow();

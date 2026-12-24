@@ -6,7 +6,7 @@ export default function Receive() {
   if (!account) return null;
   return (
     <Screen title="Receive" back>
-      <Text>Show this to someone who is paying you JMC or giving you a token.</Text>
+      <Text>Show this to someone who is paying you IANI or giving you a token.</Text>
       <QrCode link={{ page: 'pay', to: account.address }} label="Your address as a QR code" />
       <Text kind="code" testID="address" selectable style={{ textAlign: 'center' }}>
         {account.address}

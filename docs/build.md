@@ -54,4 +54,4 @@ cargo build --release --locked -p jamaica-node
 cargo test --release --locked -p jamaica-runtime -p jamaica-node
 ```
 
-The wallet's checks are in [LIGNUM](lignum.md#checks).
+The wallet's checks are in [JamWallet](jamwallet.md#checks).

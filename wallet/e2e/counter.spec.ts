@@ -64,7 +64,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: join(SHOTS, `
 /** Reads the approval sheet, then signs. */
 async function approve(page: Page, button: string, ...shows: string[]) {
   const sheet = page.getByRole('dialog');
-  for (const text of [...shows, 'Fee, paid by you', 'JamaicaCHAIN Lab (test)']) {
+  for (const text of [...shows, 'Fee, paid by you', 'IANI Lab (test)']) {
     await expect(sheet).toContainText(text);
   }
   await sheet.getByRole('button', { name: button }).click();
@@ -106,11 +106,11 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     });
     for (const address of [sellerAddress, outsiderAddress]) {
       await buyer.goto(`${WALLET}#/pay/${address}`);
-      await buyer.getByLabel('Amount in JMC').fill('0.02');
+      await buyer.getByLabel('Amount in IANI').fill('0.02');
       await buyer.getByRole('button', { name: 'Review' }).click();
-      await approve(buyer, 'Pay 0.02 JMC', address);
+      await approve(buyer, 'Pay 0.02 IANI', address);
     }
-    await expect(seller.getByTestId('balance')).toHaveText('0.02 JMC');
+    await expect(seller.getByTestId('balance')).toHaveText('0.02 IANI');
   });
 
   await test.step('the seller lists jerk chicken', async () => {
@@ -118,10 +118,10 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     await seller.getByRole('link', { name: 'List something new' }).click();
     await seller.getByLabel('Short name').fill('jerk');
     await seller.getByLabel('What one gets you').fill('One quarter jerk chicken with festival');
-    await seller.getByLabel('Price in JMC').fill('0.02');
+    await seller.getByLabel('Price in IANI').fill('0.02');
     await shot(seller, 'seller-new-listing');
     await seller.getByRole('button', { name: 'Review' }).click();
-    await approve(seller, 'Put it on sale', '0.005 JMC', '0.015 JMC');
+    await approve(seller, 'Put it on sale', '0.005 IANI', '0.015 IANI');
     await seller.locator('.ticket-link').click();
     await expect(seller.locator('.qr')).toBeVisible();
   });
@@ -131,12 +131,12 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     await expect(buyer.getByRole('heading', { name: 'JERK' })).toBeVisible();
     await buyer.getByLabel('How many').fill('2');
     await shot(buyer, 'buyer-goods');
-    await buyer.getByRole('button', { name: 'Buy for 0.04 JMC' }).click();
-    await expect(buyer.getByRole('dialog')).toContainText('0.03 JMC');
+    await buyer.getByRole('button', { name: 'Buy for 0.04 IANI' }).click();
+    await expect(buyer.getByRole('dialog')).toContainText('0.03 IANI');
     await expect(buyer.getByRole('dialog').getByRole('button').first()).toBeEnabled();
     await expect(buyer.getByRole('dialog').getByRole('heading')).toBeInViewport();
     await shot(buyer, 'buyer-approve');
-    await approve(buyer, 'Pay 0.04 JMC', 'One quarter jerk chicken with festival');
+    await approve(buyer, 'Pay 0.04 IANI', 'One quarter jerk chicken with festival');
     await expect(buyer.locator('.ticket .units')).toHaveText('× 2');
     await shot(buyer, 'buyer-home');
   });
@@ -146,8 +146,8 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
   await test.step('the buyer buys something that will expire', async () => {
     await tab(buyer, 'Shop');
     await buyer.locator('.ticket-link', { hasText: 'APPLE' }).click();
-    await buyer.getByRole('button', { name: 'Buy for 0.01 JMC' }).click();
-    await approve(buyer, 'Pay 0.01 JMC', 'One bag of apples');
+    await buyer.getByRole('button', { name: 'Buy for 0.01 IANI' }).click();
+    await approve(buyer, 'Pay 0.01 IANI', 'One bag of apples');
     await expect(buyer.locator('.ticket', { hasText: 'APPLE' })).toBeVisible();
   });
 
@@ -180,7 +180,7 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     await expect(seller.locator('.verdict')).toContainText('right customer');
     await shot(seller, 'seller-check');
     await seller.getByRole('button', { name: 'Food handed over' }).click();
-    await approve(seller, 'Yes, they have it', '0.015 JMC');
+    await approve(seller, 'Yes, they have it', '0.015 IANI');
     await expect(buyer.getByText('Handed over')).toBeVisible();
     await shot(buyer, 'buyer-done');
     await expect(seller.locator('.record')).toContainText('1handed over');
@@ -195,11 +195,11 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
     await expect(buyer.getByText('back in your wallet')).toBeVisible();
   });
 
-  await test.step('the expired token is swapped for its locked JMC', async () => {
+  await test.step('the expired token is swapped for its locked IANI', async () => {
     await tab(buyer, 'Wallet');
     const apples = buyer.locator('.ticket', { hasText: 'APPLE' });
-    await apples.getByRole('button', { name: 'Take back locked JMC' }).click();
-    await approve(buyer, 'Take back my JMC', '0.01 JMC');
+    await apples.getByRole('button', { name: 'Take back locked IANI' }).click();
+    await approve(buyer, 'Take back my IANI', '0.01 IANI');
     await expect(apples).toBeHidden();
   });
 

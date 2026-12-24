@@ -19,7 +19,7 @@ export default function Use() {
     <Screen title={`Use ${listing.symbol}`} back>
       <TokenFacts listing={listing} height={snapshot.height} spacing={network.spacing} />
       <Notice tone="warn">
-        Only do this at the counter. Once you place the order, the seller can collect the locked JMC.
+        Only do this at the counter. Once you place the order, the seller can collect the locked IANI.
       </Notice>
       {field}
       <Button

@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import { find } from '@wallet/words';
 import { Facts, Loading, Missing, QrCode, Screen, Text } from '@/ui/parts';
 import { useLive } from '@/wallet';
@@ -17,12 +17,12 @@ export default function MyListing() {
       <Facts
         rows={[
           ['Each one gets the buyer', listing.redeemsFor],
-          ['Price', formatJmc(listing.price)],
+          ['Price', formatIani(listing.price)],
           ['Sold', `${listing.sold} of ${listing.maxUnits}`],
           ['Handed over', `${listing.redeemed}`],
           ['Refunded', `${listing.refunded}`],
           ['Still owed to customers', `${listing.sold - listing.redeemed - listing.refunded}`],
-          ['Locked, yours on handover', formatJmc(listing.escrow)],
+          ['Locked, yours on handover', formatIani(listing.escrow)],
         ]}
       />
     </Screen>

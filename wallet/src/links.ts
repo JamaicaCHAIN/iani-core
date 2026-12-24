@@ -22,7 +22,7 @@ export const FRESH = 120;
 
 // No transaction starts with these bytes, so this signature can never be one.
 const message = (genesis: string, order: bigint, time: number) =>
-  utf8(`JamaicaCHAIN order code\nnetwork ${genesis}\norder ${order}\ntime ${time}`);
+  utf8(`IANI order code\nnetwork ${genesis}\norder ${order}\ntime ${time}`);
 
 export function prove(account: Account, genesis: string, order: bigint, time: number): Proof {
   return { time, signature: account.sign(message(genesis, order, time)) };

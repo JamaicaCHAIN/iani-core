@@ -23,11 +23,11 @@ This repository holds the whitepaper, the consensus rules, a reference chain tha
 | [`crates/lab`](crates/lab) | One-machine reference chain: RandomX mining, signatures, fork choice |
 | [`crates/pow`](crates/pow) | RandomX hashing, shared by the lab chain and the node |
 | [`node`](node), [`runtime`](runtime), [`pallets`](pallets) | The networked node, built on the Polkadot SDK |
-| [`wallet`](wallet) | LIGNUM and the seller's counter, for a phone browser |
+| [`wallet`](wallet) | JamWallet and the seller's counter, for a phone browser |
 | [`tools/reference.py`](tools/reference.py) | Second implementation of the coin schedule and difficulty, used to check the first |
 | [`vectors`](vectors) | Test vectors both implementations must match |
-| [`mobile`](mobile) | [LIGNUM as an Android app](docs/lignum-app.md) |
-| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [using LIGNUM](docs/lignum.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
+| [`mobile`](mobile) | [JamWallet as an Android app](docs/jamwallet-app.md) |
+| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [using JamWallet](docs/jamwallet.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
 
 Getting started
 ---------------
@@ -38,7 +38,7 @@ With [Rust](https://rustup.rs), CMake and a C++ compiler installed:
 cargo run --release --locked -p jamaica-lab -- demo
 ```
 
-The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers. With a node running, [LIGNUM](docs/lignum.md) sells and redeems from a phone.
+The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers. With a node running, [JamWallet](docs/jamwallet.md) sells and redeems from a phone.
 
 License
 -------

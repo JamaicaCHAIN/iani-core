@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 import { router } from 'expo-router';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import { expiry, find, networkName, plural, same } from '@wallet/words';
 import { Button, Loading, RoundIcon, Row, Screen, Text, TicketBadge } from '@/ui/parts';
 import { color } from '@/ui/theme';
@@ -13,7 +13,7 @@ export default function Home() {
   const { snapshot, network, account } = live;
   const mine = snapshot.listings.filter((l) => snapshot.held.has(l.id));
   const orders = snapshot.orders.filter((o) => same(o.holder, account.id));
-  const [amount, coin] = formatJmc(snapshot.balance).split(' ');
+  const [amount, coin] = formatIani(snapshot.balance).split(' ');
   return (
     <Screen
       pull
@@ -69,8 +69,8 @@ export default function Home() {
             style={{ width: 46, height: 46, borderRadius: 23 }}
           />
         }
-        title="JamaicaCHAIN"
-        detail={`${amount} JMC`}
+        title="IANI"
+        detail={`${amount} IANI`}
       />
       {mine.map((listing) => {
         const units = snapshot.held.get(listing.id)!;
@@ -80,7 +80,7 @@ export default function Home() {
             icon={<TicketBadge symbol={listing.symbol} />}
             title={listing.redeemsFor}
             detail={plural(units, listing.symbol)}
-            side={formatJmc(listing.price * units)}
+            side={formatIani(listing.price * units)}
             sideDetail={expiry(listing, snapshot.height, network.spacing)}
             onPress={() => router.push(`/token/${listing.id}`)}
           />

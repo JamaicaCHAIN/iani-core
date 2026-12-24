@@ -9,7 +9,7 @@ import { color, radius } from '@/ui/theme';
 
 const ANSWERS = [
   [
-    'How do I buy food with JMC?',
+    'How do I buy food with IANI?',
     'Open Shop, pick something and pay. You get a token. At the counter, open the token and choose "Use at the counter", then let the seller scan your code.',
   ],
   [
