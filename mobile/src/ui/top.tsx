@@ -75,7 +75,7 @@ export function Top({ live }: { live: Live }) {
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <RoundButton icon="sparkles" label="Ask Jam" tint={color.gold} onPress={open('/ask')} />
+        <RoundButton icon="sparkles" label="Ask Lignum" tint={color.gold} onPress={open('/ask')} />
         <RoundButton icon="scan" label="Scan" onPress={open('/scan')} />
         <RoundButton
           icon="notifications-outline"

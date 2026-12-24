@@ -12,7 +12,7 @@ export const plural = (units: bigint, symbol: string) => `${units} ${symbol}`;
 
 /** Networks this wallet can name. Coins on all of them are worth nothing. */
 const NAMES: Record<string, string> = {
-  '0xa02dfa2e9572348bb29af3f31834b902af78ebb121ab43b3204c09b9b7510f07': 'JamaicaCHAIN Lab (test)',
+  '0xa02dfa2e9572348bb29af3f31834b902af78ebb121ab43b3204c09b9b7510f07': 'IANI Lab (test)',
 };
 
 export function networkName(network: Network): string {

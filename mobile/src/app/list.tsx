@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { parseJmc, parseUnits } from '@wallet/amount';
+import { parseIani, parseUnits } from '@wallet/amount';
 import * as asks from '@wallet/asks';
+import { COIN_NAMES } from '@wallet/chain/calls';
 import { utf8 } from '@wallet/chain/codec';
 import { set } from '@wallet/session';
 import { Button, Field, Loading, Screen, Text } from '@/ui/parts';
@@ -79,25 +80,25 @@ export default function NewListing() {
 
   const errors = {
     symbol:
-      symbol === 'JMC'
-        ? 'JMC is the coin. Choose another name.'
+      COIN_NAMES.includes(symbol)
+        ? `${symbol} is a name for the coin. Choose another.`
         : symbol && !/^[A-Z0-9]+$/.test(symbol)
           ? 'Use letters and digits only.'
           : null,
     text:
       utf8(text.trim()).length > MAX_TEXT ? `Shorten it to ${MAX_TEXT} characters or fewer.` : null,
-    price: price && !parseJmc(price) ? 'Write an amount like 2 or 0.5.' : null,
+    price: price && !parseIani(price) ? 'Write an amount like 2 or 0.5.' : null,
     units: units && !parseUnits(units) ? 'Write a whole number.' : null,
   };
   const ready =
-    symbol && text.trim() && parseJmc(price) && parseUnits(units) && !Object.values(errors).some(Boolean);
+    symbol && text.trim() && parseIani(price) && parseUnits(units) && !Object.values(errors).some(Boolean);
 
   const review = () => {
     const blocks = Math.min(Math.ceil(length / network.spacing), MAX_LIFETIME);
     const listing = {
       symbol,
       redeemsFor: text.trim(),
-      price: parseJmc(price)!,
+      price: parseIani(price)!,
       upfrontBps: upfront * 100,
       maxUnits: parseUnits(units)!,
       expiresAt: BigInt(snapshot.height + blocks),
@@ -124,7 +125,7 @@ export default function NewListing() {
         onChangeText={setText}
       />
       <Field
-        label="Price in JMC"
+        label="Price in IANI"
         error={errors.price}
         value={price}
         onChangeText={setPrice}
@@ -146,7 +147,7 @@ export default function NewListing() {
       />
       <Choice
         label="Open for"
-        hint="Shorter is safer for you, because the price of JMC moves."
+        hint="Shorter is safer for you, because the price of IANI moves."
         options={LENGTHS}
         value={length}
         onChange={setLength}

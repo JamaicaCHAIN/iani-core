@@ -1,6 +1,6 @@
-# The JamWallet phone app
+# The LIGNUM phone app
 
-JamWallet as an Android app, in `mobile/`. It does what the [web page](jamwallet.md) does and shares its key, signing and chain code, so both sign exactly the same transactions.
+LIGNUM as an Android app, in `mobile/`. It does what the [web page](jamwallet.md) does and shares its key, signing and chain code, so both sign exactly the same transactions.
 
 It is new, has not been audited and is for test networks only. Don't put anything in it you would mind losing. It has not been built for iPhone.
 
@@ -34,8 +34,8 @@ In the simulator the app finds the computer at `10.0.2.2:8080`. Anywhere else, s
 
 ## Finding your way around
 
-- **Home** has your balance, then JMC and each goods token you hold, with **Send** and **Receive** below.
-- **Markets** lists what sellers offer. Hot markets are the ones people have bought most from. Prices are in JMC, which has no outside price, so nothing is shown in dollars and no price moves.
+- **Home** has your balance, then IANI and each goods token you hold, with **Send** and **Receive** below.
+- **Markets** lists what sellers offer. Hot markets are the ones people have bought most from. Prices are in IANI, which has no outside price, so nothing is shown in dollars and no price moves.
 - **Counter** is for selling: scan a customer's code, answer orders and list goods.
 - **Activity** is what this phone has sent.
 - The menu button beside the bar reaches everything else.
@@ -52,10 +52,10 @@ The layout follows wallets people already know, such as Phantom.
 
 ## Not there yet
 
-- **Ask Jam** shows a fixed set of answers. No AI service is connected.
+- **Ask Lignum** shows a fixed set of answers. No AI service is connected.
 - **Profile pictures** can be a goods token you hold. The chain has no NFTs.
 - Fingerprint unlock.
-- Tokens other than JMC and goods. The chain has no other kind.
+- Tokens other than IANI and goods. The chain has no other kind.
 
 ## Checks
 

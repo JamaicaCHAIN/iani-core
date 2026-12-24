@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { advance, CONFIRMATIONS, type Blocks, type Entry } from '../src/activity.ts';
-import { formatJmc, parseJmc, parseUnits } from '../src/amount.ts';
+import { formatIani, parseIani, parseUnits } from '../src/amount.ts';
 import { accountFrom, entropyOf, fromAddress, lock, newPhrase, phraseOf, unlock } from '../src/keys.ts';
 import { check, FRESH, prove, read, write } from '../src/links.ts';
 
@@ -8,15 +8,15 @@ const make = () => accountFrom(entropyOf(newPhrase())!);
 const NET = '0x' + '07'.repeat(32);
 
 test('amounts are exact', () => {
-  expect(parseJmc('12')).toBe(1_200_000_000n);
-  expect(parseJmc('0.5')).toBe(50_000_000n);
-  expect(parseJmc('1.00000001')).toBe(100_000_001n);
+  expect(parseIani('12')).toBe(1_200_000_000n);
+  expect(parseIani('0.5')).toBe(50_000_000n);
+  expect(parseIani('1.00000001')).toBe(100_000_001n);
   for (const bad of ['', '.', '.5', '1.', '-1', '+1', '1.000000001', '1e3', '1,5']) {
-    expect(parseJmc(bad), bad).toBeNull();
+    expect(parseIani(bad), bad).toBeNull();
   }
-  expect(formatJmc(100_000_001n)).toBe('1.00000001 JMC');
-  expect(formatJmc(123_456_750_000_000n)).toBe('1,234,567.5 JMC');
-  expect(formatJmc(0n)).toBe('0 JMC');
+  expect(formatIani(100_000_001n)).toBe('1.00000001 IANI');
+  expect(formatIani(123_456_750_000_000n)).toBe('1,234,567.5 IANI');
+  expect(formatIani(0n)).toBe('0 IANI');
   expect(parseUnits('0')).toBeNull();
   expect(parseUnits('1.5')).toBeNull();
   expect(parseUnits('12')).toBe(12n);

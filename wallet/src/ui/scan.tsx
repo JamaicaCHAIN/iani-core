@@ -27,7 +27,7 @@ function follow(text: string): boolean {
   return link !== null;
 }
 
-const UNKNOWN = 'That is not a JamWallet code.';
+const UNKNOWN = 'That is not a LIGNUM code.';
 
 export function Scan() {
   // Browsers only allow live video on a secure page. Photos work anywhere.

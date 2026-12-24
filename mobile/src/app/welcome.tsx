@@ -23,7 +23,7 @@ export default function Welcome() {
           style={{ width: 112, height: 112, borderRadius: 28 }}
         />
         <Text kind="title" accessibilityRole="header" style={{ fontSize: 34, lineHeight: 42 }}>
-          JamWallet
+          LIGNUM
         </Text>
         <Text kind="soft" style={{ textAlign: 'center', fontSize: 17, lineHeight: 24 }}>
           Buy a plate of food, show your code, eat. Your keys stay on this phone.

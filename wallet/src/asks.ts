@@ -1,7 +1,7 @@
 // Every request to sign, worded once, so the web page and the phone app always
 // tell people the same thing about the same transaction.
 
-import { formatJmc } from './amount.ts';
+import { formatIani } from './amount.ts';
 import { calls, type NewListing } from './chain/calls.ts';
 import { lockedPerUnit, type Listing, type Network, type Order } from './chain/node.ts';
 import { fromAddress } from './keys.ts';
@@ -14,7 +14,7 @@ export interface Ask {
   rows: [label: string, value: string][];
   note?: string;
   call: Uint8Array;
-  /** JMC that leaves the account, not counting the fee. */
+  /** IANI that leaves the account, not counting the fee. */
   cost: bigint;
   /** Page to open once it is sent. */
   next: (hash: string) => string;
@@ -24,10 +24,10 @@ const home = () => '/';
 const counter = () => '/counter';
 
 export const pay = (to: string, amount: bigint): Ask => ({
-  title: `Pay ${formatJmc(amount)}`,
-  button: `Pay ${formatJmc(amount)}`,
+  title: `Pay ${formatIani(amount)}`,
+  button: `Pay ${formatIani(amount)}`,
   rows: [
-    ['Amount', formatJmc(amount)],
+    ['Amount', formatIani(amount)],
     ['To', to],
   ],
   note: 'Payments cannot be reversed.',
@@ -41,17 +41,17 @@ export function buy(listing: Listing, units: bigint, height: number, network: Ne
   const locked = lockedPerUnit(listing) * units;
   return {
     title: `Buy ${plural(units, listing.symbol)}`,
-    button: `Pay ${formatJmc(cost)}`,
+    button: `Pay ${formatIani(cost)}`,
     rows: [
       ['Buy', `${plural(units, listing.symbol)} (listing ${listing.id})`],
       ['Each one gets you', listing.redeemsFor],
       ['Seller', who(listing.seller)],
-      ['You pay', formatJmc(cost)],
-      ['Seller gets now', formatJmc(cost - locked)],
-      ['Locked until handover', formatJmc(locked)],
+      ['You pay', formatIani(cost)],
+      ['Seller gets now', formatIani(cost - locked)],
+      ['Locked until handover', formatIani(locked)],
       ['Use it within', span(listing.expiresAt - height + 1, network.spacing)],
     ],
-    note: `If the seller never hands it over, you can take back ${formatJmc(locked)} after it expires. The rest is not refundable.`,
+    note: `If the seller never hands it over, you can take back ${formatIani(locked)} after it expires. The rest is not refundable.`,
     call: calls.buy(listing.id, units),
     cost,
     next: home,
@@ -96,12 +96,12 @@ export const takeBack = (order: Order, symbol: string): Ask => ({
 
 export const refund = (listing: Listing, units: bigint): Ask => ({
   title: `Return ${plural(units, listing.symbol)}`,
-  button: 'Take back my JMC',
+  button: 'Take back my IANI',
   rows: [
     ['Return', `${plural(units, listing.symbol)} (listing ${listing.id})`],
-    ['You get back', formatJmc(lockedPerUnit(listing) * units)],
+    ['You get back', formatIani(lockedPerUnit(listing) * units)],
   ],
-  note: 'This listing expired, so the JMC locked behind it is yours to take back.',
+  note: 'This listing expired, so the IANI locked behind it is yours to take back.',
   call: calls.refund(listing.id, units),
   cost: 0n,
   next: home,
@@ -115,12 +115,12 @@ export function list(listing: NewListing, blocks: number, spacing: number): Ask 
     rows: [
       ['Sell', `${listing.maxUnits} ${listing.symbol}`],
       ['Each one gets the buyer', listing.redeemsFor],
-      ['Price each', formatJmc(listing.price)],
-      ['You get at sale', formatJmc(listing.price - locked)],
-      ['You get on handover', formatJmc(locked)],
+      ['Price each', formatIani(listing.price)],
+      ['You get at sale', formatIani(listing.price - locked)],
+      ['You get on handover', formatIani(locked)],
       ['Open for', span(blocks, spacing)],
     ],
-    note: 'The price and the promise can never be changed. JMC can rise or fall, and you still owe whatever you have sold.',
+    note: 'The price and the promise can never be changed. IANI can rise or fall, and you still owe whatever you have sold.',
     call: calls.list(listing),
     cost: 0n,
     next: counter,
@@ -133,7 +133,7 @@ export const handOver = (order: Order, listing: Listing): Ask => ({
   rows: [
     ['Handed over', plural(order.units, listing.symbol)],
     ['To', who(order.holder)],
-    ['You receive', formatJmc(lockedPerUnit(listing) * order.units)],
+    ['You receive', formatIani(lockedPerUnit(listing) * order.units)],
   ],
   note: 'Only confirm once the customer has the goods. This cannot be undone.',
   call: calls.fulfil(order.id),

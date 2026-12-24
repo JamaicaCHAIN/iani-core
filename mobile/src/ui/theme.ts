@@ -1,4 +1,4 @@
-// JamaicaCHAIN's green and gold, on the dark ground from the web wallet.
+// IANI's green and gold, on the dark ground from the web wallet.
 export const color = {
   ground: '#050b08',
   /** Behind the logo. Matches the splash screen in app.json. */

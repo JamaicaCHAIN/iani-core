@@ -1,7 +1,7 @@
 // The buyer's side: balance, tokens, paying, buying and presenting.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatJmc, parseJmc, parseUnits } from '../amount.ts';
+import { formatIani, parseIani, parseUnits } from '../amount.ts';
 import { settled, type Entry } from '../activity.ts';
 import * as asks from '../asks.ts';
 import type { Network, Snapshot } from '../chain/node.ts';
@@ -37,7 +37,7 @@ export function Home(live: Live) {
     <main>
       <section class="balance">
         <span class="label">Balance</span>
-        <strong data-testid="balance">{formatJmc(snapshot.balance)}</strong>
+        <strong data-testid="balance">{formatIani(snapshot.balance)}</strong>
         <nav>
           <a class="button" href="#/scan">
             Scan
@@ -94,7 +94,7 @@ export function Home(live: Live) {
               </>
             ) : (
               <button onClick={() => set({ ask: asks.refund(listing, snapshot.held.get(listing.id)!) })}>
-                Take back locked JMC
+                Take back locked IANI
               </button>
             )}
           </Ticket>
@@ -117,7 +117,7 @@ export function Activity(props: { entries: Entry[]; height: number }) {
             <span>{entry.title}</span>
             <small>
               {status(entry, props.height)}
-              {entry.fee && `. Fee ${formatJmc(BigInt(entry.fee))}`}
+              {entry.fee && `. Fee ${formatIani(BigInt(entry.fee))}`}
             </small>
           </li>
         ))}
@@ -129,7 +129,7 @@ export function Activity(props: { entries: Entry[]; height: number }) {
 export function Receive({ account }: Live) {
   return (
     <Page title="Receive" back="#/">
-      <p>Show this to someone who is paying you JMC or giving you a token.</p>
+      <p>Show this to someone who is paying you IANI or giving you a token.</p>
       <QrCode link={{ page: 'pay', to: account.address }} label="Your address as a QR code" />
       <p class="address" data-testid="address">
         {account.address}
@@ -163,7 +163,7 @@ export function Pay(props: Live & { to?: string }) {
   const { snapshot } = props;
   const { to, field } = useAddress(props.to);
   const [text, setText] = useState('');
-  const amount = parseJmc(text);
+  const amount = parseIani(text);
   const error = !text
     ? null
     : amount === null
@@ -174,7 +174,7 @@ export function Pay(props: Live & { to?: string }) {
   return (
     <Page title="Pay" back="#/">
       {field}
-      <Field label="Amount in JMC" hint={`You have ${formatJmc(snapshot.balance)}`} error={error}>
+      <Field label="Amount in IANI" hint={`You have ${formatIani(snapshot.balance)}`} error={error}>
         <input inputMode="decimal" value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </Field>
       <button
@@ -276,7 +276,7 @@ export function Goods(props: Live & { id: bigint }) {
               set({ ask: asks.buy(listing, units!, snapshot.height, network) })
             }
           >
-            {cost === null ? 'Buy' : `Buy for ${formatJmc(cost)}`}
+            {cost === null ? 'Buy' : `Buy for ${formatIani(cost)}`}
           </button>
         </>
       ) : (
@@ -331,7 +331,7 @@ export function Use(props: Live & { id: bigint }) {
       />
       <p class="notice">
         <strong>Only do this at the counter.</strong> Once you place the order, the seller can
-        collect the locked JMC.
+        collect the locked IANI.
       </p>
       {field}
       <button

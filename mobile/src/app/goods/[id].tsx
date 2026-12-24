@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { formatJmc } from '@wallet/amount';
+import { formatIani } from '@wallet/amount';
 import * as asks from '@wallet/asks';
 import { set } from '@wallet/session';
 import { find, who } from '@wallet/words';
@@ -42,7 +42,7 @@ export default function Goods() {
           </Text>
           {field}
           <Button
-            label={units ? `Buy for ${formatJmc(listing.price * units)}` : 'Buy'}
+            label={units ? `Buy for ${formatIani(listing.price * units)}` : 'Buy'}
             disabled={!units}
             onPress={() => set({ ask: asks.buy(listing, units!, snapshot.height, network) })}
           />

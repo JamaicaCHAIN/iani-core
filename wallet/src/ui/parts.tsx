@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import encodeQR from 'qr';
-import { formatJmc } from '../amount.ts';
+import { formatIani } from '../amount.ts';
 import { lockedPerUnit, type Listing } from '../chain/node.ts';
 import { write, type Link } from '../links.ts';
 import { expiry, networkName, same, short, span, who } from '../words.ts';
@@ -29,7 +29,7 @@ export function Page(props: { title: string; back?: string; children: ComponentC
 }
 
 /** One goods token, drawn as the meal ticket it stands for. The stub shows the
- *  part a buyer can rely on: the JMC locked behind each unit. */
+ *  part a buyer can rely on: the IANI locked behind each unit. */
 export function Ticket(props: {
   listing: Listing;
   height: number;
@@ -54,11 +54,11 @@ export function Ticket(props: {
       <div class="stub">
         <div>
           <span class="label">Price</span>
-          <strong>{formatJmc(listing.price)}</strong>
+          <strong>{formatIani(listing.price)}</strong>
         </div>
         <div>
           <span class="label">Locked each</span>
-          <strong>{formatJmc(lockedPerUnit(listing))}</strong>
+          <strong>{formatIani(lockedPerUnit(listing))}</strong>
         </div>
         <div>
           <span class="label">Expires</span>

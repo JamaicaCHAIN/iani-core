@@ -14,7 +14,7 @@ const ITEMS: [icon: IconName, label: string, screen: Href][] = [
   ['scan', 'Scan', '/scan'],
   ['swap-horizontal', 'Markets', '/shop'],
   ['pricetag', 'Sell something', '/list'],
-  ['sparkles', 'Ask Jam', '/ask'],
+  ['sparkles', 'Ask Lignum', '/ask'],
   ['key', 'My 12 words', '/backup'],
   ['settings', 'Settings', '/settings'],
 ];

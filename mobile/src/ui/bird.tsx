@@ -60,7 +60,7 @@ export function Bird({ size }: { size: number }) {
     <Animated.View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="JamWallet"
+      accessibilityLabel="LIGNUM"
       style={[{ width: size, height: size }, hover]}
     >
       {WINGS.map((_, i) => (

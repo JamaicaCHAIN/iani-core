@@ -95,7 +95,7 @@ export function readOrder(id: bigint, data: Uint8Array): Order {
   return { id, goods: r.u64(), holder: r.id(), units: r.u64(), openedAt: Number(r.u64()) };
 }
 
-/** JMC locked behind one unit. Same rounding as `crates/rules/src/goods.rs`. */
+/** IANI locked behind one unit. Same rounding as `crates/rules/src/goods.rs`. */
 export function lockedPerUnit(l: Pick<Listing, 'price' | 'upfrontBps'>): bigint {
   const bps = BigInt(l.upfrontBps);
   return l.price - ((l.price / 10_000n) * bps + ((l.price % 10_000n) * bps) / 10_000n);
@@ -158,7 +158,7 @@ export class Node {
       this.best(),
     ]);
     if (
-      version.specName !== RULES.name ||
+      !RULES.names.includes(version.specName) ||
       version.specVersion !== RULES.spec ||
       version.transactionVersion !== RULES.transaction
     ) {
