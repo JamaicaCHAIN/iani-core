@@ -12,7 +12,7 @@ IANI is the name of the network and of its coin. It comes from the Rastafari "I 
 
 ## Table of Contents
 
-- [Genesis Block](#genesis-block)
+- [Founding Declaration](#founding-declaration)
 - [1. Introduction](#1-introduction)
 - [2. Technical Architecture](#2-technical-architecture)
 - [3. Key Features](#3-key-features)
@@ -25,9 +25,11 @@ IANI is the name of the network and of its coin. It comes from the Rastafari "I 
 - [References](#references)
 - [Appendix](#appendix)
 
-## Genesis Block
+## Founding Declaration
 
-This is the declaration IANI began from. It is kept exactly as it was written on December 1, 2024, when the network was called JamaicaChain.
+This is the declaration IANI began from, written on December 1, 2024, when the project was called JamaicaChain. Its words are kept exactly as they were.
+
+The declaration speaks of a genesis block and a launch, but neither has happened yet. IANI has no genesis block today. It will be created when the public network starts.
 
 ```text
 ██████████████████████████
@@ -44,7 +46,7 @@ This is the declaration IANI began from. It is kept exactly as it was written on
         ████████████████
 ```
 
-**Genesis Block - December 1, 2024**
+**December 1, 2024**
 
 > In the digital dawn of our nation's future, we establish JamaicaChain not merely as a blockchain, but as a declaration of Jamaica's technological independence. For too long have our artists lost their rightful claims to their creations, our people paid excessive fees to move their own money, and our cultural heritage remained vulnerable to the tides of time.
 >
@@ -342,7 +344,7 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 
 - **Native token:** IANI
 - **Total supply:** about 994.6 million IANI, never more than 1 billion
-- **Initial distribution:** none. Supply at genesis is zero
+- **Initial distribution:** none. Supply will start at zero
   - 100% - Mining
   - 0% - Public sale, team, advisors, founders or reserve
 - **Launch:** mining opens to everyone at once, and coins from test networks never convert

@@ -28,8 +28,8 @@ Each one can still change before a public network exists. After that, changing a
 | 18 | IANI is the only named unit, and it is never plural: 2 IANI, 0.5 IANI. | One word to learn. A second name for small amounts was tried on December 24, 2026 and dropped the same day. |
 | 19 | The wallet is called LIGNUM. It replaces JamWallet. | Lignum vitae is a very hard, strong wood. |
 | 20 | Lab 1 keeps its first block, id and protocol id from before the rename. | Test nodes stay on the same chain. The next test network takes the new identity. |
-| 21 | The whitepaper follows the November 2024 original section by section, with today's design in each, and carries the genesis declaration. JAM-DEX integration and parish-based validation are gone. Technical detail moved to `docs/design.md`. | A whitepaper says what the network is and why. Test results, the wallet and links to other documents made it too detailed. |
-| 22 | Only the genesis declaration speaks for Jamaica. The rest of the whitepaper is neutral. | The declaration is a dated historical statement and stays word for word. IANI itself is technology that belongs to no country. |
+| 21 | The whitepaper follows the November 2024 original section by section, with today's design in each, and carries the founding declaration of December 1, 2024. JAM-DEX integration and parish-based validation are gone. Technical detail moved to `docs/design.md`. | A whitepaper says what the network is and why. Test results, the wallet and links to other documents made it too detailed. |
+| 22 | Only the founding declaration speaks for Jamaica. The rest of the whitepaper is neutral. | The declaration is a dated historical statement and stays word for word. IANI itself is technology that belongs to no country. |
 
 ## Open
 
