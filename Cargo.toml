@@ -1,0 +1,60 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "pallets/*", "runtime", "node"]
+# The node pulls in the whole Polkadot SDK, so a plain `cargo test` skips it.
+default-members = ["crates/lab", "crates/pow", "crates/rules"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+codec = { package = "parity-scale-codec", version = "3.7", default-features = false, features = ["derive"] }
+primitive-types = { version = "0.13.1", default-features = false, features = ["codec"] }
+
+# Polkadot SDK, stable2612. Move these together or not at all.
+frame-executive = { version = "51.0.0", default-features = false }
+frame-support = { version = "51.0.0", default-features = false }
+frame-system = { version = "51.0.0", default-features = false }
+frame-system-rpc-runtime-api = { version = "46.0.0", default-features = false }
+pallet-balances = { version = "53.0.0", default-features = false }
+pallet-timestamp = { version = "51.0.0", default-features = false }
+pallet-transaction-payment = { version = "52.0.0", default-features = false }
+pallet-transaction-payment-rpc = "55.0.0"
+pallet-transaction-payment-rpc-runtime-api = { version = "52.0.0", default-features = false }
+sc-basic-authorship = "0.60.0"
+sc-cli = { version = "0.66.0", default-features = false }
+sc-client-api = "51.0.0"
+sc-consensus = "0.62.0"
+sc-consensus-pow = "0.62.0"
+sc-executor = "0.53.0"
+sc-network = "0.63.0"
+sc-service = { version = "0.65.0", default-features = false }
+sc-transaction-pool = "51.0.0"
+sc-transaction-pool-api = "50.0.0"
+scale-info = { version = "2.11", default-features = false, features = ["derive"] }
+sp-api = { version = "46.0.0", default-features = false }
+sp-block-builder = { version = "46.0.0", default-features = false }
+sp-blockchain = "49.0.0"
+sp-consensus-pow = { version = "0.52.0", default-features = false }
+sp-core = { version = "45.0.0", default-features = false }
+sp-genesis-builder = { version = "0.27.0", default-features = false }
+sp-inherents = { version = "46.0.0", default-features = false }
+sp-io = { version = "51.0.0", default-features = false }
+sp-keyring = { version = "51.0.0", default-features = false }
+sp-runtime = { version = "51.0.0", default-features = false }
+sp-session = { version = "48.0.0", default-features = false }
+sp-timestamp = "46.0.0"
+sp-transaction-pool = { version = "46.0.0", default-features = false }
+sp-version = { version = "49.0.0", default-features = false }
+substrate-build-script-utils = "11.0.3"
+substrate-frame-rpc-system = "58.0.0"
+substrate-wasm-builder = "37.0.0"
+
+# RandomX in a debug build is too slow to test with.
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3

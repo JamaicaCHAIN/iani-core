@@ -1,0 +1,6 @@
+# Everyone builds with the same compiler, so everyone gets the same runtime.
+[toolchain]
+channel = "1.97.0"
+profile = "minimal"
+components = ["clippy", "rustfmt", "rust-src"]
+targets = ["wasm32v1-none"]

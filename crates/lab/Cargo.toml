@@ -1,0 +1,22 @@
+[package]
+name = "jamaica-lab"
+description = "Single-machine reference chain for JamaicaCHAIN. Test coins only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "jamaica-lab"
+path = "src/main.rs"
+
+[dependencies]
+jamaica-pow = { path = "../pow" }
+jamaica-rules = { path = "../rules" }
+codec = { workspace = true, features = ["std"] }
+primitive-types = { workspace = true, features = ["std"] }
+ed25519-dalek = "2"
+hex = "0.4"
+
+[dev-dependencies]
+randomx-rs = "1.6"

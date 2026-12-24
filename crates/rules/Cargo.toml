@@ -1,0 +1,16 @@
+[package]
+name = "jamaica-rules"
+description = "JamaicaCHAIN consensus rules as pure, no_std functions: emission, difficulty, ledger and goods tokens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+codec = { workspace = true }
+primitive-types = { workspace = true }
+scale-info = { version = "2.11", default-features = false, features = ["derive"], optional = true }
+
+[features]
+default = ["std"]
+std = ["codec/std", "primitive-types/std", "scale-info?/std"]
