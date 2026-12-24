@@ -6,6 +6,7 @@ This white paper introduces IANI, said "I an' I", an independent blockchain infr
 
 - Proof of work that ordinary computers can mine
 - Payments that are private for everyone
+- A base for a decentralized web
 - Cultural heritage preservation
 - Tokens that can be redeemed for real, everyday goods
 
@@ -496,6 +497,44 @@ The network cannot see whether food changed hands. It limits what a dishonest se
 - No account to open and no minimum balance to keep
 - Fees that a sponsor can pay, so a free meal token costs its holder nothing to use
 
+### 3.5 The Decentralized Web
+
+Most of the internet runs on a few companies' computers. They hold people's accounts and data, and they can take a page or a person offline. A decentralized web spreads those jobs out, so that no single company or outage can switch it off.
+
+#### 3.5.1 The Layers
+
+| Layer | What it does | Who runs it |
+|---|---|---|
+| Connection | Gets people online | Internet providers and community networks |
+| Peers | Lets nodes find each other and pass on blocks | Anyone running a node |
+| Ledger | Settles payments and goods tokens | IANI's miners and full nodes |
+| Private apps | Run an app's rules and check proofs | Midnight's network |
+| Private data | Stays with the person it belongs to | Each person's own device |
+| Pages and files | Deliver apps, music, art and learning materials | Many independent hosts |
+
+Each layer works without the ones above it. If an app or a host disappears, IANI payments continue.
+
+#### 3.5.2 Apps Nobody Can Take Down Alone
+
+- An app is published as a signed package. The signature shows who made it, and a fingerprint shows that nothing was changed.
+- Copies are kept by many independent hosts. A file is found by its fingerprint, not by the address of one server, so any honest copy will do.
+- A person signs in with a key they hold, and can move to another host or app and take that key with them.
+- Before an app is used, it says which network it is on, what it asks for and what it makes public.
+
+A file stays online only while someone keeps a copy. A fingerprint proves that the file is the right one, not that it is safe. Private records never go on public hosts, even encrypted, because a copy cannot be called back.
+
+#### 3.5.3 Ways to Take Part
+
+| Role | What it gives | How it is paid |
+|---|---|---|
+| Miner | Work that secures the ledger | Block rewards and fees |
+| Full node | Independent checking | Unpaid |
+| Query server | Answers for wallets and apps | Its own fees or grants |
+| Host | Copies of apps and public files | Its own fees or grants |
+| Teacher or developer | Skills, guides and software | Grants, sponsors or ordinary pay |
+
+Schools, community centres and small businesses can choose the role that suits their power, connection and equipment. No new coins are created to pay for hosting, and nobody's home address is published.
+
 ## 4. Economic Model
 
 ### 4.1 Token Economics
@@ -788,6 +827,7 @@ These are the core actions. There is no action that mints, seizes, pauses or cha
   - Bridges with strict limits on what can be lost
 - **Decentralized Web**
   - Private apps built on Midnight's infrastructure, with IANI as the money
+  - Apps and public files kept by many independent hosts
   - Sign-in with a key the person holds, in place of an account a company holds
 - **Culture and Commerce**
   - Art, music and crafts as NFTs, with private proofs through a network such as Midnight

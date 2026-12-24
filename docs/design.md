@@ -521,6 +521,8 @@ People should be able to run what they rely on. In practice:
 
 IPFS addresses content by its hash. It does not keep a file online unless someone hosts it, and it is not private. Personal records never go there. A matching hash proves the bytes are the ones expected, not that the software is safe.
 
+Apps are published as signed packages (**Proposed**). A package names the app, its publisher's key, its content hash, its version, the networks it uses, the permissions it asks for, what it makes public, where copies are and when it expires. A wallet checks this before opening the app. How a publisher replaces a lost or stolen key is still to be designed.
+
 Volunteers can mine, run a full node, host a mirror or teach. Only mining is paid by the protocol. Other work can be paid from grants or ordinary fees, never from newly created coins. Home addresses and exact device locations are not published.
 
 ## 13. Community distribution
