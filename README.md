@@ -1,44 +1,71 @@
-# JamaicaCHAIN
+JamaicaCHAIN Core
+=================
 
-A proof-of-work Layer 1 that ordinary computers can mine, and tokens you can eat.
+A proof-of-work Layer 1 that ordinary computers can mine, and tokens for real everyday goods.
 
-- **JMC** is the native coin. Every JMC comes from mining. There is no premine, no founder share and no presale. Its price floats.
-- **Goods tokens** are claims on real everyday things: a plate of jerk chicken, a bag of apples. They trade like a memecoin, but each one has JMC locked behind it and is burned when the goods are handed over.
+**Read the [whitepaper](WHITEPAPER.md).** It is the source of truth for the design.
 
-Status: early development. Coins on any network built from this repository are worth nothing.
+What is JamaicaCHAIN?
+---------------------
 
-## Try it
+JamaicaCHAIN is an independent blockchain with its own coin, JMC. Every JMC comes from mining. There is no premine, founder share or presale, and the price floats.
 
-Needs [Rust](https://rustup.rs), CMake and a C++ compiler.
+Sellers can issue goods tokens: claims on real things such as a plate of jerk chicken or a bag of apples. They trade like a memecoin, but each one has JMC locked behind it and is burned when the goods are handed over.
 
-```sh
-cargo run --release -p jamaica-lab -- demo
-```
+Status: early development. No public network exists, and coins on any network built from this repository are worth nothing.
 
-It mines about 75 blocks with RandomX on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. It takes well under a minute on a desktop.
-
-## How a goods token works
-
-1. A seller lists something: what one unit redeems for, its price in JMC, how many exist, and when the listing expires.
-2. A buyer pays. The seller may take up to half at sale to cover ingredients. The rest is locked in the token.
-3. The token can be sent to anyone.
-4. The holder presents it at the counter. The seller hands over the food and confirms. The token is burned and the locked JMC is released.
-5. If the listing expires first, whoever holds the token returns it for the locked JMC.
-
-The chain cannot see whether food changed hands. It limits what a dishonest seller can take, and records what each seller did.
-
-## What is here
+This repository holds the whitepaper, the consensus rules, a reference chain that runs on one computer, and an early node that joins several computers into one test network:
 
 | Path | What it is |
 |---|---|
-| `crates/rules` | The consensus rules as pure functions: coin schedule, difficulty, ledger, goods tokens |
-| `crates/lab` | A one-machine reference chain using those rules: RandomX mining, signatures, fork choice |
-| `tools/reference.py` | A second implementation of the coin schedule and difficulty; generates `vectors/` |
-| [`docs/roadmap.md`](docs/roadmap.md) | What gets built next, in order |
-| [`docs/decisions.md`](docs/decisions.md) | Choices made so far, and the ones still open |
+| [`WHITEPAPER.md`](WHITEPAPER.md) | The design |
+| [`crates/rules`](crates/rules) | Consensus rules: coin schedule, difficulty, ledger, goods tokens |
+| [`crates/lab`](crates/lab) | One-machine reference chain: RandomX mining, signatures, fork choice |
+| [`crates/pow`](crates/pow) | RandomX hashing, shared by the lab chain and the node |
+| [`node`](node), [`runtime`](runtime), [`pallets`](pallets) | The networked node, built on the Polkadot SDK |
+| [`tools/reference.py`](tools/reference.py) | Second implementation of the coin schedule and difficulty, used to check the first |
+| [`vectors`](vectors) | Test vectors both implementations must match |
+| [`docs`](docs) | [Build guide](docs/build.md), [running a node](docs/running-a-node.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions.md) and [history](docs/history) |
 
-## Background documents
+Getting started
+---------------
 
-- [Whitepaper draft v2.3](JamaicaChain_v2.3_Whitepaper_Draft.md): the design this code follows.
-- [Initial development spec, Dec 24](JamaicaChain_Sovereignty_Initial_Development_Spec_and_Roadmap.md): the engineering detail still applies. Its order of work is replaced by the roadmap above.
-- Kept for history, not being built: [Dec 5 Sovereignty concept](docs/sovereignty/Sovereignty_Concept_and_Build_Plan.md), [Nov 25 technical specification](docs/specification/JAMAICACHAIN_Technical_Specification.md), [2024 manifesto](docs/original-manifesto/genesis-block.md).
+With [Rust](https://rustup.rs), CMake and a C++ compiler installed:
+
+```sh
+cargo run --release --locked -p jamaica-lab -- demo
+```
+
+The demo mines JMC on your CPU, sells jerk chicken and apples, redeems one, refunds another, then has a second node check every block. See the [build guide](docs/build.md) for each operating system and the other commands, or [run a node](docs/running-a-node.md) to mine with other computers.
+
+License
+-------
+
+JamaicaCHAIN Core is released under the terms of the MIT license. See [LICENSE](LICENSE) for more information.
+
+Development process
+-------------------
+
+The `main` branch is tested on every change but is not guaranteed to be stable. There are no releases yet.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how to propose a change. A change to the design starts in the whitepaper. AI coding agents should read [AGENTS.md](AGENTS.md) first.
+
+Report security problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+Testing
+-------
+
+This is meant to become software that people trust with money, so testing and review matter more than speed. Reviewing and testing other people's pull requests is as useful as opening new ones.
+
+### Automated testing
+
+```sh
+python3 tools/reference.py --check
+cargo test --locked
+```
+
+New rules need tests, and bug fixes need a test that fails without the fix. Continuous integration runs these, the formatter, the linter and the demo on every pull request.
+
+### Manual testing
+
+Someone other than the author should test a change, especially one that touches consensus, money or keys. Put a test plan in the pull request when the steps are not obvious.
