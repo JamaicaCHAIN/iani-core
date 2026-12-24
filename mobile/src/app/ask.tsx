@@ -35,7 +35,7 @@ export default function Ask() {
   return (
     <Screen title="Ask Lignum" back>
       <Notice>
-        The AI assistant isn't connected yet. For now, these answers are built into the app. Jam will
+        The AI assistant isn't connected yet. For now, these answers are built into the app. It will
         never ask for your 12 words.
       </Notice>
       {ANSWERS.map(([question, answer], i) => (
