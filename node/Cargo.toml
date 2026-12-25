@@ -10,12 +10,16 @@ rust-version.workspace = true
 clap = { version = "4", features = ["derive"] }
 codec = { workspace = true, features = ["std"] }
 frame-system = { workspace = true, features = ["std"] }
+crab_nat = "0.8"
 futures = "0.3"
+hickory-resolver = { version = "0.26", features = ["system-config", "tokio"] }
+igd-next = { version = "0.14", features = ["aio_tokio"] }
 iani-pow = { path = "../crates/pow" }
 iani-rules = { path = "../crates/rules" }
 iani-runtime = { path = "../runtime" }
 jsonrpsee = { version = "0.26", features = ["http-client", "server"] }
 log = "0.4"
+netdev = { version = "0.48", default-features = false, features = ["gateway"] }
 pallet-balances = { workspace = true, features = ["std"] }
 pallet-iani-goods = { path = "../pallets/goods" }
 pallet-iani-mining = { path = "../pallets/mining" }
@@ -30,6 +34,7 @@ sc-consensus = { workspace = true }
 sc-consensus-pow = { workspace = true }
 sc-executor = { workspace = true }
 sc-network = { workspace = true }
+sc-network-sync = { workspace = true }
 sc-service = { workspace = true }
 sc-transaction-pool = { workspace = true }
 sc-transaction-pool-api = { workspace = true }
@@ -43,6 +48,10 @@ sp-runtime = { workspace = true, features = ["std"] }
 sp-timestamp = { workspace = true }
 substrate-frame-rpc-system = { workspace = true }
 tokio = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [build-dependencies]
 substrate-build-script-utils = { workspace = true }

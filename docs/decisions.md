@@ -35,6 +35,7 @@ Each one can still change before a public network exists. After that, changing a
 | 25 | Private payments are built on Zcash's Orchard protocol as corrected for Ironwood. | It is written in Rust, live since July 28, 2026, needs no trusted setup, and its supply rule is machine-checked. Monero's FCMP++ was still in testing. A trial of the library comes first and could still rule it out. |
 | 26 | Blocks are limited by weight, as in Bitcoin: proofs and signatures count for a quarter of ledger data. | Most of a private payment is its proof, so about 2.6 times as many fit. The proof is needed only for checking. The limit itself stays open (G). |
 | 28 | A holder can redeem a token with one scan: they sign the order, the seller sends it, and the fee comes out of the locked IANI. Presenting first stays for large orders. | Chosen by the owner on December 24, 2026. With private money, two steps would mean a payment of up to 30 seconds on a cheap phone and then a wait for a block, about two minutes on average. The risk is that a holder moves the token before the block lands, which is small for a plate of food. |
+| 30 | Nodes find each other the way Bitcoin's do: built-in seeds, DNS seeds, asking peers, and remembering peers between runs. A node can also ask the router to open its port, but only when told to. | The owner asked for Bitcoin's methods on December 24, 2026. Bitcoin opens the port by default. This node is not audited, so the person running it decides. |
 
 ## Open
 
@@ -53,3 +54,4 @@ Each one can still change before a public network exists. After that, changing a
 | K | `buy` names a listing only by its number, and `fulfil` an order by its number. A dishonest node could show one listing and sell another, and a reorganisation can renumber new ones. Should the calls carry more? **Proposed:** `buy` also carries the seller and the most the buyer will pay, and `fulfil` the holder. This changes consensus. | Public testnet |
 | M | How do goods tokens move privately? **Proposed:** start with a one-time key for each unit, and move to private assets once a reviewed design is live. | Public testnet |
 | N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |
+| O | Who runs the first nodes that anyone on the internet can reach, and who runs a DNS seed? **Proposed:** home computers of the first testers, then several run by independent people before a public network. The owner decided against a rented server on December 24, 2026, as not decentralized. | Public testnet |
