@@ -43,8 +43,6 @@ export interface Snapshot {
 
 export interface Network {
   genesis: string;
-  /** Version of the rules it runs. */
-  spec: number;
   /** Seconds between blocks when on schedule. */
   spacing: number;
   /** Blocks before a holder can take back an unanswered order. */
@@ -123,9 +121,7 @@ export class Node {
     }
     if (reply.error) {
       const { message, data } = reply.error;
-      // Some refusals carry only the name of a Rust type there.
-      const plain = typeof data === 'string' && !data.startsWith('Any ');
-      throw new Error(`The node refused: ${plain ? data : message}`);
+      throw new Error(`The node refused: ${typeof data === 'string' ? data : message}`);
     }
     return reply.result as T;
   }
@@ -163,7 +159,7 @@ export class Node {
     ]);
     if (
       !RULES.names.includes(version.specName) ||
-      !RULES.specs.includes(version.specVersion) ||
+      version.specVersion !== RULES.spec ||
       version.transactionVersion !== RULES.transaction
     ) {
       throw new Error('This node runs different rules from the ones this wallet knows.');
@@ -173,7 +169,6 @@ export class Node {
     if (!rules || !window) throw new Error('The node is missing its network settings.');
     return {
       genesis,
-      spec: version.specVersion,
       spacing: Number(new Reader(rules).u64()),
       window: Number(new Reader(window).u64()),
     };
@@ -227,13 +222,6 @@ export class Node {
         return values[i] ? [readOrder(id, values[i])] : [];
       })
       .sort((a, b) => Number(a.id - b.id));
-  }
-
-  /** Units of a listing that someone holds, at the newest block. */
-  async holding(id: bigint, who: Uint8Array): Promise<bigint> {
-    const { hash } = await this.best();
-    const [units] = await this.read([keys.holding(id, who)], hash);
-    return units ? new Reader(units).u64() : 0n;
   }
 
   nextNonce = (address: string) => this.rpc<number>('system_accountNextIndex', address);

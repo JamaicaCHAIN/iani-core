@@ -67,8 +67,6 @@ export default function Root() {
           <Stack.Screen name="placing/[hash]/[goods]" />
           <Stack.Screen name="mine/[id]" />
           <Stack.Screen name="check/[id]" />
-          <Stack.Screen name="code/[number]" />
-          <Stack.Screen name="redeem" />
           <Stack.Screen name="list" />
           <Stack.Screen name="backup" />
           <Stack.Screen name="settings" />

@@ -300,7 +300,7 @@ A goods token is a claim on one real everyday thing from one named seller. It is
 5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
 6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
 
-**One scan at the counter** (**Built** in the lab ledger, the node and LIGNUM; the current test network started before it and does not have it). Steps 4 and 5 can be one action, `redeem`:
+**One scan at the counter** (**Built** in the lab ledger and the node; the current test network started before it and does not have it). Steps 4 and 5 can be one action, `redeem`:
 
 - The holder's phone signs an order naming the network, the listing, the units, the seller and the last block at which it is valid. It shows this as a code. Nothing is sent yet.
 - The seller's phone checks the signature and that the token is still held, then sends the order. The chain checks both again, burns the units and pays the seller the locked IANI less the network fee.

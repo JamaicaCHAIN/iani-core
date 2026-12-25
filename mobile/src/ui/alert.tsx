@@ -10,20 +10,15 @@ import { alertsFor, type Alert } from '@/arrived';
 import { chime } from '@/device/chime';
 import { useLive, useWallet } from '@/wallet';
 import { Text } from './parts';
-import { makeRoom } from './room';
 import { color } from './theme';
 
 const SHOWN = 12_000;
-const GAP = 8;
-/** A tap this soon was meant for whatever the card has just pushed down. */
-const TOO_SOON = 700;
 
 export function Alerts() {
   const live = useLive();
   const { seen } = useWallet();
   const inset = useSafeAreaInsets();
   const known = useRef<{ owner: string; keys: Set<string> } | null>(null);
-  const shownAt = useRef(0);
   const [alert, setAlert] = useState<{ newest: Alert; more: number } | null>(null);
 
   useEffect(() => {
@@ -43,16 +38,12 @@ export function Alerts() {
     const fresh = alerts.filter((a) => !keys.has(a.key));
     if (fresh.length === 0) return;
     fresh.forEach((a) => keys.add(a.key));
-    shownAt.current = Date.now();
     setAlert({ newest: fresh[0]!, more: fresh.length - 1 });
     chime();
   }, [live?.snapshot, seen]);
 
   useEffect(() => {
-    if (!alert) {
-      makeRoom(0);
-      return;
-    }
+    if (!alert) return;
     const timer = setTimeout(() => setAlert(null), SHOWN);
     return () => clearTimeout(timer);
   }, [alert]);
@@ -64,15 +55,13 @@ export function Alerts() {
       key={newest.key}
       entering={FadeInUp.duration(220)}
       exiting={FadeOutUp.duration(180)}
-      style={[styles.place, { top: inset.top + GAP }]}
-      onLayout={(event) => makeRoom(GAP + event.nativeEvent.layout.height)}
+      style={[styles.place, { top: inset.top + 8 }]}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLiveRegion="assertive"
         accessibilityLabel={`${newest.title}. ${newest.detail}`}
         onPress={() => {
-          if (Date.now() - shownAt.current < TOO_SOON) return;
           setAlert(null);
           router.push(newest.screen);
         }}

@@ -2,13 +2,13 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { read } from '../links.ts';
 import { Approve } from './approve.tsx';
-import { CheckOrder, Counter, MyListing, NewListing, TakeOrder } from './counter.tsx';
+import { CheckOrder, Counter, MyListing, NewListing } from './counter.tsx';
 import { Scan } from './scan.tsx';
 import { Settings } from './settings.tsx';
 import { Backup, Unlock, Welcome } from './start.tsx';
 import { get, refresh, set, signOut, useStore } from './store.ts';
 import './style.css';
-import { Give, Goods, Home, MyCode, MyOrder, Pay, Placing, Receive, Shop, Use, type Live } from './wallet.tsx';
+import { Give, Goods, Home, MyOrder, Pay, Placing, Receive, Shop, Use, type Live } from './wallet.tsx';
 
 const POLL = 3_000;
 const AUTO_LOCK = 5 * 60_000;
@@ -59,7 +59,6 @@ function Screen(props: { hash: string; live: Live }) {
   if (link?.page === 'check') {
     return <CheckOrder {...live} id={link.order} proof={link.proof} key={hash} />;
   }
-  if (link?.page === 'redeem') return <TakeOrder {...live} link={link} key={hash} />;
   if (page === 'placing' && /^\d+$/.test(second)) {
     return <Placing {...live} hash={first} goods={BigInt(second)} />;
   }
@@ -68,7 +67,6 @@ function Screen(props: { hash: string; live: Live }) {
     if (page === 'give') return <Give {...live} id={id} key={hash} />;
     if (page === 'use') return <Use {...live} id={id} key={hash} />;
     if (page === 'order') return <MyOrder {...live} id={id} key={hash} />;
-    if (page === 'code') return <MyCode {...live} number={first} key={hash} />;
     if (page === 'mine') return <MyListing {...live} id={id} key={hash} />;
   }
   switch (page) {

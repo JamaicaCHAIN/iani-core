@@ -1,6 +1,6 @@
-//! LIGNUM encodes transactions, storage keys and records by hand in
-//! TypeScript. This writes down what the runtime expects, and `wallet/tests`
-//! must produce the same bytes. After a deliberate change, regenerate with:
+//! A wallet encodes transactions, storage keys and records by hand. This writes
+//! down what the runtime expects in `encoding.json`, and any wallet must produce
+//! the same bytes. After a deliberate change, regenerate with:
 //!
 //! UPDATE=1 cargo test --release -p iani-runtime --test wallet_encoding
 
@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use sp_core::{ed25519::Pair, Pair as _};
 use sp_runtime::{generic::Era, DispatchError, MultiAddress, MultiSignature};
 
-const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../wallet/tests/encoding.json");
+const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/encoding.json");
 const PHRASE: &str = "bottom drive obey lake curtain smoke basket hold race lonely fit walk";
 const GENESIS: [u8; 32] = [7; 32];
 const BORN: [u8; 32] = [9; 32];
@@ -391,6 +391,6 @@ fn wallet_encodings_match_the_runtime() {
     let committed: Value = serde_json::from_str(&std::fs::read_to_string(PATH).unwrap()).unwrap();
     assert_eq!(
         committed, expected,
-        "wallet/tests/encoding.json is out of date"
+        "runtime/tests/encoding.json is out of date"
     );
 }

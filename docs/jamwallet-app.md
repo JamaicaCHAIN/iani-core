@@ -54,11 +54,7 @@ The layout follows wallets people already know, such as Phantom.
 
 ## Selling
 
-Turn on **Open for orders** at the Counter. The phone then stays awake and unlocked. Each new order, sale or payment brings a sound, a vibration and a large card, which opens the order when tapped. The page moves down to make room, so the card covers nothing. This works only while the app is on the screen. There is no alert when it is closed.
-
-## One scan at the counter
-
-On a network with one-scan orders, open a token, tap *Use*, then *Show my code*. The seller scans it, taps **Take this order** and hands over the food. Neither phone waits for a block. The customer approves the code with their fingerprint or password, and the seller has nothing to sign. The first test network does not have this, so there the app places the order on the chain first.
+Turn on **Open for orders** at the Counter. The phone then stays awake and unlocked. Each new order, sale or payment brings a sound, a vibration and a large card, which opens the order when tapped. This works only while the app is on the screen. There is no alert when it is closed.
 
 ## Locking
 

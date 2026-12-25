@@ -24,7 +24,6 @@ import type { Link } from '@wallet/links';
 import { refresh } from '@wallet/session';
 import { expiry, who } from '@wallet/words';
 import { textOf } from '@/codes';
-import { useRoom } from './room';
 import { BAR, color, radius } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -74,7 +73,6 @@ export function Screen(props: {
   children: ReactNode;
 }) {
   const inset = useSafeAreaInsets();
-  const room = useRoom();
   const [pulling, setPulling] = useState(false);
   const pull = () => {
     setPulling(true);
@@ -85,7 +83,7 @@ export function Screen(props: {
     <ScrollView
       style={styles.ground}
       contentContainerStyle={{
-        paddingTop: room > 0 ? 12 : inset.top + 12,
+        paddingTop: inset.top + 12,
         paddingBottom: bottom + (props.dock ? 72 : 0),
         paddingHorizontal: 20,
         gap: 16,
@@ -119,18 +117,10 @@ export function Screen(props: {
       {props.children}
     </ScrollView>
   );
+  if (!props.dock) return page;
   return (
-    <View style={[styles.ground, room > 0 && { paddingTop: inset.top + room }]}>
+    <View style={styles.ground}>
       {page}
-      {props.dock && <Dock bottom={bottom}>{props.dock}</Dock>}
-    </View>
-  );
-}
-
-/** Buttons above the bar, with the page fading out behind them. */
-function Dock({ bottom, children }: { bottom: number; children: ReactNode }) {
-  return (
-    <>
       <View pointerEvents="none" style={[styles.fade, { height: bottom + 90 }]}>
         <Svg width="100%" height="100%">
           <Defs>
@@ -142,8 +132,8 @@ function Dock({ bottom, children }: { bottom: number; children: ReactNode }) {
           <Rect width="100%" height="100%" fill="url(#fade)" />
         </Svg>
       </View>
-      <View style={[styles.dock, { bottom: bottom - 2 }]}>{children}</View>
-    </>
+      <View style={[styles.dock, { bottom: bottom - 2 }]}>{props.dock}</View>
+    </View>
   );
 }
 

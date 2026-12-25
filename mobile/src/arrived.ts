@@ -13,7 +13,7 @@ export function titleOf(arrival: Arrival, snapshot: Snapshot): string {
   const { goods } = arrival;
   if (!goods) return `Received ${formatIani(BigInt(arrival.amount))}`;
   const symbol = find(snapshot, BigInt(goods.id))?.symbol ?? 'tokens';
-  return `${goods.used ? 'Used' : goods.sold ? 'Sold' : 'Received'} ${plural(BigInt(goods.units), symbol)}`;
+  return `${goods.sold ? 'Sold' : 'Received'} ${plural(BigInt(goods.units), symbol)}`;
 }
 
 export type Item = { at: number } & (
@@ -62,9 +62,7 @@ export function alertsFor(live: Live, arrivals: Arrival[]): Alert[] {
       return {
         key: arrival.key,
         title: titleOf(arrival, live.snapshot),
-        detail: goods?.used
-          ? `Handed over: ${listing?.redeemsFor ?? 'your order'}`
-          : goods?.sold
+        detail: goods?.sold
           ? `${formatIani(BigInt(arrival.amount))} now, the rest when you hand it over`
           : goods
             ? (listing?.redeemsFor ?? 'It is in your wallet')

@@ -60,17 +60,6 @@ describe('what arrives', () => {
     expect(JSON.parse(JSON.stringify(arrivals))).toEqual(arrivals);
   });
 
-  test('a holder sees their signed order used, though nobody signed for it', async () => {
-    const order = (holder: Uint8Array) =>
-      event(0, 5, 7, u64(8), holder, ann, u64(1), u64(77), u128(90n), u128(10n));
-    const at10 = (holder: Uint8Array) =>
-      look(from9, now(10), chain({ 9: ['a9'], 10: ['a10', all(order(holder), worked(0))] }));
-    const [used] = (await at10(me)).arrivals;
-    expect(used?.goods).toEqual({ id: '8', units: '1', sold: false, used: '77' });
-    expect(used?.from).toBe(toAddress(ann));
-    expect((await at10(escrow)).arrivals).toEqual([]);
-  });
-
   test('leaves out what this account did, what failed and what others did', async () => {
     const events = all(
       ...[transfer(0, escrow, me, 5n), fee(0, me), worked(0)],

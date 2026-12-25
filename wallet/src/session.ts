@@ -2,35 +2,13 @@
 // nothing about screens, so the web page and the phone app share it.
 
 import { blake2b } from '@noble/hashes/blake2.js';
-import { randomBytes } from '@noble/hashes/utils.js';
 import { advance, settled, type Entry } from './activity.ts';
 import { look, NOTHING_SEEN, type Seen } from './arrivals.ts';
 import type { Ask } from './asks.ts';
-import {
-  calls,
-  carried,
-  extrinsic,
-  ORDER_LIFE,
-  orderMessage,
-  signingPayload,
-  type Context,
-} from './chain/calls.ts';
-import { fromHex, Reader, toHex } from './chain/codec.ts';
-import { orderRefusal } from './chain/events.ts';
-import { Node, type Listing, type Network, type Snapshot } from './chain/node.ts';
+import { extrinsic, signingPayload, type Context } from './chain/calls.ts';
+import { fromHex, toHex } from './chain/codec.ts';
+import { Node, type Network, type Snapshot } from './chain/node.ts';
 import type { Account, Vault } from './keys.ts';
-import { write, type Link } from './links.ts';
-import { plural, who } from './words.ts';
-
-/** An order this account signed and is showing as a code. */
-export interface Shown {
-  number: string;
-  goods: string;
-  units: string;
-  lastBlock: number;
-  /** What the code says. */
-  link: string;
-}
 
 export interface State {
   vault: Vault | null;
@@ -43,8 +21,6 @@ export interface State {
   activity: Entry[];
   /** What others sent to it while this device was watching. */
   seen: Seen;
-  /** Signed orders, newest first. */
-  shown: Shown[];
   ask: Ask | null;
 }
 
@@ -80,10 +56,8 @@ let state: State = {
   problem: null,
   activity: [],
   seen: NOTHING_SEEN,
-  shown: [],
   ask: null,
 };
-const NOTHING_READ = { network: null, snapshot: null, activity: [], seen: NOTHING_SEEN, shown: [] };
 const watchers = new Set<(s: State) => void>();
 
 export const get = () => state;
@@ -117,7 +91,7 @@ export function saveVault(vault: Vault, account: Account) {
 }
 
 export function signIn(account: Account, vault = state.vault) {
-  set({ ...NOTHING_READ, vault, account, ask: null });
+  set({ vault, account, network: null, snapshot: null, activity: [], seen: NOTHING_SEEN, ask: null });
   void refresh();
 }
 
@@ -133,13 +107,13 @@ export function useNode(url: string) {
   const nodeUrl = url || defaultNode;
   if (url) storage.set(NODE, JSON.stringify(url));
   else storage.remove(NODE);
-  set({ ...NOTHING_READ, nodeUrl, problem: null });
+  set({ nodeUrl, network: null, snapshot: null, problem: null, activity: [], seen: NOTHING_SEEN });
   void refresh();
 }
 
 // ---- what the chain says
 
-const keyFor = (what: 'activity' | 'seen' | 'shown', network: Network, account: Account) =>
+const keyFor = (what: 'activity' | 'seen', network: Network, account: Account) =>
   `jamwallet.${what}.${network.genesis.slice(2, 18)}.${account.address}`;
 
 function keepActivity(network: Network, account: Account, activity: Entry[]) {
@@ -171,7 +145,6 @@ async function read() {
         network,
         activity: load<Entry[]>(keyFor('activity', network, account)) ?? [],
         seen: load<Seen>(keyFor('seen', network, account)) ?? NOTHING_SEEN,
-        shown: load<Shown[]>(keyFor('shown', network, account)) ?? [],
       });
     }
     const snapshot = await node.snapshot(account.id);
@@ -214,8 +187,7 @@ async function context(node: Node, account: Account, network: Network): Promise<
   const birth = Math.max(best.height - ANCHOR, 0);
   const birthHash = await node.hashAt(birth);
   if (!birthHash) throw new Error('The node is missing a block.');
-  const { spec } = network;
-  return { spec, genesis: fromHex(network.genesis), nonce, birth, birthHash: fromHex(birthHash) };
+  return { genesis: fromHex(network.genesis), nonce, birth, birthHash: fromHex(birthHash) };
 }
 
 function ready() {
@@ -224,17 +196,14 @@ function ready() {
   return { account, network, node: new Node(nodeUrl) };
 }
 
-export async function quoteFee({ call }: Ask): Promise<bigint> {
-  if (!(call instanceof Uint8Array)) return 0n;
+export async function quoteFee(call: Uint8Array): Promise<bigint> {
   const { account, network, node } = ready();
   const ctx = await context(node, account, network);
   // Fees depend on size, so an empty signature gets the same quote.
   return node.fee(extrinsic(call, ctx, account.id, new Uint8Array(64)));
 }
 
-/** Signs, then sends or shows it. Returns its hash, or the order's number. */
 export async function send(ask: Ask): Promise<string> {
-  if (!(ask.call instanceof Uint8Array)) return show(ask.call.listing, ask.call.units);
   const { account, network, node } = ready();
   const ctx = await context(node, account, network);
   const signature = account.sign(signingPayload(ask.call, ctx, blake256));
@@ -253,101 +222,20 @@ export async function send(ask: Ask): Promise<string> {
     ...(ask.brings && { brings: { goods: `${ask.brings.goods}`, units: `${ask.brings.units}` } }),
     page: ask.next(hash),
   };
-  await submit(entry, signed);
-  return hash;
-}
-
-async function submit(entry: Entry, transaction: Uint8Array) {
-  const { account, network, node } = ready();
   // Written down first: if the reply is lost, the node may still have it.
   keepActivity(network, account, [entry, ...state.activity]);
   try {
-    await node.submit(transaction);
+    await node.submit(signed);
   } catch (error) {
     if (!/reach the node/.test(explain(error))) {
       keepActivity(
         network,
         account,
-        state.activity.filter((e) => e.hash !== entry.hash),
+        state.activity.filter((e) => e.hash !== hash),
       );
       throw error;
     }
   }
   void refresh();
-}
-
-// ---- one scan at the counter
-
-/** A code for this listing that a seller could still use, if there is one. */
-export const showing = ({ shown, seen, snapshot }: State, goods: bigint) =>
-  shown.find(
-    (o) =>
-      o.goods === `${goods}` &&
-      snapshot !== null &&
-      snapshot.height <= o.lastBlock &&
-      !seen.arrivals.some((a) => a.goods?.used === o.number),
-  );
-
-async function show(listing: Listing, units: bigint): Promise<string> {
-  const { account, network, node } = ready();
-  // Two live codes could use up two units. One at a time.
-  const live = showing(state, listing.id);
-  if (live) return live.number;
-  const { height } = await node.best();
-  const order = {
-    goods: listing.id,
-    units,
-    holder: account.id,
-    seller: listing.seller,
-    number: new Reader(randomBytes(8)).u64(),
-    lastBlock: height + ORDER_LIFE,
-  };
-  const signature = account.sign(orderMessage(fromHex(network.genesis), order));
-  const shown: Shown = {
-    number: `${order.number}`,
-    goods: `${order.goods}`,
-    units: `${units}`,
-    lastBlock: order.lastBlock,
-    link: write({ page: 'redeem', order, signature }),
-  };
-  const all = [shown, ...state.shown].slice(0, 20);
-  storage.set(keyFor('shown', network, account), JSON.stringify(all));
-  set({ shown: all });
-  return shown.number;
-}
-
-/** Sends a customer's signed order. The seller signs nothing and pays nothing. */
-export async function redeem(link: Extract<Link, { page: 'redeem' }>, listing: Listing) {
-  const { node } = ready();
-  const { order, signature } = link;
-  if ((await node.holding(order.goods, order.holder)) < order.units) {
-    throw new Error('This customer no longer holds that token. Do not hand anything over.');
-  }
-  const { height } = await node.best();
-  const transaction = carried(calls.redeem({ ...order, seller: listing.seller }, signature));
-  const hash = toHex(blake256(transaction));
-  // Scanned twice. The first one is already on its way.
-  if (state.activity.some((e) => e.hash === hash && e.state !== 'expired')) {
-    throw new Error('You already took this order.');
-  }
-  const entry: Entry = {
-    hash,
-    title: `Handed over ${plural(order.units, listing.symbol)}`,
-    extrinsic: toHex(transaction),
-    from: height,
-    until: order.lastBlock,
-    searched: height - 1,
-    state: 'pending',
-    at: Math.floor(Date.now() / 1000),
-    rows: [
-      ['Handed over', plural(order.units, listing.symbol)],
-      ['To', who(order.holder)],
-    ],
-  };
-  try {
-    await submit(entry, transaction);
-  } catch (error) {
-    const why = orderRefusal(explain(error));
-    throw why ? new Error(why) : error;
-  }
+  return hash;
 }

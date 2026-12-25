@@ -14,8 +14,6 @@ export interface Entry {
   extrinsic: string;
   /** First block that could hold it. */
   from: number;
-  /** Last block that could hold it, when that isn't the usual lifetime. */
-  until?: number;
   /** Blocks up to here have been searched. */
   searched: number;
   state: 'pending' | 'included' | 'confirmed' | 'expired';
@@ -64,7 +62,7 @@ export async function advance(entry: Entry, height: number, blocks: Blocks): Pro
     next = { ...rest, state: 'pending', searched: next.from - 1 };
   }
   // Search the newest blocks again each time, in case they were replaced.
-  const last = next.until ?? next.from + LIFETIME;
+  const last = next.from + LIFETIME;
   const start = Math.max(next.from, Math.min(next.searched, height) - CONFIRMATIONS + 1);
   for (let at = start; at <= Math.min(height, last); at++) {
     const hash = await blocks.hashAt(at);

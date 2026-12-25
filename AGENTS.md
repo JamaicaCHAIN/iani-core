@@ -83,7 +83,7 @@ If you changed `mobile/` or `wallet/src`, also run `cd wallet && npm ci && cd ..
 - Don't invent cryptography.
 - Coin schedule and difficulty exist twice on purpose. Change both, write the Python from `docs/design.md` instead of copying the Rust, and regenerate `vectors/`.
 - The ledger and goods tokens also exist twice, in Rust and in Haskell. Change both, and write the Haskell from the written rule instead of copying the Rust. If `model/check.sh` finds a difference, report it before changing either.
-- The wallet encodes transactions by hand. After changing a call, event, stored record or version, regenerate `wallet/tests/encoding.json` as `runtime/tests/wallet_encoding.rs` says, then fix the wallet to match.
+- The wallet encodes transactions by hand. After changing a call, event, stored record or version, regenerate `runtime/tests/encoding.json` as `runtime/tests/wallet_encoding.rs` says, then fix the wallet to match. The copy in `wallet/tests` stays at version 1 of the rules, the only one that wallet speaks.
 - Keys never leave the device. Never add a server that holds them, or analytics or outside scripts to the wallet.
 - Never weaken, skip or delete a test to make a change pass.
 
