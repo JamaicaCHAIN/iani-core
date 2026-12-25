@@ -1,0 +1,23 @@
+[package]
+name = "orchard-trial"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+orchard = { version = "=0.17.0", default-features = false, features = ["circuit"] }
+incrementalmerkletree = "0.9.1"
+nonempty = { version = "0.11", default-features = false }
+rand = { version = "0.10", features = ["std_rng"] }
+zcash_note_encryption = "0.5.1"
+
+[profile.release]
+debug = false
+
+[features]
+default = ["multicore"]
+multicore = ["orchard/multicore"]
+
+[workspace]
+members = ["phone"]

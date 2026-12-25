@@ -1,0 +1,15 @@
+[package]
+name = "orchard-trial-phone"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+orchard = "=0.17.0"
+orchard-trial = { path = ".." }
+rand = "0.10"
+rayon = "1"
