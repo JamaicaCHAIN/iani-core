@@ -22,7 +22,7 @@ cargo run --release --locked -p iani-lab -- demo
 This mines IANI on your computer and buys, redeems and refunds goods tokens. To go further:
 
 - [Build guide](docs/build.md) for Windows, macOS and Linux
-- [Run a node](docs/running-a-node.md) and mine with other computers
+- [Run a node](docs/running-a-node.md) and mine with other computers ([Windows desktop guide](docs/running-a-node-windows.md))
 - [LIGNUM](docs/jamwallet.md), the wallet
 
 License
