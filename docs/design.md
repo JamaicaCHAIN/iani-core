@@ -124,6 +124,7 @@ The main ideas are below. [Appendix A](#appendix-a-what-we-derive-from-other-cha
 | Avalanche | Special-purpose networks, if ever needed [[9]](#references) | Several chains at launch |
 | TRON | Simple payments and one common token format [[10]](#references) | Elected block producers |
 | Stellar | Claimable balances and cash-service interfaces [[11]](#references) [[12]](#references) | Pre-issued supply |
+| Solana | Memecoins as the origin of goods tokens, one shared token program, low fees, people paid to run real equipment [[75]](#references) [[76]](#references) | Proof of stake, fee burning, data-centre hardware |
 | XRP Ledger | Routing trades through a native coin when it is cheaper [[13]](#references) | Trusted validator lists |
 | Sui | Sponsored fees, simple sign-in, assets as objects, several actions in one step [[14]](#references) [[15]](#references) | Stake-based consensus |
 | Polygon and Agglayer | One payment flow over many providers; limiting bridge damage [[16]](#references) [[17]](#references) | POL, shared settlement |
@@ -775,6 +776,17 @@ IANI has its own consensus, coin and rules, and it builds on what earlier networ
 - **Controls limited to one issuer's own asset** [[54]](#references). A regulated issuer might need them for its own token. They never apply to IANI, and a wallet must show them.
 - **Different here:** no supply created at launch, and no trusted validator lists.
 
+### Solana
+
+- **Memecoins** (**Built**, as goods tokens). The idea of a token for jerk chicken came from them. Goods tokens keep the ease and add something to redeem, with IANI locked behind each unit (section 5).
+- **One shared token program.** A new token on Solana needs no new code [[75]](#references). Goods tokens work the same way: a seller fills in a listing (**Built**).
+- **Low fees.** Solana charges 5,000 lamports, or 0.000005 SOL, per signature, plus an optional priority fee [[77]](#references). IANI's fee is set by weight (section 3.5).
+- **Local fee markets and parallel execution.** Transactions name the accounts they touch, so a rush on one does not raise fees for the rest [[75]](#references). With private coins there is less to name, so this needs study.
+- **DeFi, NFTs and games.** Swaps come first (section 5.5). Collectibles can follow the goods-token pattern (section 6).
+- **DePIN.** People earn by running real equipment, such as Helium's hotspots and Hivemapper's cameras [[76]](#references). Here only mining is paid by the protocol. Other services charge fees or use grants (section 12).
+- **Different here:** proof of work, no fee burning, and two-minute blocks. Solana's blocks took about 0.21 seconds in December 2026 [[78]](#references), but a validator needs 256 GB of memory and a 2 Gbit/s connection [[79]](#references). Payment channels are the likely route to instant small payments here.
+- This is inspiration only. IANI does not run on Solana, and no bridge to it is designed.
+
 ### XRP Ledger
 
 - **Order books and pools working together**, with routes chosen by total cost [[55]](#references).
@@ -889,3 +901,8 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 72. [Flutterwave, Europe to Africa payments on Stellar](https://stellar.org/press/flutterwave-enables-new-europe-africa-payment-corridors-via-stellar)
 73. [Bitcoin Core 31.1, `net.cpp`: DNS seeds, fixed seeds, saved peers and port mapping](https://github.com/bitcoin/bitcoin/blob/v31.1/src/net.cpp)
 74. [Bitcoin Core, how the built-in seeds are made](https://github.com/bitcoin/bitcoin/blob/master/contrib/seeds/README.md)
+75. [Solana for Ethereum developers](https://solana.com/developers/evm-to-svm/complete-guide)
+76. [DePIN on Solana](https://solana.com/solutions/depin)
+77. [Solana fee structure](https://solana.com/docs/core/fees/fee-structure)
+78. [Solana after Alpenglow, measurements](https://blog.stake.fish/solana-after-alpenglow-data/)
+79. [Solana validator requirements](https://docs.anza.xyz/operations/requirements)

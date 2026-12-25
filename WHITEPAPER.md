@@ -146,6 +146,7 @@ They stand on these principles:
 | Ethereum | General-purpose execution, composable asset standards, wallet authentication, gas accounting and Layer 2 settlement |
 | Cardano | Explicit design rationale, rigorous engineering, documented governance and coordinated upgrades |
 | Polkadot | Rust SDK, FRAME runtime modules, pluggable consensus, interoperability standards |
+| Solana | Fast, low-cost transactions, one shared token program, memecoins, DeFi, NFTs, gaming and DePIN |
 | XRP Ledger | Order books, AMMs and routing through intermediary liquidity assets |
 | Stellar | Anchors, payment-provider standards, cross-asset paths, claimable balances and asset-issuer controls |
 | TRON | Standard token interfaces, resource accounting and accessible payment UX |
@@ -231,6 +232,31 @@ IANI adapts:
 **Why:** a young network can lose half its miners overnight. Blocks should recover quickly, without anyone stepping in.
 
 IANI limits its blocks by weight, so that household computers can keep up.
+
+**The spark: a token for anything**
+
+##### Solana (2020)
+
+Solana is built for fast, low-cost transactions and decentralized applications. A new block arrives several times a second, and a payment costs a fraction of a cent. It powers DeFi platforms, where people trade and lend without a bank, as well as NFT marketplaces and games. It is also home to memecoins: anyone can make a token in minutes, without writing code, and a community can form around it the same day. Every token uses one shared program, so any wallet can hold any of them. Each transaction names what it will touch, so unrelated ones run at the same time, and a rush on one app does not have to raise the price of everyone else's payments. In DePIN, short for decentralized physical infrastructure networks, people earn by running real equipment, such as wireless hotspots, mapping cameras and graphics processors.
+
+**The idea:** when making and moving a token costs almost nothing, people will make one for anything.
+
+This is where the goods token comes from. Memecoins showed that a token can be simple, fun and shared by a whole community. They also left a question open: what is it for? IANI answers it with a plate of jerk chicken. A goods token is made and passed around as easily as a memecoin, but it can be redeemed for something real, and mined coins are locked behind every unit.
+
+IANI adapts:
+
+- The memecoin, turned into a token that somebody will honour at a counter
+- Tokens anyone can make, with no code to write and nobody's approval
+- One shared set of rules for every goods token, built into the protocol
+- Payments cheap enough for a snack
+- Art, music and game items as tokens that people own and can trade
+- Open markets, where goods tokens are swapped directly between people
+- DePIN's principle that ordinary people can run the infrastructure and be paid for it. On IANI, miners earn new coins and fees, and hosts and other services earn their own fees
+- Fees that rise only where the rush is, and unrelated transactions run side by side, as research subjects
+
+**Why:** people came to memecoins because they were easy and fun. The same ease can sell a meal, fill a small shop or support an artist, and leave the buyer holding something of use.
+
+**What it leaves out:** agreement by stake, burning part of the fee, and tokens with nothing behind them. Solana reaches its speed with powerful machines in data centres. IANI's blocks take about two minutes, so that a laptop can mine and a household computer can check everything. Payment channels are its route to instant small payments.
 
 **The craft: how the network is built and checked**
 
@@ -419,7 +445,7 @@ IANI adapts:
 
 This keeps IANI's own chain small and easy to mine, while apps grow beside it on a network made for them. Midnight has its own fees and approved block producers. IANI uses neither, and keeps working without it.
 
-Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Ethereum, Cardano and Polkadot shape how it is built. The rest shape how it should feel, reach across borders, grow and connect. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
+Taken together, Bitcoin gives IANI its principle. Monero gives it its doorway and its belief in privacy for all, and Zcash the means to keep that promise. Zcash and Bitcoin Cash also give it a fair and steady start. Ethereum, Cardano and Polkadot shape how it is built. The rest shape how it should feel, reach across borders, grow and connect. Solana gave it the spark: a token that anyone can make for anything. What IANI adds is the goods token: a claim on an everyday thing, with real mined coins locked behind it.
 
 These are inspirations, not partnerships. IANI shares no coin, security or miners with any of these networks, and depends on none of them.
 
