@@ -1,4 +1,4 @@
-// The menu button beside the floating bar, and the sheet it opens.
+// The plus button beside the floating bar, and the sheet it opens.
 
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,11 +9,14 @@ import { Sheet } from './sheet';
 import { BAR, color } from './theme';
 
 const ITEMS: [icon: IconName, label: string, screen: Href][] = [
+  ['scan', 'Scan', '/scan'],
+  ['globe-outline', 'Open a link', '/browser'],
   ['paper-plane', 'Send', '/pay'],
   ['qr-code', 'Receive', '/receive'],
-  ['scan', 'Scan', '/scan'],
-  ['swap-horizontal', 'Markets', '/shop'],
+  ['storefront', 'Counter', '/counter'],
+  ['location', 'My shop', '/my-shop'],
   ['pricetag', 'Sell something', '/list'],
+  ['swap-horizontal', 'Markets', '/shop'],
   ['sparkles', 'Ask Lignum', '/ask'],
   ['key', 'My 12 words', '/backup'],
   ['settings', 'Settings', '/settings'],
@@ -23,11 +26,11 @@ export function MenuButton({ open }: { open: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Menu"
+      accessibilityLabel="More"
       onPress={open}
       style={({ pressed }) => [styles.round, pressed && styles.pressed]}
     >
-      <Ionicons name="menu" size={30} color={color.ink} />
+      <Ionicons name="add" size={34} color={color.ink} />
     </Pressable>
   );
 }

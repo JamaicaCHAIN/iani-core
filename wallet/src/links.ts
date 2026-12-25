@@ -4,11 +4,13 @@
 import { base64urlnopad } from '@scure/base';
 import { utf8 } from './chain/codec.ts';
 import { fromAddress, verify, type Account } from './keys.ts';
+import { readCard, writeCard, type Card } from './places.ts';
 
 export type Link =
   | { page: 'goods'; id: bigint }
   | { page: 'pay'; to: string }
-  | { page: 'check'; order: bigint; proof: Proof | null };
+  | { page: 'check'; order: bigint; proof: Proof | null }
+  | { page: 'shop'; card: Card };
 
 /** Shows that whoever holds up the code holds the key that placed the order. */
 export interface Proof {
@@ -48,6 +50,8 @@ export function write(link: Link): string {
       return `#/goods/${link.id}`;
     case 'pay':
       return `#/pay/${link.to}`;
+    case 'shop':
+      return `#/shop/${writeCard(link.card)}`;
     case 'check': {
       const { proof } = link;
       const query = proof ? `/${proof.time}/${base64urlnopad.encode(proof.signature)}` : '';
@@ -62,6 +66,10 @@ export function read(text: string): Link | null {
   const hash = text.slice(Math.max(text.indexOf('#'), 0));
   const [, page, first = '', time, signature] = hash.split('/');
   if (page === 'pay') return fromAddress(first) ? { page, to: first } : null;
+  if (page === 'shop') {
+    const card = readCard(first);
+    return card && { page, card };
+  }
   if (!/^\d{1,20}$/.test(first)) return null;
   if (page === 'goods') return { page, id: BigInt(first) };
   if (page !== 'check') return null;

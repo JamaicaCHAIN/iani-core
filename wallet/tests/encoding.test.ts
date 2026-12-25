@@ -79,6 +79,8 @@ test('records', () => {
   expect(goods).toEqual({
     ...listing,
     id: 3n,
+    spot: null,
+    site: null,
     seller: account.id,
     expiresAt: 9_000,
     sold: 5n,

@@ -68,6 +68,10 @@ export default function Root() {
           <Stack.Screen name="mine/[id]" />
           <Stack.Screen name="check/[id]" />
           <Stack.Screen name="list" />
+          <Stack.Screen name="my-shop" />
+          <Stack.Screen name="pin" />
+          <Stack.Screen name="card" />
+          <Stack.Screen name="browser" />
           <Stack.Screen name="backup" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />

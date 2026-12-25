@@ -15,6 +15,9 @@
         "light": "./assets/icon.png",
         "dark": "./assets/ios-dark.png",
         "tinted": "./assets/ios-tinted.png"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "LIGNUM shows you on its map. Your location stays on your phone."
       }
     },
     "android": {
@@ -77,6 +80,8 @@
           "enableBackgroundPlayback": false
         }
       ],
+      "@maplibre/maplibre-react-native",
+      "./tools/map-files",
       "expo-sqlite",
       "react-native-quick-crypto",
       "expo-font"

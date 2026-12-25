@@ -20,6 +20,7 @@ export default function TabLayout() {
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }}
       >
         <Tabs.Screen name="index" />
+        <Tabs.Screen name="explore" />
         <Tabs.Screen name="shop" />
         <Tabs.Screen name="counter" />
         <Tabs.Screen name="activity" />

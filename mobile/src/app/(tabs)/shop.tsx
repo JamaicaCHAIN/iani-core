@@ -10,7 +10,9 @@ import type { Listing } from '@wallet/chain/node';
 import { expiry, record, same, who } from '@wallet/words';
 import { useFavourites } from '@/favourites';
 import { Button, Field, Loading, RoundIcon, Row, Screen, Text, TicketBadge } from '@/ui/parts';
+import { Sides } from '@/ui/sides';
 import { color } from '@/ui/theme';
+import { RoundButton } from '@/ui/top';
 import { useLive } from '@/wallet';
 
 type Sort = 'Favourites' | 'Trending' | 'New' | 'Ending soon';
@@ -48,6 +50,10 @@ export default function Markets() {
 
   return (
     <Screen pull dock={<Button wide kind="second" label="Sell something" onPress={() => router.push('/list')} />}>
+      <View style={styles.top}>
+        <Sides on="Markets" />
+        <RoundButton icon="globe-outline" label="Open a link" onPress={() => router.push('/browser')} />
+      </View>
       <View accessibilityRole="tablist" style={styles.switch}>
         {(['Goods', 'Sellers'] as const).map((name) => (
           <Pressable
@@ -195,6 +201,7 @@ export default function Markets() {
 }
 
 const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switch: {
     alignSelf: 'center',
     flexDirection: 'row',

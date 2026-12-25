@@ -5,6 +5,7 @@ import { blake2b } from '@noble/hashes/blake2.js';
 import { fromHex, join, Reader, toHex, u64, utf8 } from './codec.ts';
 import { RULES } from './calls.ts';
 import { outcome, type Outcome } from './events.ts';
+import { readPromise, type Spot } from '../places.ts';
 import { xxh64 } from './xxhash.ts';
 
 export interface Listing {
@@ -12,6 +13,10 @@ export interface Listing {
   seller: Uint8Array;
   symbol: string;
   redeemsFor: string;
+  /** Where to collect it, if the seller says. */
+  spot: Spot | null;
+  /** The seller's website or app, if there is one. */
+  site: string | null;
   price: bigint;
   upfrontBps: number;
   maxUnits: bigint;
@@ -78,7 +83,7 @@ export function readListing(id: bigint, data: Uint8Array): Listing {
     id,
     seller: r.id(),
     symbol: plain(r.bytes()),
-    redeemsFor: plain(r.bytes()),
+    ...readPromise(plain(r.bytes())),
     price: r.u128(),
     upfrontBps: r.u16(),
     maxUnits: r.u64(),

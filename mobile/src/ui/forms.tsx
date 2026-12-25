@@ -7,7 +7,9 @@ import { read } from '@wallet/links';
 import { forgetWallet } from '@wallet/session';
 import { record } from '@wallet/words';
 import { forgetFavourites } from '@/favourites';
+import { forgetPlaces } from '@/places';
 import { forgetProfile } from '@/profile';
+import { forgetSites } from '@/sites';
 import { Button, exact, Facts, Field, Notice } from './parts';
 
 export function useAddress(start = '') {
@@ -66,6 +68,8 @@ export function Forget(props: { cancel: () => void }) {
           forgetWallet();
           forgetProfile();
           forgetFavourites();
+          forgetPlaces();
+          forgetSites();
         }}
       />
       <Button kind="second" label="Keep it" onPress={props.cancel} />

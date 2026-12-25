@@ -15,6 +15,8 @@ export function screenFor(text: string): Href | null {
       return `/pay?to=${link.to}` as Href;
     case 'check':
       return `/check/${link.order}?code=${encodeURIComponent(text)}` as Href;
+    case 'shop':
+      return `/card?code=${encodeURIComponent(write(link))}` as Href;
     default:
       return null;
   }

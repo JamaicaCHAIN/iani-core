@@ -22,8 +22,10 @@ import { formatIani } from '@wallet/amount';
 import { lockedPerUnit, type Listing } from '@wallet/chain/node';
 import type { Link } from '@wallet/links';
 import { refresh } from '@wallet/session';
+import { hostOf } from '@wallet/places';
 import { expiry, who } from '@wallet/words';
 import { textOf } from '@/codes';
+import { showOnMap } from '@/places';
 import { BAR, color, radius } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -336,6 +338,22 @@ export function TokenFacts(props: { listing: Listing; height: number; spacing: n
           ['Sold by', who(listing.seller)],
         ]}
       />
+      {listing.spot && (
+        <Row
+          icon={<RoundIcon name="location" />}
+          title="Where to collect it"
+          detail="See it on the map"
+          onPress={() => showOnMap(listing.spot!)}
+        />
+      )}
+      {listing.site && (
+        <Row
+          icon={<RoundIcon name="globe-outline" />}
+          title="Seller's website"
+          detail={hostOf(listing.site)!}
+          onPress={() => router.push(`/browser?url=${encodeURIComponent(listing.site!)}`)}
+        />
+      )}
     </>
   );
 }

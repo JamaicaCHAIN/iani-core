@@ -5,6 +5,7 @@ import { formatIani } from './amount.ts';
 import { calls, type NewListing } from './chain/calls.ts';
 import { lockedPerUnit, type Listing, type Network, type Order } from './chain/node.ts';
 import { fromAddress } from './keys.ts';
+import { readPromise, spotText, type Words } from './places.ts';
 import { plural, span, who } from './words.ts';
 
 export interface Ask {
@@ -21,6 +22,12 @@ export interface Ask {
   /** Page to open once it is sent. */
   next: (hash: string) => string;
 }
+
+/** Where and what site a listing names, when it does. */
+const found = ({ spot, site }: Pick<Words, 'spot' | 'site'>): Ask['rows'] => [
+  ...(spot ? [['Collect at', spotText(spot)] as [string, string]] : []),
+  ...(site ? [['Website', site] as [string, string]] : []),
+];
 
 const home = () => '/';
 const counter = () => '/counter';
@@ -47,6 +54,7 @@ export function buy(listing: Listing, units: bigint, height: number, network: Ne
     rows: [
       ['Buy', `${plural(units, listing.symbol)} (listing ${listing.id})`],
       ['Each one gets you', listing.redeemsFor],
+      ...found(listing),
       ['Seller', who(listing.seller)],
       ['You pay', formatIani(cost)],
       ['Seller gets now', formatIani(cost - locked)],
@@ -80,6 +88,7 @@ export const present = (listing: Listing, units: bigint, network: Network): Ask 
   rows: [
     ['Present', `${plural(units, listing.symbol)} (listing ${listing.id})`],
     ['You should receive', listing.redeemsFor],
+    ...found(listing),
     ['From', who(listing.seller)],
   ],
   note: `If the seller doesn't answer, you can take the order back after ${span(network.window, network.spacing)}.`,
@@ -112,18 +121,20 @@ export const refund = (listing: Listing, units: bigint): Ask => ({
 
 export function list(listing: NewListing, blocks: number, spacing: number): Ask {
   const locked = lockedPerUnit(listing);
+  const words = readPromise(listing.redeemsFor);
   return {
     title: `List ${listing.symbol}`,
     button: 'Put it on sale',
     rows: [
       ['Sell', `${listing.maxUnits} ${listing.symbol}`],
-      ['Each one gets the buyer', listing.redeemsFor],
+      ['Each one gets the buyer', words.redeemsFor],
+      ...found(words),
       ['Price each', formatIani(listing.price)],
       ['You get at sale', formatIani(listing.price - locked)],
       ['You get on handover', formatIani(locked)],
       ['Open for', span(blocks, spacing)],
     ],
-    note: 'The price and the promise can never be changed. IANI can rise or fall, and you still owe whatever you have sold.',
+    note: `The price and the promise can never be changed. IANI can rise or fall, and you still owe whatever you have sold.${words.spot ? ' Anyone can see the place, and it can never be erased.' : ''}`,
     call: calls.list(listing),
     cost: 0n,
     next: counter,
