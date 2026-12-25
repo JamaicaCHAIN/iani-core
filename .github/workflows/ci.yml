@@ -26,6 +26,18 @@ jobs:
       - run: cargo build -p iani-rules --no-default-features --locked
       - run: cargo run --release --locked -p iani-lab -- demo
 
+  # The Rust rules against the Haskell ones, on the same random transactions.
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: ghc --version || (sudo apt-get update && sudo apt-get install -y ghc)
+      - run: model/check.sh
+      # New seeds every time. A failure here may be an old bug, newly found.
+      - run: model/check.sh "${{ github.run_number }}000" 1000
+
   wallet:
     runs-on: ubuntu-latest
     defaults:
