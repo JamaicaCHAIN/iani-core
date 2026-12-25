@@ -22,8 +22,6 @@ jobs:
     env:
       # So it also runs on older Macs.
       MACOSX_DEPLOYMENT_TARGET: '11.0'
-      # So it runs on Windows without Microsoft's C++ libraries installed.
-      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

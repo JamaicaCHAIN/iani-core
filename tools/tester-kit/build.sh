@@ -40,11 +40,15 @@ if [ "$system" = Mac ]; then
     # ditto keeps the files runnable, which a plain upload does not.
     ditto -c -k --keepParent "$kit" "$zip"
 else
-    # A tester's computer may not have Microsoft's C++ libraries.
-    if grep -a -q -i -E 'vcruntime140|msvcp140' "$kit/app/iani-node.exe"; then
-        echo "iani-node.exe needs a library that Windows doesn't come with. Build it with crt-static."
-        exit 1
-    fi
+    # A tester's computer may not have Microsoft's C++ libraries. Microsoft
+    # allows putting them next to the program that needs them.
+    studio=$(cygpath "$("$(cygpath "$PROGRAMFILES")/../Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -property installationPath)")
+    libraries=$(grep -a -o -i -E '(vcruntime|msvcp|concrt|vcomp)[0-9a-z_]*[.]dll' "$kit/app/iani-node.exe" | tr '[:upper:]' '[:lower:]' | sort -u)
+    # The program's own list can leave out what these need in turn.
+    for library in $libraries vcruntime140.dll vcruntime140_1.dll; do
+        cp "$(ls "$studio"/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT/"$library" | tail -1)" "$kit/app/"
+    done
+    ls -l "$kit/app"
     sed -i 's/\r*$/\r/' "$kit"/*.cmd "$kit"/*.txt
     powershell -NoProfile -Command "Compress-Archive -Path '$(cygpath -w "$kit")' -DestinationPath '$(cygpath -w "$zip")'"
 fi
