@@ -2,21 +2,28 @@
 // needs one address and the node's own port stays closed.
 //
 //   node serve.mjs [--host 127.0.0.1] [--port 8080] [--node http://127.0.0.1:9944]
+//                  [--keys ../keys.env]
+//
+// The keys file is optional. Its ALCHEMY_API_KEY lets the app look up a Solana
+// NFT for a profile picture. The key stays here and is never sent to the app.
 
-import { createReadStream } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, parseEnv } from 'node:util';
 
 const { values: options } = parseArgs({
   options: {
     host: { type: 'string', default: '127.0.0.1' },
     port: { type: 'string', default: '8080' },
     node: { type: 'string', default: 'http://127.0.0.1:9944' },
+    keys: { type: 'string' },
   },
 });
+const key = options.keys && parseEnv(readFileSync(options.keys, 'utf8')).ALCHEMY_API_KEY;
+const solana = key ? `https://solana-mainnet.g.alchemy.com/v2/${key}` : null;
 const root = fileURLToPath(new URL('./dist/', import.meta.url));
 
 // A node trusts requests from its own computer with methods that change its
@@ -32,6 +39,7 @@ const ALLOWED = new Set([
   'state_queryStorageAt',
   'system_accountNextIndex',
 ]);
+const SOLANA_ALLOWED = new Set(['getAccountInfo']);
 const MAX_BODY = 256 * 1024;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -47,7 +55,7 @@ function refuse(response, status, message) {
   response.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message } }));
 }
 
-async function rpc(request, response) {
+async function relay(request, response, target, allowed) {
   // Browsers ask permission before another site can send this type.
   if (request.method !== 'POST' || request.headers['content-type'] !== 'application/json') {
     return refuse(response, 415, 'send JSON with POST');
@@ -65,12 +73,13 @@ async function rpc(request, response) {
   } catch {
     return refuse(response, 400, 'not JSON');
   }
-  if (!ALLOWED.has(question?.method)) return refuse(response, 403, 'method not allowed');
+  if (!allowed.has(question?.method)) return refuse(response, 403, 'method not allowed');
+  if (!target) return refuse(response, 503, 'not set up');
   try {
-    const answer = await fetch(options.node, {
+    const answer = await fetch(target, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      // Written out again, so the node sees exactly what was checked.
+      // Written out again, so the other side sees exactly what was checked.
       body: JSON.stringify(question),
       signal: AbortSignal.timeout(15_000),
     });
@@ -78,7 +87,7 @@ async function rpc(request, response) {
     response.writeHead(answer.status, { 'content-type': 'application/json' });
     response.end(body);
   } catch {
-    refuse(response, 502, 'the node is not answering');
+    refuse(response, 502, 'no answer');
   }
 }
 
@@ -109,7 +118,12 @@ createServer((request, response) => {
   } catch {
     return refuse(response, 400, 'bad address');
   }
-  const work = path === '/rpc' ? rpc(request, response) : file(request, response, path);
+  const work =
+    path === '/rpc'
+      ? relay(request, response, options.node, ALLOWED)
+      : path === '/solana'
+        ? relay(request, response, solana, SOLANA_ALLOWED)
+        : file(request, response, path);
   work.catch(() => response.destroy());
 }).listen(Number(options.port), options.host, () => {
   console.log(`LIGNUM: http://${options.host}:${options.port} using the node at ${options.node}`);

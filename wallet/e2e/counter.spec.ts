@@ -299,6 +299,10 @@ test('the wallet server passes on only what the wallet needs', async ({ request 
   expect((await ask('author_rotateKeys')).status()).toBe(403);
   expect((await ask('system_addReservedPeer')).status()).toBe(403);
   expect((await ask('chain_getHeader', 'text/plain')).status()).toBe(415);
+  const solana = (method: string) =>
+    request.post(`${WALLET}solana`, { data: { jsonrpc: '2.0', id: 1, method, params: [] } });
+  expect((await solana('sendTransaction')).status()).toBe(403);
+  expect((await solana('getAccountInfo')).status(), 'no key was given').toBe(503);
   const outside = await request.get(`${WALLET}%2e%2e/package.json`);
   expect(outside.status()).toBe(404);
 });

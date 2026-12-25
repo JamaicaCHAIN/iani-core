@@ -3,6 +3,7 @@ import { advance, CONFIRMATIONS, type Blocks, type Entry } from '../src/activity
 import { formatIani, parseIani, parseUnits } from '../src/amount.ts';
 import { accountFrom, entropyOf, fromAddress, lock, newPhrase, phraseOf, unlock } from '../src/keys.ts';
 import { check, FRESH, prove, read, write } from '../src/links.ts';
+import { nftIn, readNft, webLink } from '../src/solana.ts';
 
 const make = () => accountFrom(entropyOf(newPhrase())!);
 const NET = '0x' + '07'.repeat(32);
@@ -153,5 +154,40 @@ describe('following a transaction', () => {
     const blocks = chain(run(10, 200));
     expect((await advance(entry, 80, blocks)).state).toBe('pending');
     expect((await advance(entry, 81, blocks)).state).toBe('expired');
+  });
+});
+
+describe('Solana NFTs', () => {
+  const id = 'CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d';
+  const text = (t: string) => [t.length, 0, 0, 0, ...new TextEncoder().encode(t)];
+  const owner = new Array<number>(32).fill(0);
+  const account = (authority: number[]) =>
+    Uint8Array.from([1, ...owner, ...authority, ...text('Goat #1'), ...text('https://a.b/1'), 0]);
+
+  test('the address is found in a link', () => {
+    expect(nftIn(id)).toBe(id);
+    expect(nftIn(` https://solscan.io/token/${id}?cluster=mainnet#x `)).toBe(id);
+    for (const bad of ['', 'https://solscan.io/', id.slice(0, 30), 'a'.repeat(44) + id]) {
+      expect(nftIn(bad), bad).toBeNull();
+    }
+  });
+
+  test('an account is read exactly, or not at all', () => {
+    const nft = { id, name: 'Goat #1', owner: '1'.repeat(32), details: 'https://a.b/1' };
+    expect(readNft(id, account([0]))).toEqual(nft);
+    expect(readNft(id, account([2, ...owner]))).toEqual(nft);
+    const whole = account([0]);
+    for (let size = 0; size < whole.length - 1; size++) {
+      expect(readNft(id, whole.slice(0, size)), `${size} bytes`).toBeNull();
+    }
+    expect(readNft(id, Uint8Array.from([5, ...whole.slice(1)]))).toBeNull();
+  });
+
+  test('only encrypted links are fetched', () => {
+    expect(webLink('ipfs://abc/1.png')).toBe('https://ipfs.io/ipfs/abc/1.png');
+    expect(webLink('https://a.b/1')).toBe('https://a.b/1');
+    for (const bad of ['http://a.b/1', 'file:///etc/passwd', 'data:text/html,x', '']) {
+      expect(webLink(bad), bad).toBeNull();
+    }
   });
 });
