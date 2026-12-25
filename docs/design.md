@@ -392,7 +392,7 @@ The whitepaper keeps the 2024 paper's limits for contracts (10,000,000 gas, 24,5
 
 Using the Polkadot SDK does not make IANI part of Polkadot. It uses no relay chain, validator set, DOT or parachain slot. The SDK's standalone template ships with authority-based block production, a finality vote and an administrator key [[22]](#references). All three are removed and replaced with proof of work [[23]](#references). The audit covers what privileged calls can do, not just whether a module with that name is present.
 
-Given the same successful transactions, the lab chain and the networked node must end with the same balances. Tests cover these properties:
+Given the same successful transactions, the lab chain and the networked node must end with the same balances. A second version of the rules, written in Haskell in `model/`, must also agree with the Rust on the same random transactions, on every change. It covers today's public balances, fees, rewards and goods tokens. Tests cover these properties:
 
 - New IANI equals the schedule exactly, and nothing else creates any.
 - All balances, unspendable rewards and locked IANI add up to the coins issued.
