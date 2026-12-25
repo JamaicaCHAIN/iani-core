@@ -28,7 +28,19 @@ const REFUSED: Record<number, string> = {
   15: 'The signature on this code is wrong.',
 };
 /** Why the goods rules refused something, by the number the chain gives. */
-export const refusal = (code: number) => REFUSED[code] ?? null;
+const refusal = (code: number) => REFUSED[code] ?? null;
+
+/** Why the node would not take a customer's signed order, from what it said. */
+export function orderRefusal(said: string): string | null {
+  // The same code makes the same transaction, and the node still knows the first one.
+  if (/already imported/i.test(said)) return refusal(14);
+  if (/temporarily banned/i.test(said)) return 'This code no longer works. Ask for a new one.';
+  if (/priority/i.test(said)) {
+    return 'Another order from this customer is on its way. Wait for the next block.';
+  }
+  const code = /Custom error: (\d+)/.exec(said)?.[1];
+  return code ? refusal(Number(code)) : null;
+}
 const GOODS = 5;
 
 function dispatchError(r: Reader): string {

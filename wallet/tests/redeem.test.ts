@@ -1,7 +1,8 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { orderMessage } from '../src/chain/calls.ts';
 import { fromHex } from '../src/chain/codec.ts';
-import type { Listing } from '../src/chain/node.ts';
+import { orderRefusal } from '../src/chain/events.ts';
+import { Node, type Listing } from '../src/chain/node.ts';
 import { accountFrom } from '../src/keys.ts';
 import { judge, read, write, type Link } from '../src/links.ts';
 
@@ -51,4 +52,21 @@ test('the seller only takes what the holder signed for them', () => {
   expect(verdict(signed({ lastBlock: 111 }))).toBe('wrong');
   expect(verdict(signed(), cook!.id, 100, `0x${'08'.repeat(32)}`)).toBe('wrong');
   expect(judge(signed(), undefined, cook!.id, genesis, 100)).toBe('unknown');
+});
+
+test('a refused order is explained in plain words', async () => {
+  const replies: Array<[object, RegExp]> = [
+    [{ message: 'Invalid Transaction', data: 'Custom error: 14' }, /already used/],
+    // What a node says to the very same order twice.
+    [{ message: 'Transaction Already Imported', data: 'Any { .. }' }, /already used/],
+    [{ message: 'Transaction is temporarily banned' }, /no longer works/],
+    [{ message: 'Priority is too low: (1 vs 1)' }, /Another order from this customer/],
+  ];
+  for (const [error, why] of replies) {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ error })));
+    const said = await new Node('http://node').submit(new Uint8Array(1)).catch(String);
+    expect(orderRefusal(said)).toMatch(why);
+  }
+  vi.unstubAllGlobals();
+  expect(orderRefusal('Cannot reach the node.')).toBeNull();
 });

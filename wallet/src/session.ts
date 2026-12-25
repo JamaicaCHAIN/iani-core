@@ -16,7 +16,7 @@ import {
   type Context,
 } from './chain/calls.ts';
 import { fromHex, Reader, toHex } from './chain/codec.ts';
-import { refusal } from './chain/events.ts';
+import { orderRefusal } from './chain/events.ts';
 import { Node, type Listing, type Network, type Snapshot } from './chain/node.ts';
 import type { Account, Vault } from './keys.ts';
 import { write, type Link } from './links.ts';
@@ -347,12 +347,7 @@ export async function redeem(link: Extract<Link, { page: 'redeem' }>, listing: L
   try {
     await submit(entry, transaction);
   } catch (error) {
-    const code = /Custom error: (\d+)/.exec(explain(error))?.[1];
-    const why = code && refusal(Number(code));
-    if (why) throw new Error(why);
-    if (/priority/i.test(explain(error))) {
-      throw new Error('Another order from this customer is on its way. Wait for the next block.');
-    }
-    throw error;
+    const why = orderRefusal(explain(error));
+    throw why ? new Error(why) : error;
   }
 }

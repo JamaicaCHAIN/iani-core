@@ -123,7 +123,9 @@ export class Node {
     }
     if (reply.error) {
       const { message, data } = reply.error;
-      throw new Error(`The node refused: ${typeof data === 'string' ? data : message}`);
+      // Some refusals carry only the name of a Rust type there.
+      const plain = typeof data === 'string' && !data.startsWith('Any ');
+      throw new Error(`The node refused: ${plain ? data : message}`);
     }
     return reply.result as T;
   }
