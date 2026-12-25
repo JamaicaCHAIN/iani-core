@@ -1,6 +1,6 @@
 // The map of places nearby, and the same places as a list.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +24,7 @@ import { Bird } from '@/ui/bird';
 import { Flower, PETAL } from '@/ui/flower';
 import { Map } from '@/ui/map';
 import type { MapHandle, MapView, Pin } from '@/ui/map-kind';
-import { hasStreets, START, STREET_ZOOM } from '@/ui/map-style';
+import { hasStreets, LOST, START, STREET_ZOOM } from '@/ui/map-style';
 import { Button, Card, Field, Loading, Notice, RoundIcon, Row, Text } from '@/ui/parts';
 import { PlaceSheet } from '@/ui/place';
 import { Sheet } from '@/ui/sheet';
@@ -54,12 +54,7 @@ export default function Explore() {
   const [broken, setBroken] = useState(false);
   const [search, setSearch] = useState('');
   const me = useWhere(near && focused);
-  const going = useRef(false);
-  useEffect(() => {
-    if (!me || !going.current) return;
-    going.current = false;
-    map.current?.go({ spot: me, zoom: STREET_ZOOM });
-  }, [me]);
+  const [lost, setLost] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -114,9 +109,8 @@ export default function Explore() {
   const go = async () => {
     const { allowed, spot } = me ? { allowed: true, spot: me } : await askWhere();
     setNear(allowed);
+    setLost(!spot);
     if (spot) map.current?.go({ spot, zoom: STREET_ZOOM });
-    // The phone is still working out where it is.
-    else going.current = allowed;
   };
 
   const wanted = search.trim().toLowerCase();
@@ -190,6 +184,7 @@ export default function Explore() {
 
       <View pointerEvents="box-none" style={[styles.dock, { bottom }]}>
         {broken && !listing && <Notice tone="bad">The map could not be drawn. The list still works.</Notice>}
+        {lost && !me && !listing && <Notice tone="bad">{LOST}</Notice>}
         {!listing && view.zoom > 9 && !hasStreets(view.spot) && (
           <Card>
             <Text kind="soft">Streets are only drawn for Jamaica and Haiti so far. Places still show here.</Text>

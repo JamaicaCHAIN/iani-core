@@ -31,6 +31,7 @@ sc-consensus = "0.62.0"
 sc-consensus-pow = "0.62.0"
 sc-executor = "0.53.0"
 sc-network = "0.63.0"
+sc-network-sync = "0.62.0"
 sc-service = { version = "0.65.0", default-features = false }
 sc-transaction-pool = "51.0.0"
 sc-transaction-pool-api = "50.0.0"

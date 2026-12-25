@@ -19,6 +19,15 @@ It prints its identity (`12D3Koo...`) as it starts. On a second computer, add th
 
 Leave out `--mine` for a node that only checks blocks. Each mining thread uses about 256 MB of memory.
 
+## Finding other nodes
+
+A node only has to be told about another one once. It asks that node for more, saves the ones it connects to in `peers.txt`, and tries them the next time it starts. Nodes on the same home network find each other without being told.
+
+- `--dns-seed NAME` asks a domain name for nodes when the node has fewer than two. The name needs a text record at `_dnsaddr.NAME` for each node, such as `dnsaddr=/ip4/ADDRESS/tcp/30333/ws/p2p/IDENTITY`.
+- `--open-port` asks your router to let other nodes connect to yours from the internet. It is off unless you ask, because this software is new and has had no security review. It opens only the node's own port, 30333.
+
+At least one node has to be reachable from the internet for strangers to join. Until the test network has one, use an address from someone you know.
+
 ## Sell and redeem something
 
 For a phone, use [LIGNUM](jamwallet.md). From a terminal, these commands sign on your computer and talk to your own node. Save the output of `key generate` to a file and pass it with `--key-file`.

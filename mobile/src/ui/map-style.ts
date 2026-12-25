@@ -19,6 +19,10 @@ const STREETS = [
 export const hasStreets = ({ lat, lon }: Spot) =>
   STREETS.some(([w, s, e, n]) => lon >= w && lon <= e && lat >= s && lat <= n);
 
+/** Said when the phone can't tell where it is. */
+export const LOST =
+  "LIGNUM can't tell where you are. Check that location is on, and allowed for LIGNUM in your phone's settings.";
+
 /** Where the map opens before it knows better: all of Jamaica. */
 export const START = { spot: { lat: 18.12, lon: -77.3 }, zoom: 6.7 };
 /** Close enough to walk by. */

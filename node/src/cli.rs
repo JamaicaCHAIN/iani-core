@@ -24,6 +24,14 @@ struct Cli {
     /// CPU threads to mine with. Each uses about 256 MB of memory.
     #[arg(long, default_value_t = 1, requires = "mine")]
     threads: u8,
+
+    /// Ask this domain name for nodes to join, if this node has too few. Can be repeated.
+    #[arg(long = "dns-seed", value_name = "NAME")]
+    dns_seeds: Vec<String>,
+
+    /// Ask the router to let other nodes connect to this one from the internet.
+    #[arg(long)]
+    open_port: bool,
 }
 
 #[derive(Debug, clap::Subcommand)]
@@ -124,7 +132,11 @@ pub fn run() -> sc_cli::Result<()> {
         }),
         None => cli.create_runner(&cli.run)?.run_node_until_exit(|config| {
             let mining = cli.mine.map(|account| (account, cli.threads));
-            async move { service::new_full(config, mining).map_err(sc_cli::Error::Service) }
+            async move {
+                service::new_full(config, mining, cli.dns_seeds, cli.open_port)
+                    .await
+                    .map_err(sc_cli::Error::Service)
+            }
         }),
     }
 }

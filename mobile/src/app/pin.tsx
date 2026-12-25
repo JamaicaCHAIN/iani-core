@@ -10,7 +10,7 @@ import { askWhere } from '@/device/where';
 import { setDraft, useDraft } from '@/places';
 import { Map } from '@/ui/map';
 import type { MapHandle, MapView } from '@/ui/map-kind';
-import { START } from '@/ui/map-style';
+import { LOST, START } from '@/ui/map-style';
 import { Button, Notice, Text } from '@/ui/parts';
 import { color } from '@/ui/theme';
 import { RoundButton } from '@/ui/top';
@@ -25,6 +25,7 @@ export default function PinDrop() {
   const [start] = useState<MapView>(chosen ? { spot: chosen, zoom: 17 } : START);
   const [view, setView] = useState(start);
   const [broken, setBroken] = useState(false);
+  const [lost, setLost] = useState(false);
   const exact = view.zoom >= EXACT;
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -40,12 +41,16 @@ export default function PinDrop() {
       </View>
       <View style={[styles.dock, { bottom: inset.bottom + 20 }]}>
         {broken && <Notice tone="bad">The map could not be drawn on this phone.</Notice>}
+        {lost && <Notice tone="bad">{LOST}</Notice>}
         <View style={{ alignItems: 'flex-end' }}>
           <RoundButton
             icon="locate"
             label="Go to where I am"
             onPress={() =>
-              void askWhere().then(({ spot }) => spot && map.current?.go({ spot, zoom: 17.5 }))
+              void askWhere().then(({ spot }) => {
+                setLost(!spot);
+                if (spot) map.current?.go({ spot, zoom: 17.5 });
+              })
             }
           />
         </View>
