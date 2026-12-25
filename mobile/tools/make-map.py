@@ -136,10 +136,12 @@ def streets():
         if row["subtype"] == "road" and row["class"] in ROADS:
             rank, zoom = ROADS[row["class"]]
             yield "road", shape, zoom, {"rank": rank, "name": named(row)}
-    for row, shape in features("divisions", "division", ["subtype", "class", "names"]):
+    for row, shape in features("divisions", "division", ["subtype", "class", "names", "cartography"]):
         rank, zoom = PLACES.get(row["class"] or row["subtype"], (0, 0))
         if rank and named(row):
-            yield "place", shape, zoom, {"rank": rank, "name": named(row)}
+            # The best known names win where there is no room for all.
+            order = 100 - ((row["cartography"] or {}).get("prominence") or 0)
+            yield "place", shape, zoom, {"rank": rank, "order": order, "name": named(row)}
 
 
 def world(atlas):

@@ -49,9 +49,10 @@ export function PlaceSheet(props: { place: Place; live: Live; away: string | nul
           <Row
             key={`${listing.id}`}
             icon={<TicketBadge symbol={listing.symbol} />}
-            title={listing.redeemsFor}
-            detail={`${listing.maxUnits - listing.sold} left`}
+            title={listing.symbol}
+            detail={listing.redeemsFor}
             side={formatIani(listing.price)}
+            sideDetail={`${listing.maxUnits - listing.sold} left`}
             onPress={go(() => router.push(`/goods/${listing.id}`))}
           />
         ))}

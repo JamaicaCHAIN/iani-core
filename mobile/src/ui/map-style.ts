@@ -20,7 +20,7 @@ export const hasStreets = ({ lat, lon }: Spot) =>
   STREETS.some(([w, s, e, n]) => lon >= w && lon <= e && lat >= s && lat <= n);
 
 /** Where the map opens before it knows better: all of Jamaica. */
-export const START = { spot: { lat: 18.12, lon: -77.3 }, zoom: 7.6 };
+export const START = { spot: { lat: 18.12, lon: -77.3 }, zoom: 6.7 };
 /** Close enough to walk by. */
 export const STREET_ZOOM = 15.5;
 
@@ -42,8 +42,10 @@ const wide = (extra: number) =>
 
 /** `files` is where the app keeps map/. `tiles` is the same with the scheme for map archives. */
 export function mapStyle(files: string, tiles: string): StyleSpecification {
-  const label = (size: number, tint: string) => ({
-    layout: { 'text-field': ['get', 'name'] as never, 'text-font': ['Bold'], 'text-size': size, 'text-max-width': 8 },
+  // Lowest first, where there is no room for every name.
+  const first = { 'symbol-sort-key': ['get', 'order'] as never };
+  const label = (size: number, tint: string, order = {}) => ({
+    layout: { ...order, 'text-field': ['get', 'name'] as never, 'text-font': ['Bold'], 'text-size': size, 'text-max-width': 8 },
     paint: { 'text-color': tint, 'text-halo-color': color.night, 'text-halo-width': 1.4 },
   });
   return {
@@ -75,8 +77,8 @@ export function mapStyle(files: string, tiles: string): StyleSpecification {
         layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Medium'], 'text-size': 13 },
         paint: { 'text-color': '#b9dcca', 'text-halo-color': land, 'text-halo-width': 1.4 },
       },
-      { id: 'village', type: 'symbol', source: 'streets', 'source-layer': 'place', filter: ['>', ['get', 'rank'], 2], ...label(13, '#b9dcca') },
-      { id: 'town', type: 'symbol', source: 'streets', 'source-layer': 'place', maxzoom: 15, filter: ['<=', ['get', 'rank'], 2], ...label(15, color.ink) },
+      { id: 'village', type: 'symbol', source: 'streets', 'source-layer': 'place', filter: ['>', ['get', 'rank'], 2], ...label(13, '#b9dcca', first) },
+      { id: 'town', type: 'symbol', source: 'streets', 'source-layer': 'place', maxzoom: 15, filter: ['<=', ['get', 'rank'], 2], ...label(15, color.ink, first) },
       { id: 'country-name', type: 'symbol', source: 'world', 'source-layer': 'name', minzoom: 3, maxzoom: 7, ...label(14, color.soft) },
     ],
   };

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AboveBar } from '@/ui/above';
 import { Bar } from '@/ui/bar';
 import { Menu } from '@/ui/menu';
 import { Text } from '@/ui/parts';
@@ -44,6 +45,7 @@ export default function TabLayout() {
           </Text>
         </View>
       )}
+      <AboveBar />
       {menu && <Menu close={closeMenu} />}
     </View>
   );

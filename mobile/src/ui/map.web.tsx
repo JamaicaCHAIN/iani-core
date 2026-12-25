@@ -1,5 +1,5 @@
-// Only for looking at the screens in a browser while working on them. Serve
-// mobile/map at /map beside the exported page.
+// Only for looking at the screens in a browser while working on them. Beside the
+// exported page, serve mobile/map at /map and node_modules/maplibre-gl/dist at /maplibre.
 
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,6 +8,7 @@ import { Protocol } from 'pmtiles';
 import type { MapProps } from './map-kind';
 import { mapStyle } from './map-style';
 
+maplibregl.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 maplibregl.addProtocol('pmtiles', new Protocol().tile);
 
 export function Map({ start, pins, flat, onMoved, ref }: MapProps) {

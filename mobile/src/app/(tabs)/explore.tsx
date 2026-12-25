@@ -19,6 +19,7 @@ import {
   type Place,
 } from '@/places';
 import { askWhere, useWhere } from '@/device/where';
+import { Above } from '@/ui/above';
 import { Bird } from '@/ui/bird';
 import { Flower, PETAL } from '@/ui/flower';
 import { Map } from '@/ui/map';
@@ -47,6 +48,7 @@ export default function Explore() {
   const [focused, setFocused] = useState(false);
   const [view, setView] = useState<MapView>(START);
   const [open, setOpen] = useState<string | null>(null);
+  const closePlace = useCallback(() => setOpen(null), []);
   const [listing, setListing] = useState(false);
   const [asking, setAsking] = useState(false);
   const [broken, setBroken] = useState(false);
@@ -63,12 +65,17 @@ export default function Explore() {
     useCallback(() => {
       setFocused(true);
       const spot = takeLook();
+      let flight: ReturnType<typeof setTimeout> | undefined;
       if (spot) {
         setListing(false);
         setOpen(null);
-        map.current?.go({ spot, zoom: 17 });
+        // The map has no size to fly in until this tab is on the screen.
+        flight = setTimeout(() => map.current?.go({ spot, zoom: 17 }), 120);
       }
-      return () => setFocused(false);
+      return () => {
+        clearTimeout(flight);
+        setFocused(false);
+      };
     }, []),
   );
 
@@ -122,6 +129,26 @@ export default function Explore() {
   const place = places.find((p) => p.key === open);
   const mine = cards.some((card) => same(card.seller, live.account.id));
   const bottom = inset.bottom + BAR + 20;
+
+  const sheet = asking ? (
+    <Sheet close={() => setAsking(false)} closeLabel="Close">
+      <Text kind="heading">Show where you are?</Text>
+      <Text>
+        LIGNUM puts you on the map while it is open. Your location stays on this phone. It is never
+        sent, saved or shown to anyone, and the map is already inside the app.
+      </Text>
+      <Button
+        label="Use my location"
+        onPress={() => {
+          setAsking(false);
+          void go();
+        }}
+      />
+      <Button kind="second" label="Not now" onPress={() => setAsking(false)} />
+    </Sheet>
+  ) : place && !listing ? (
+    <PlaceSheet place={place} live={live} away={away(place.spot)} close={closePlace} />
+  ) : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -194,23 +221,7 @@ export default function Explore() {
         )}
       </View>
 
-      {asking && (
-        <Sheet close={() => setAsking(false)} closeLabel="Close">
-          <Text kind="heading">Show where you are?</Text>
-          <Text>
-            LIGNUM puts you on the map while it is open. Your location stays on this phone. It is never
-            sent, saved or shown to anyone, and the map is already inside the app.
-          </Text>
-          <Button label="Use my location" onPress={() => {
-              setAsking(false);
-              void go();
-            }} />
-          <Button kind="second" label="Not now" onPress={() => setAsking(false)} />
-        </Sheet>
-      )}
-      {place && !listing && (
-        <PlaceSheet place={place} live={live} away={away(place.spot)} close={() => setOpen(null)} />
-      )}
+      {sheet && <Above>{sheet}</Above>}
     </View>
   );
 }
