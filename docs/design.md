@@ -414,12 +414,14 @@ LIGNUM is a phone-first, self-custodial wallet. A first version is in `wallet/`.
 - Every approval shows the network, action, amount, recipient, fee and who pays it, in plain words.
 - Payments show as pending, included or confirmed. An unconfirmed payment is never shown as final, though a seller may choose to accept the risk on a small sale.
 - Users can switch to another node or run their own. The wallet believes what its node says about listings and balances, so the choice of node matters (open question K).
+- A listing can say where to collect and where the seller's website is, by ending its own text with them, such as `One quarter jerk chicken geo:18.0123,-76.7975 https://example.com` (**Built**). `geo:` is the standard form of a location link, here with four decimals. The rules see only text, so the place counts towards its 96 bytes. It is public and can't be erased. Every wallet already reads every listing, so the map needs no directory.
+- A seller can sign a shop card with a name, a kind, a place and a website, and hand it over as a code or a link (**Built** in the phone app). It never touches the chain. It proves who wrote it, not that it is true.
 
 Signing in to an app with LIGNUM proves control of a key and nothing more. It gives no permission to spend, and it does not prove a name or nationality. Sign-in messages name the app and the network and expire. Fingerprint or face unlock protects the key; it is not itself the signature.
 
 ### 8.2 Discover
 
-Discover is a map of sellers who chose to be listed, with quests such as "visit three sellers, unlock a sponsored meal" (**Proposed**, milestone 4). Searching never sends or stores an exact location. Location alone never proves that someone qualifies for something, so sellers can show a changing code at the counter instead. Nobody is asked to mine or spend on a phone they were given.
+Discover is a map of sellers who chose to be listed (**Built** in the phone app, with streets for Jamaica and Haiti). The streets ship inside the app, so nobody learns where a person looks. Later it gets quests such as "visit three sellers, unlock a sponsored meal" (**Proposed**, milestone 4). Searching never sends or stores an exact location. Location alone never proves that someone qualifies for something, so sellers can show a changing code at the counter instead. Nobody is asked to mine or spend on a phone they were given.
 
 ### 8.3 Applications around the chain
 
@@ -668,6 +670,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 | M | Do goods tokens start with one-time keys, or wait for private assets? **Proposed:** start with one-time keys | Public testnet |
 | N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |
+| O | Should a listing have its own fields for a place and a website, instead of ending its text with them? | Public testnet |
 
 Answers are recorded in [decisions.md](decisions.md) and then written into this document.
 

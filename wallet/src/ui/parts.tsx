@@ -4,6 +4,7 @@ import encodeQR from 'qr';
 import { formatIani } from '../amount.ts';
 import { lockedPerUnit, type Listing } from '../chain/node.ts';
 import { write, type Link } from '../links.ts';
+import { spotText } from '../places.ts';
 import { expiry, networkName, same, short, span, who } from '../words.ts';
 
 export const go = (hash: string) => {
@@ -50,6 +51,8 @@ export function Ticket(props: {
         <p class="quiet">
           Sold by <code>{who(listing.seller)}</code>
         </p>
+        {listing.spot && <p class="quiet">Collect at {spotText(listing.spot)}</p>}
+        {listing.site && <p class="quiet">{listing.site}</p>}
       </div>
       <div class="stub">
         <div>
