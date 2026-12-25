@@ -45,9 +45,6 @@ export default function TakeOrder() {
   };
   return (
     <Screen title="Order" back>
-      {step === 'taken' && (
-        <Notice tone="good">Hand it over now. The order is on its way to the chain.</Notice>
-      )}
       <Text style={{ textAlign: 'center', fontSize: 40, lineHeight: 48, fontWeight: '800' }}>
         {plural(units, listing.symbol)}
       </Text>
@@ -59,6 +56,10 @@ export default function TakeOrder() {
           ['Fee, out of the locked IANI', formatIani(REDEEM_FEE)],
         ]}
       />
+      {/* Down here, where a card about another sale can't cover it. */}
+      {step === 'taken' && (
+        <Notice tone="good">Hand it over now. The order is on its way to the chain.</Notice>
+      )}
       {error !== '' && <Notice tone="bad">{error}</Notice>}
       {step === 'taken' ? (
         <Button label="Next customer" onPress={() => router.replace('/scan')} />
