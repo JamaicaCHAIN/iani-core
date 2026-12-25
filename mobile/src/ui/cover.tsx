@@ -11,6 +11,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { isAsking } from '@/device/fingerprint';
 import { Bird } from './bird';
 import { SIZE } from './bird-shape';
 import { color } from './theme';
@@ -43,6 +44,8 @@ export function Cover() {
       }, LEAVE);
     }, MOMENT);
     const hide = () => {
+      // The fingerprint prompt sits on top of the app. Nobody has left it.
+      if (isAsking()) return;
       opening = false;
       clearTimeout(timer);
       gone.value = 0;

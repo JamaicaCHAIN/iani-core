@@ -3,6 +3,7 @@
 
 import { blake2b } from '@noble/hashes/blake2.js';
 import { advance, settled, type Entry } from './activity.ts';
+import { look, NOTHING_SEEN, type Seen } from './arrivals.ts';
 import type { Ask } from './asks.ts';
 import { extrinsic, signingPayload, type Context } from './chain/calls.ts';
 import { fromHex, toHex } from './chain/codec.ts';
@@ -16,7 +17,10 @@ export interface State {
   network: Network | null;
   snapshot: Snapshot | null;
   problem: string | null;
+  /** What this account sent from this device. */
   activity: Entry[];
+  /** What others sent to it while this device was watching. */
+  seen: Seen;
   ask: Ask | null;
 }
 
@@ -51,6 +55,7 @@ let state: State = {
   snapshot: null,
   problem: null,
   activity: [],
+  seen: NOTHING_SEEN,
   ask: null,
 };
 const watchers = new Set<(s: State) => void>();
@@ -86,7 +91,7 @@ export function saveVault(vault: Vault, account: Account) {
 }
 
 export function signIn(account: Account, vault = state.vault) {
-  set({ vault, account, network: null, snapshot: null, activity: [], ask: null });
+  set({ vault, account, network: null, snapshot: null, activity: [], seen: NOTHING_SEEN, ask: null });
   void refresh();
 }
 
@@ -102,18 +107,18 @@ export function useNode(url: string) {
   const nodeUrl = url || defaultNode;
   if (url) storage.set(NODE, JSON.stringify(url));
   else storage.remove(NODE);
-  set({ nodeUrl, network: null, snapshot: null, problem: null, activity: [] });
+  set({ nodeUrl, network: null, snapshot: null, problem: null, activity: [], seen: NOTHING_SEEN });
   void refresh();
 }
 
 // ---- what the chain says
 
-const activityKey = (network: Network, account: Account) =>
-  `jamwallet.activity.${network.genesis.slice(2, 18)}.${account.address}`;
+const keyFor = (what: 'activity' | 'seen', network: Network, account: Account) =>
+  `jamwallet.${what}.${network.genesis.slice(2, 18)}.${account.address}`;
 
 function keepActivity(network: Network, account: Account, activity: Entry[]) {
   const kept = activity.slice(0, 50);
-  storage.set(activityKey(network, account), JSON.stringify(kept));
+  storage.set(keyFor('activity', network, account), JSON.stringify(kept));
   set({ activity: kept });
 }
 
@@ -136,7 +141,11 @@ async function read() {
     if (!network) {
       network = await node.network();
       if (stale()) return;
-      set({ network, activity: load<Entry[]>(activityKey(network, account)) ?? [] });
+      set({
+        network,
+        activity: load<Entry[]>(keyFor('activity', network, account)) ?? [],
+        seen: load<Seen>(keyFor('seen', network, account)) ?? NOTHING_SEEN,
+      });
     }
     const snapshot = await node.snapshot(account.id);
     if (stale()) return;
@@ -146,6 +155,19 @@ async function read() {
       if (stale()) return;
       const activity = state.activity.map((e) => (e.hash === next.hash ? next : e));
       keepActivity(network, account, activity);
+    }
+    const now = {
+      height: snapshot.height,
+      time: Math.floor(Date.now() / 1000),
+      spacing: network.spacing,
+      me: account.id,
+      listings: snapshot.listings,
+    };
+    const seen = await look(state.seen, now, node);
+    if (stale()) return;
+    if (seen.last?.hash !== state.seen.last?.hash) {
+      storage.set(keyFor('seen', network, account), JSON.stringify(seen));
+      set({ seen });
     }
   } catch (error) {
     if (!stale()) set({ problem: explain(error) });
@@ -194,6 +216,11 @@ export async function send(ask: Ask): Promise<string> {
     from: ctx.birth + 1,
     searched: ctx.birth,
     state: 'pending',
+    at: Math.floor(Date.now() / 1000),
+    rows: ask.rows,
+    cost: `${ask.cost}`,
+    ...(ask.brings && { brings: { goods: `${ask.brings.goods}`, units: `${ask.brings.units}` } }),
+    page: ask.next(hash),
   };
   // Written down first: if the reply is lost, the node may still have it.
   keepActivity(network, account, [entry, ...state.activity]);

@@ -41,6 +41,7 @@ Depends on: node
 - `L:feature:sec` Keys created and kept on the device, with backup and restore.
 - `M:feature:web` Send, receive, and show goods tokens with their expiry and locked IANI.
 - `M:feature:web` Present by QR code.
+- `M:feature:money` Redeem with one scan: the holder signs, the seller sends, and the fee comes out of the locked IANI.
 
 ### seller — Seller page
 Depends on: node
@@ -78,6 +79,7 @@ Exit: 60 days of public operation, the last 30 without a critical fault; at leas
 Depends on: node, wallet
 - `L:spike:sec` Run Zcash's Orchard library alone: licence, proof time on a cheap phone, checking time on an old desktop.
 - `L:feature:chain` A pool of private coins in place of public accounts, with mining rewards paid into it.
+- `M:feature:money` Hold rewards, seller payouts, refunds and failed purchases until their owner collects them.
 - `M:feature:chain` Count blocks and fees by weight, with a separate limit on proof checking time.
 - `L:feature:sec` Wallet keys, scanning, proofs and viewing keys.
 - `M:feature:money` Buying goods from the private pool without showing the buyer.

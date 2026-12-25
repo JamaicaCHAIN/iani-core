@@ -2,28 +2,30 @@ import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { get, refresh, signOut } from '@wallet/session';
+import { refresh } from '@wallet/session';
 import { takeWaiting } from '@/codes';
+import { check, moved, proved, touch } from '@/guard';
+import { Alerts } from '@/ui/alert';
 import { Approve } from '@/ui/approve';
 import { Cover } from '@/ui/cover';
 import { color } from '@/ui/theme';
 import { useWallet } from '@/wallet';
 
 const POLL = 3_000;
-const AUTO_LOCK = 5 * 60_000;
-
-let touched = Date.now();
-const touch = () => void (touched = Date.now());
 
 /** Keeps the screen current while it is open, and locks a phone left alone. */
 function useUpkeep() {
   useEffect(() => {
     const tick = () => {
-      if (get().account && Date.now() - touched > AUTO_LOCK) signOut();
+      check();
       if (AppState.currentState === 'active') void refresh();
     };
     const timer = setInterval(tick, POLL);
-    const watching = AppState.addEventListener('change', tick);
+    const watching = AppState.addEventListener('change', (state) => {
+      if (state === 'background') moved(true);
+      if (state === 'active') moved(false);
+      tick();
+    });
     return () => {
       clearInterval(timer);
       watching.remove();
@@ -36,7 +38,7 @@ export default function Root() {
   useUpkeep();
   useEffect(() => {
     if (!account) return;
-    touch();
+    proved();
     const screen = takeWaiting();
     if (screen) router.push(screen);
   }, [account]);
@@ -70,6 +72,7 @@ export default function Root() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="entry/[key]" />
           <Stack.Screen name="ask" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!account && !!vault}>
@@ -79,6 +82,7 @@ export default function Root() {
           <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
+      <Alerts />
       {account && ask && <Approve ask={ask} />}
       <Cover />
     </View>

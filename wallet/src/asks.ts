@@ -16,6 +16,8 @@ export interface Ask {
   call: Uint8Array;
   /** IANI that leaves the account, not counting the fee. */
   cost: bigint;
+  /** Goods it brings to the account. */
+  brings?: { goods: bigint; units: bigint };
   /** Page to open once it is sent. */
   next: (hash: string) => string;
 }
@@ -54,6 +56,7 @@ export function buy(listing: Listing, units: bigint, height: number, network: Ne
     note: `If the seller never hands it over, you can take back ${formatIani(locked)} after it expires. The rest is not refundable.`,
     call: calls.buy(listing.id, units),
     cost,
+    brings: { goods: listing.id, units },
     next: home,
   };
 }

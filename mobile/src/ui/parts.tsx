@@ -4,6 +4,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Switch,
   Text as Plain,
   TextInput,
   View,
@@ -251,6 +252,29 @@ export function Row(props: {
         </View>
       )}
     </Pressable>
+  );
+}
+
+export function Toggle(props: {
+  title: string;
+  detail: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <View style={[styles.card, styles.row]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text kind="strong">{props.title}</Text>
+        <Text kind="soft">{props.detail}</Text>
+      </View>
+      <Switch
+        accessibilityLabel={props.title}
+        value={props.on}
+        onValueChange={props.onChange}
+        trackColor={{ false: color.line, true: color.gold }}
+        thumbColor={color.ink}
+      />
+    </View>
   );
 }
 
