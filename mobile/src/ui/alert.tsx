@@ -93,6 +93,9 @@ const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 26,
     backgroundColor: color.gold,
+    // Keeps it apart from a gold button underneath.
+    borderWidth: 4,
+    borderColor: color.ground,
   },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: color.onGold },
   detail: { fontSize: 15, lineHeight: 20, color: color.onGold },
