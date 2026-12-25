@@ -1,0 +1,73 @@
+name: Tester kit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [tools/tester-kit/**, node/**, .github/workflows/tester-kit.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Mac, runner: macos-15-intel }
+          - { system: Windows, runner: windows-2022 }
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      # So it also runs on older Macs.
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/tester-kit/check-input.test.mjs
+      - run: npm ci && npm run build
+        working-directory: wallet
+      # Homebrew has no ready-made one for Intel Macs, and builds it for half an hour.
+      - if: matrix.system == 'Mac'
+        run: |
+          curl -sSfLo protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v33.2/protoc-33.2-osx-x86_64.zip
+          echo "dba51cfcc85076d56e7de01a647865c5a7f995c3dce427d5215b53e50b7be43f  protoc.zip" | shasum -a 256 -c
+          unzip -q protoc.zip -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+      - run: choco install protoc --yes --no-progress
+        if: matrix.system == 'Windows'
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo build --release --locked -p iani-node
+      - run: tools/tester-kit/build.sh
+        shell: bash
+      - run: node tools/tester-kit/check-kit.mjs target/tester-kit/IANI-for-${{ matrix.system }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IANI-for-${{ matrix.system }}
+          path: target/tester-kit/IANI-for-${{ matrix.system }}.zip
+
+  publish:
+    needs: kit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          sha256sum IANI-for-*.zip > SHA256SUMS.txt
+          gh release view tester-kit > /dev/null 2>&1 || gh release create tester-kit --prerelease \
+            --target "$GITHUB_SHA" --title "Tester kit" \
+            --notes "Runs a node on the IANI test network, with the LIGNUM wallet. For testing only: the coins are worth nothing, every payment is public, and the software is not signed or audited. Unzip it and open READ ME FIRST."
+          gh release upload tester-kit --clobber IANI-for-*.zip SHA256SUMS.txt

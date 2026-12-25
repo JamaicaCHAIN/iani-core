@@ -11,7 +11,7 @@ use sc_network::{config::FullNetworkConfiguration, NetworkBackend, NetworkWorker
 use sc_service::{error::Error, Configuration, PartialComponents, TaskManager};
 use sc_transaction_pool::TransactionPoolHandle;
 
-use crate::{miner, pow::RandomX, rpc};
+use crate::{miner, peers, pow::RandomX, rpc};
 
 pub type FullClient = sc_service::TFullClient<
     Block,
@@ -92,9 +92,11 @@ pub fn new_partial(
 }
 
 /// Starts a node, mining to the given account if there is one.
-pub fn new_full(
-    config: Configuration,
+pub async fn new_full(
+    mut config: Configuration,
     mining: Option<(AccountId, u8)>,
+    dns_seeds: Vec<String>,
+    open_port: bool,
 ) -> Result<TaskManager, Error> {
     let PartialComponents {
         client,
@@ -106,6 +108,16 @@ pub fn new_full(
         transaction_pool,
         other: (block_import, pow),
     } = new_partial(&config)?;
+
+    // First, because the network announces only the addresses it starts with.
+    if open_port {
+        if let Some((port, address)) = peers::open_port(&config.network.listen_addresses).await {
+            config.network.public_addresses.push(address);
+            task_manager
+                .spawn_handle()
+                .spawn("open-port", None, port.keep());
+        }
+    }
 
     let registry = config.prometheus_registry().cloned();
     let net_config = FullNetworkConfiguration::<_, _, NetworkWorker<_, _>>::new(
@@ -128,6 +140,17 @@ pub fn new_full(
             metrics,
             gap_sync_body_policy: None,
         })?;
+
+    task_manager.spawn_handle().spawn(
+        "find-peers",
+        None,
+        peers::find(
+            network.clone(),
+            sync_service.clone(),
+            config.network.net_config_path.clone(),
+            dns_seeds,
+        ),
+    );
 
     let rpc_builder = {
         let (client, pool) = (client.clone(), transaction_pool.clone());

@@ -203,6 +203,26 @@ Both chains share the coin schedule, difficulty and goods-token rules. They diff
 
 Each network ships its first block as a fixed file (**Decided**). Different computers can compile the same rules to slightly different bytes, which would otherwise put them on separate chains.
 
+### 3.7 How nodes find each other
+
+A blockchain has no central server, so a new node has to be told about at least one other node. IANI follows Bitcoin Core, which uses five methods [[73]](#references) [[74]](#references).
+
+| Method | In Bitcoin Core | In the IANI node |
+|---|---|---|
+| Built-in seeds | A list of nodes compiled into each release, used when DNS fails | `bootNodes` in the network's file. The list is empty until there is a node to put in it |
+| DNS seeds | Domain names, run by volunteers, that answer with working nodes | `--dns-seed NAME` (**Built**). No name is set by default, because none exists yet |
+| Asking peers | Nodes pass on the addresses they know | **Built**, through the SDK's Kademlia table |
+| Remembered peers | `peers.dat`, saved every 15 minutes, with addresses forgotten after about 30 days | `peers.txt` in the node's data folder, with the same times (**Built**) |
+| Opening the router's port | PCP and NAT-PMP, on by default | `--open-port`: PCP, NAT-PMP and UPnP, off by default (**Built**) |
+
+It differs from Bitcoin in three ways:
+
+- An IANI address includes the node's identity, so a node can tell that it reached the computer it meant to. DNS seeds therefore answer with `dnsaddr` text records at `_dnsaddr.NAME`, not plain IP addresses.
+- Only peers that a node followed the chain with are saved. Bitcoin also keeps addresses it has only heard of.
+- Opening a port exposes a home computer to the internet, and this node has not been audited. The person running it has to ask for that.
+
+None of this removes the need for one node that anyone can reach. If every node is behind a home router, no newcomer can get in. Who runs the first of them is open question O. Whoever runs the first contacts can also choose what a newcomer sees first, so several independent ones are needed before a public network. Proof of work still protects a newcomer who reaches even one honest node.
+
 ## 4. Monetary policy
 
 ### 4.1 Supply
@@ -671,6 +691,7 @@ Goods tokens come before Midnight because they are the reason people would come.
 | K | Buying names a listing only by its number. Should it also carry the most the buyer will pay, so a false node or a reorganisation cannot swap the listing? | Public testnet |
 | M | Do goods tokens start with one-time keys, or wait for private assets? **Proposed:** start with one-time keys | Public testnet |
 | N | How does someone pay in IANI inside an app built on Midnight? | Apps on Midnight |
+| O | Who runs the first nodes that anyone on the internet can reach, and who runs a DNS seed? **Proposed:** home computers of the first testers, then several run by independent people | Public testnet |
 
 Answers are recorded in [decisions.md](decisions.md) and then written into this document.
 
@@ -869,3 +890,5 @@ Links were consulted in December 2026. Cited projects are precedents, not endors
 70. [Building on Midnight with Compact](https://midnight.network/blog/Developer-Experience)
 71. [Midnight.js](https://docs.midnight.network/sdks/official/midnight-js)
 72. [Flutterwave, Europe to Africa payments on Stellar](https://stellar.org/press/flutterwave-enables-new-europe-africa-payment-corridors-via-stellar)
+73. [Bitcoin Core 31.1, `net.cpp`: DNS seeds, fixed seeds, saved peers and port mapping](https://github.com/bitcoin/bitcoin/blob/v31.1/src/net.cpp)
+74. [Bitcoin Core, how the built-in seeds are made](https://github.com/bitcoin/bitcoin/blob/master/contrib/seeds/README.md)

@@ -6,6 +6,7 @@
 
 mod cli;
 mod miner;
+mod peers;
 mod pow;
 mod rpc;
 mod service;
