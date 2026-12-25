@@ -232,6 +232,10 @@ impl State {
             .get(&order.goods)
             .ok_or(Error::UnknownGoods)?
             .clone();
+        // First, so that asking for too many is always refused as just that.
+        if order.units > self.units(order.goods, &order.holder) {
+            return Err(Error::InsufficientUnits);
+        }
         let paid = after.redeem(self.height, order, fee)?;
         self.take_units(order.goods, order.holder, order.units)?;
         self.goods.insert(order.goods, after);

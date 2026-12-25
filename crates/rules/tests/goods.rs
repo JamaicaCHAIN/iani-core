@@ -206,6 +206,11 @@ fn bad_orders_are_refused() {
         redeem(&mut s, BOB, 1, now + 1, 1),
         Err(Error::InsufficientUnits)
     );
+    assert_eq!(
+        redeem(&mut s, ANN, 1, now + 1, 3),
+        Err(Error::InsufficientUnits),
+        "more than anyone holds"
+    );
     let elsewhere = Call::Redeem {
         goods: 0,
         units: 1,

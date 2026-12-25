@@ -407,11 +407,12 @@ pub mod pallet {
                 Error::<T>::OrderUsed
             );
             let mut g = Goods::<T>::get(order.goods).ok_or(Error::<T>::UnknownGoods)?;
-            let paid = g.redeem(Self::height(), order, fee)?;
+            // First, so that asking for too many is always refused as just that.
             ensure!(
                 Holdings::<T>::get(order.goods, &order.holder) >= order.units,
                 Error::<T>::InsufficientUnits
             );
+            let paid = g.redeem(Self::height(), order, fee)?;
             Ok((g, paid))
         }
 
