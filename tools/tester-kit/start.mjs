@@ -19,6 +19,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const top = join(here, '..');
 const data = join(top, 'data');
 const saved = join(data, 'address.txt');
+const windows = process.platform === 'win32';
 const PAGE = 'http://127.0.0.1:8080';
 
 mkdirSync(data, { recursive: true });
@@ -34,7 +35,7 @@ function startNode() {
   const flags = ['--base-path', join(data, 'chain'), '--allow-private-ip', '--no-telemetry'];
   if (peer) flags.push('--bootnodes', peer);
   if (address) flags.push('--mine', address);
-  const child = spawn(join(here, 'iani-node'), flags, {
+  const child = spawn(join(here, windows ? 'iani-node.exe' : 'iani-node'), flags, {
     stdio: ['ignore', log, log],
   });
   const failed = (why) => {
@@ -73,7 +74,7 @@ async function ask(method) {
 }
 
 function openPage() {
-  spawn('open', [PAGE], { stdio: 'ignore' }).on('error', () => {});
+  spawn(windows ? 'explorer.exe' : 'open', [PAGE], { stdio: 'ignore' }).on('error', () => {});
 }
 
 function stop() {

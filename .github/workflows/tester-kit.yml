@@ -3,33 +3,48 @@ name: Tester kit
 on:
   workflow_dispatch:
   pull_request:
-    paths: [tools/tester-kit/**, .github/workflows/tester-kit.yml]
+    paths: [tools/tester-kit/**, node/**, .github/workflows/tester-kit.yml]
 
 permissions:
   contents: read
 
 jobs:
-  mac:
-    runs-on: macos-15-intel
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Mac, runner: macos-15-intel }
+          - { system: Windows, runner: windows-2022 }
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     env:
       # So it also runs on older Macs.
       MACOSX_DEPLOYMENT_TARGET: '11.0'
+      # So it runs on Windows without Microsoft's C++ libraries installed.
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tools/tester-kit/*.test.mjs
+      - run: node --test tools/tester-kit/check-input.test.mjs
       - run: npm ci && npm run build
         working-directory: wallet
       - run: brew install protobuf
+        if: matrix.system == 'Mac'
+      - run: choco install protoc --yes --no-progress
+        if: matrix.system == 'Windows'
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - run: cargo build --release --locked -p iani-node
-      - run: tools/tester-kit/build-mac.sh
-      - run: node tools/tester-kit/check-kit.mjs target/tester-kit/IANI-for-Mac.zip
+      - run: tools/tester-kit/build.sh
+        shell: bash
+      - run: node tools/tester-kit/check-kit.mjs target/tester-kit/IANI-for-${{ matrix.system }}.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: IANI-for-Mac
-          path: target/tester-kit/IANI-for-Mac.zip
+          name: IANI-for-${{ matrix.system }}
+          path: target/tester-kit/IANI-for-${{ matrix.system }}.zip

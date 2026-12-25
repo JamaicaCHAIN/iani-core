@@ -4,17 +4,7 @@ Thank you for helping. This is a test. The coins are worth nothing, and
 everyone on the test network can see every payment.
 
 
-1. JOIN THE PRIVATE NETWORK (once)
-
-IANI is so new that its computers aren't on the open internet yet.
-Tailscale is a free app that connects this Mac to one of them.
-
-  - Install Tailscale from https://tailscale.com/download
-  - Open it and sign in.
-  - Open the invite link you were sent, and accept it.
-
-
-2. START
+1. START
 
   - Double-click the zip file. A folder called IANI appears.
   - Double-click "Start IANI" inside it.
@@ -28,7 +18,7 @@ Tailscale is a free app that connects this Mac to one of them.
     Keep the text window open. Closing it stops everything.
 
 
-3. MAKE YOUR WALLET
+2. MAKE YOUR WALLET
 
   - On the web page, choose "Make a new wallet".
   - It shows 12 words. Write them on paper, in order. Check the spelling.
@@ -46,7 +36,7 @@ This is a test wallet. When the real network starts, you may need to make
 a new one.
 
 
-4. EARN TEST COINS
+3. EARN TEST COINS
 
   - On the web page, choose Receive and copy the address. It starts with 5.
   - Paste it into the text window and press Return.
@@ -57,7 +47,7 @@ Your Mac now helps run the network. It may get warm, so keep it plugged in.
 STOP OR REMOVE
 
 Close the text window to stop. To remove everything, drag the IANI folder
-to the Trash. Remove Tailscale too if you don't use it for anything else.
+to the Trash. Keep the paper in case you want the wallet back.
 
 
 PLEASE TELL US

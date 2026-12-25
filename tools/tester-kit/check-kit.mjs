@@ -11,8 +11,24 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
 const folder = mkdtempSync(join(tmpdir(), 'iani-kit-'));
-execFileSync('ditto', ['-x', '-k', process.argv[2], folder]);
+const windows = process.platform === 'win32';
+if (windows) {
+  // Windows has its own tar, which reads zips. Git's, which comes first here, doesn't.
+  execFileSync('C:\\Windows\\System32\\tar.exe', ['-xf', process.argv[2], '-C', folder]);
+} else {
+  execFileSync('ditto', ['-x', '-k', process.argv[2], folder]);
+}
 const kit = join(folder, 'IANI');
+
+// On Windows, ending a program leaves the ones it started running.
+const end = (child) => {
+  if (!windows) child.kill('SIGHUP');
+  else if (child.exitCode === null) {
+    try {
+      execFileSync('taskkill', ['/pid', child.pid, '/t', '/f']);
+    } catch {}
+  }
+};
 
 const running = [];
 function run(name, command, args) {
@@ -48,16 +64,17 @@ const ask = async (port, method) => {
 
 try {
   // No local discovery, so the two can only meet through network.txt.
-  run('other', join(kit, 'app', 'iani-node'), [
+  run('other', join(kit, 'app', windows ? 'iani-node.exe' : 'iani-node'), [
     '--tmp', '--no-mdns', '--no-telemetry', '--allow-private-ip',
     '--port', '30444', '--rpc-port', '9955', '--mine', ALICE,
   ]);
   const id = await until('the other node', 3, () => ask(9955, 'system_localPeerId'));
   appendFileSync(join(kit, 'network.txt'), `/ip4/127.0.0.1/tcp/30444/ws/p2p/${id}\n`);
 
-  const tester = run('kit', join(kit, 'app', 'node'), [
-    join(kit, 'app', 'start.mjs'), '--no-browser', '--address', BOB,
-  ]);
+  const flags = ['--no-browser', '--address', BOB];
+  const tester = windows
+    ? run('kit', 'cmd.exe', ['/d', '/c', join(kit, 'Start IANI.cmd'), ...flags])
+    : run('kit', join(kit, 'app', 'node'), [join(kit, 'app', 'start.mjs'), ...flags]);
   await until('the kit to connect', 5, () => tester.text.includes('connected to 1 other computer'));
   await until('blocks in the kit', 15, () => /Block ([3-9]|\d\d)/.test(tester.text));
   const page = await get('http://127.0.0.1:8080');
@@ -70,7 +87,7 @@ try {
   };
   await until('both nodes to agree on block 2', 5, async () => (await hash(9944)) === (await hash(9955)));
 
-  tester.kill('SIGHUP');
+  end(tester);
   await until('the kit to stop', 1, async () => (await ask(9944, 'system_health')) === null);
   console.log('The kit joined, followed the chain, served the wallet and stopped.');
 } catch (error) {
@@ -80,5 +97,5 @@ try {
   } catch {}
   process.exitCode = 1;
 } finally {
-  for (const child of running) child.kill();
+  for (const child of running) end(child);
 }
