@@ -25,6 +25,9 @@ pub enum Refused {
     NotYours,
     TooEarly,
     Overflow,
+    OrderOver,
+    OrderTooLong,
+    BelowFee,
 }
 
 pub const MAX_SYMBOL: usize = 12;
@@ -34,6 +37,10 @@ pub const MAX_TEXT: usize = 96;
 pub const MAX_UPFRONT_BPS: u16 = 5_000;
 /// About two years of blocks. Stops a listing locking buyers' IANI forever.
 pub const MAX_LIFETIME: u64 = 525_600;
+
+/// Blocks a signed order can last, so the chain only has to remember used ones
+/// for that long.
+pub const MAX_ORDER_LIFE: u64 = 10;
 
 /// What a seller publishes. Fixed for the life of the token: a new price or a
 /// new recipe is a new listing, so every unit of one token is worth the same.
@@ -165,6 +172,34 @@ impl<Id: PartialEq> Goods<Id> {
         Ok(self.unlock(units))
     }
 
+    /// Burns units on a signed order, in one step. `fee` comes out of the IANI
+    /// locked behind them. Returns what is left for the seller.
+    pub fn redeem(&mut self, height: u64, order: &Order<Id>, fee: u128) -> Result<u128, Refused> {
+        if order.seller != self.issuer {
+            return Err(Refused::NotYours);
+        }
+        if height > order.last_block {
+            return Err(Refused::OrderOver);
+        }
+        if order.last_block - height > MAX_ORDER_LIFE {
+            return Err(Refused::OrderTooLong);
+        }
+        self.check_present(height, order.units)?;
+        let paid = self
+            .listing
+            .escrow_per_unit()
+            .checked_mul(u128::from(order.units))
+            .ok_or(Refused::Overflow)?
+            .checked_sub(fee)
+            .ok_or(Refused::BelowFee)?;
+        if order.units > self.outstanding() {
+            return Err(Refused::NoUnits);
+        }
+        self.redeemed += order.units;
+        self.unlock(order.units);
+        Ok(paid)
+    }
+
     /// Burns expired units. Returns the IANI their holder is owed.
     pub fn refund(&mut self, height: u64, units: u64) -> Result<u128, Refused> {
         if units == 0 {
@@ -181,6 +216,32 @@ impl<Id: PartialEq> Goods<Id> {
         let amount = self.listing.escrow_per_unit() * u128::from(units);
         self.escrow -= amount;
         amount
+    }
+}
+
+/// What a holder signs at the counter so the seller can redeem in one step.
+#[derive(Clone, Debug, PartialEq, Eq, Encode, Decode, DecodeWithMemTracking)]
+#[cfg_attr(feature = "scale-info", derive(scale_info::TypeInfo))]
+pub struct Order<Id = AccountId> {
+    pub goods: GoodsId,
+    pub units: u64,
+    pub holder: Id,
+    pub seller: Id,
+    /// Chosen by the holder. An order with the same number and last block works
+    /// only once.
+    pub number: u64,
+    /// Last block height at which the order is good.
+    pub last_block: u64,
+}
+
+impl<Id: Encode> Order<Id> {
+    /// The bytes the holder signs. They name the network, and no transaction
+    /// starts this way, so the signature is good for nothing else.
+    pub fn message(&self, genesis: &[u8]) -> Vec<u8> {
+        let mut bytes = b"IANI redeem order v1".to_vec();
+        bytes.extend_from_slice(genesis);
+        self.encode_to(&mut bytes);
+        bytes
     }
 }
 

@@ -224,6 +224,26 @@ fn most_work_wins_even_with_fewer_blocks() {
 }
 
 #[test]
+fn an_order_nobody_signed_is_refused() {
+    let mut c = Chain::new(spec());
+    let [cook, ann] = ["cook", "ann"].map(Wallet::insecure_named);
+    grow(&mut c, &ann, 11, 120);
+    let order = |by: &Wallet, c: &Chain| {
+        let call = Call::Redeem {
+            goods: 0,
+            units: 1,
+            seller: cook.id(),
+        };
+        by.call(c.genesis(), 1, c.height() + 5, call)
+    };
+    // The cook signs what only Ann may.
+    let mut forged = order(&cook, &c);
+    forged.tx.from = ann.id();
+    assert!(!forged.verify());
+    assert!(order(&ann, &c).verify());
+}
+
+#[test]
 fn a_reorg_undoes_payments() {
     let (a, b) = (Wallet::insecure_named("a"), Wallet::insecure_named("b"));
     let (mut left, mut right) = (Chain::new(spec()), Chain::new(spec()));

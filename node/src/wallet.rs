@@ -28,6 +28,10 @@ type Error = Box<dyn std::error::Error + Send + Sync>;
 /// Blocks a transaction stays valid for. It can never be replayed after that.
 const LIFETIME: u64 = 64;
 
+/// Rules this wallet can sign for. The first test network runs version 1, whose
+/// calls and events are the same apart from the later `redeem`.
+const SPECS: std::ops::RangeInclusive<u32> = 1..=VERSION.spec_version;
+
 #[derive(Debug, clap::Args)]
 pub struct Wallet {
     /// The node to talk to.
@@ -260,9 +264,8 @@ impl Node {
             .0
             .request("state_getRuntimeVersion", rpc_params![])
             .await?;
-        if version["specVersion"] != VERSION.spec_version
-            || version["transactionVersion"] != VERSION.transaction_version
-        {
+        let spec = version["specVersion"].as_u64().unwrap_or_default() as u32;
+        if !SPECS.contains(&spec) || version["transactionVersion"] != VERSION.transaction_version {
             return Err("this wallet and the node run different versions of the rules".into());
         }
         let who: AccountId = key.public().into();
@@ -284,6 +287,7 @@ impl Node {
         };
 
         let extension: TxExtension = (
+            frame_system::AuthorizeCall::new(),
             frame_system::CheckNonZeroSender::new(),
             frame_system::CheckSpecVersion::new(),
             frame_system::CheckTxVersion::new(),
@@ -295,7 +299,8 @@ impl Node {
         );
         let implied = (
             (),
-            VERSION.spec_version,
+            (),
+            spec,
             VERSION.transaction_version,
             genesis,
             born,

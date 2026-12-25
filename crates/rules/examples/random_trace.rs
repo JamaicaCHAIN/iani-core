@@ -7,7 +7,7 @@
 use std::io::{self, BufWriter, Write};
 
 use iani_rules::{
-    goods::{Listing, Refused, MAX_LIFETIME},
+    goods::{Listing, Refused, MAX_LIFETIME, MAX_ORDER_LIFE},
     ledger::{Call, Error, Params, State, Tx},
     AccountId,
 };
@@ -108,10 +108,10 @@ fn random_tx(dice: &mut Dice, now: &State) -> Tx {
     let mut goods = now.next_goods.saturating_sub(dice.roll(6));
     let mut units = dice.roll(5);
     let mut redemption = now.next_redemption.saturating_sub(dice.roll(4));
-    let kind = dice.roll(14);
+    let kind = dice.roll(17);
     let sensible = !dice.one_in(5);
 
-    if sensible && matches!(kind, 6..=9 | 13) && !now.holdings.is_empty() {
+    if sensible && matches!(kind, 6..=9 | 13..=16) && !now.holdings.is_empty() {
         let nth = dice.roll(now.holdings.len() as u64) as usize;
         let ((held, who), n) = now.holdings.iter().nth(nth).unwrap();
         (goods, from) = (*held, *who);
@@ -151,7 +151,15 @@ fn random_tx(dice: &mut Dice, now: &State) -> Tx {
         7..=9 => Call::Present { goods, units },
         10 | 11 => Call::Fulfil { redemption },
         12 => Call::Cancel { redemption },
-        _ => Call::Refund { goods, units },
+        13 => Call::Refund { goods, units },
+        _ => Call::Redeem {
+            goods,
+            units,
+            seller: match now.goods.get(&goods) {
+                Some(g) if !dice.one_in(12) => g.issuer,
+                _ => to,
+            },
+        },
     };
     let mut tx = Tx {
         chain: CHAIN,
@@ -161,6 +169,14 @@ fn random_tx(dice: &mut Dice, now: &State) -> Tx {
         valid_until: now.height + dice.roll(3),
         call,
     };
+    if let Call::Redeem { .. } = tx.call {
+        // Few numbers and end blocks, so that some orders come round again.
+        tx.nonce = dice.roll(2);
+        tx.valid_until = now.height + dice.pick(&[0, 1, 2, 5, MAX_ORDER_LIFE]);
+        if dice.one_in(12) {
+            tx.valid_until = now.height + MAX_ORDER_LIFE + 1;
+        }
+    }
     tx.fee = tx.min_fee() + u128::from(dice.pick(&[0u32, 0, 1, 5_000]));
     if let Call::Transfer { amount, .. } = &mut tx.call {
         // Everything they have, or one unit too much, or nothing.
@@ -227,6 +243,11 @@ fn describe_tx(tx: &Tx) -> String {
         Call::Fulfil { redemption } => format!("handover {redemption}"),
         Call::Cancel { redemption } => format!("cancel {redemption}"),
         Call::Refund { goods, units } => format!("refund {goods} {units}"),
+        Call::Redeem {
+            goods,
+            units,
+            seller,
+        } => format!("redeem {goods} {units} {}", hex(seller)),
     };
     format!(
         "{} {} {} {} {} {call}",
@@ -257,6 +278,10 @@ fn reason(why: &Error) -> &'static str {
         Error::Goods(Refused::NotExpired) => "ListingNotExpired",
         Error::Goods(Refused::NotYours) => "NotYours",
         Error::Goods(Refused::TooEarly) => "TooEarly",
+        Error::OrderUsed => "OrderUsed",
+        Error::Goods(Refused::OrderOver) => "OrderOver",
+        Error::Goods(Refused::OrderTooLong) => "OrderTooLong",
+        Error::Goods(Refused::BelowFee) => "FeeNotCovered",
     }
 }
 
@@ -285,6 +310,9 @@ fn describe_books(out: &mut impl Write, s: &State) -> io::Result<()> {
             r.units,
             r.opened_at
         )?;
+    }
+    for (last, who, number) in &s.used_orders {
+        writeln!(out, "= used {last} {} {number}", hex(who))?;
     }
     for (id, g) in &s.goods {
         writeln!(

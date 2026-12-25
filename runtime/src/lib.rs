@@ -16,10 +16,10 @@ include!(concat!(env!("OUT_DIR"), "/wasm_binary.rs"));
 use alloc::vec::Vec;
 use frame_support::{
     derive_impl,
-    dispatch::DispatchClass,
+    dispatch::{DispatchClass, DispatchInfo},
     genesis_builder_helper::{build_state, get_preset},
     parameter_types,
-    traits::{ConstU128, ConstU32, ConstU64, ConstU8, Contains},
+    traits::{ConstU128, ConstU32, ConstU64, ConstU8, Contains, Get},
     weights::{
         constants::{RocksDbWeight, WEIGHT_REF_TIME_PER_SECOND},
         ConstantMultiplier, Weight, WeightToFee,
@@ -55,6 +55,7 @@ pub mod opaque {
 }
 
 pub type TxExtension = (
+    frame_system::AuthorizeCall<Runtime>,
     frame_system::CheckNonZeroSender<Runtime>,
     frame_system::CheckSpecVersion<Runtime>,
     frame_system::CheckTxVersion<Runtime>,
@@ -80,7 +81,7 @@ pub const VERSION: RuntimeVersion = RuntimeVersion {
     spec_name: alloc::borrow::Cow::Borrowed("iani"),
     impl_name: alloc::borrow::Cow::Borrowed("iani"),
     authoring_version: 1,
-    spec_version: 1,
+    spec_version: 2,
     impl_version: 1,
     apis: RUNTIME_API_VERSIONS,
     transaction_version: 1,
@@ -227,8 +228,27 @@ impl pallet_iani_mining::Config for Runtime {
     type Currency = Balances;
 }
 
+/// Bytes a redeemed order takes up in a block.
+pub const REDEEM_BYTES: u32 = 170;
+
+/// What anyone else would pay for the same room and work.
+pub struct RedeemFee;
+
+impl Get<Balance> for RedeemFee {
+    fn get() -> Balance {
+        let info = DispatchInfo {
+            call_weight: pallet_iani_goods::redeem_weight::<Runtime>(),
+            ..Default::default()
+        };
+        TransactionPayment::compute_fee(REDEEM_BYTES, &info, 0)
+    }
+}
+
 impl pallet_iani_goods::Config for Runtime {
     type Currency = Balances;
+    type Signature = Signature;
+    type RedeemFee = RedeemFee;
+    type Fees = FeesToMiner<Runtime>;
 }
 
 /// Quick blocks and short waits, for trying things on a few machines.

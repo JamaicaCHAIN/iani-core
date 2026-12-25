@@ -1,14 +1,14 @@
-//! LIGNUM encodes transactions, storage keys and records by hand in
-//! TypeScript. This writes down what the runtime expects, and `wallet/tests`
-//! must produce the same bytes. After a deliberate change, regenerate with:
+//! A wallet encodes transactions, storage keys and records by hand. This writes
+//! down what the runtime expects in `encoding.json`, and any wallet must produce
+//! the same bytes. After a deliberate change, regenerate with:
 //!
 //! UPDATE=1 cargo test --release -p iani-runtime --test wallet_encoding
 
 use codec::Encode;
 use frame_support::traits::Get;
-use iani_rules::goods::{Goods, Listing, Redemption};
+use iani_rules::goods::{Goods, Listing, Order, Redemption};
 use iani_runtime::{
-    AccountId, Hash, Runtime, RuntimeCall, RuntimeEvent, SignedPayload, TxExtension,
+    AccountId, Hash, RedeemFee, Runtime, RuntimeCall, RuntimeEvent, SignedPayload, TxExtension,
     UncheckedExtrinsic, VERSION,
 };
 use pallet_iani_goods::{Call, Event};
@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use sp_core::{ed25519::Pair, Pair as _};
 use sp_runtime::{generic::Era, DispatchError, MultiAddress, MultiSignature};
 
-const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../wallet/tests/encoding.json");
+const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/encoding.json");
 const PHRASE: &str = "bottom drive obey lake curtain smoke basket hold race lonely fit walk";
 const GENESIS: [u8; 32] = [7; 32];
 const BORN: [u8; 32] = [9; 32];
@@ -42,6 +42,7 @@ fn listing(redeems_for: &str) -> Listing {
 
 fn signed(key: &Pair, call: RuntimeCall, height: u64, nonce: u32) -> String {
     let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
         frame_system::CheckNonZeroSender::new(),
         frame_system::CheckSpecVersion::new(),
         frame_system::CheckTxVersion::new(),
@@ -52,6 +53,7 @@ fn signed(key: &Pair, call: RuntimeCall, height: u64, nonce: u32) -> String {
         pallet_transaction_payment::ChargeTransactionPayment::from(0),
     );
     let implied = (
+        (),
         (),
         VERSION.spec_version,
         VERSION.transaction_version,
@@ -124,6 +126,37 @@ fn transactions(key: &Pair, other: &AccountId) -> Value {
         json!({ "name": name, "birth": height, "nonce": nonce, "extrinsic": bytes })
     });
     all.collect()
+}
+
+/// An order the holder signs, and the unsigned transaction that carries it.
+fn order(key: &Pair, seller: &AccountId) -> Value {
+    let order = Order {
+        goods: 3,
+        units: 2,
+        holder: AccountId::from(key.public()),
+        seller: seller.clone(),
+        number: 0x0123_4567_89ab_cdef,
+        last_block: 1_010,
+    };
+    let message = order.message(&GENESIS);
+    let signature = MultiSignature::Ed25519(key.sign(&message));
+    let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
+        frame_system::CheckNonZeroSender::new(),
+        frame_system::CheckSpecVersion::new(),
+        frame_system::CheckTxVersion::new(),
+        frame_system::CheckGenesis::new(),
+        frame_system::CheckEra::from(Era::Immortal),
+        frame_system::CheckNonce::from(0),
+        frame_system::CheckWeight::new(),
+        pallet_transaction_payment::ChargeTransactionPayment::from(0),
+    );
+    let call = RuntimeCall::Goods(Call::redeem { order, signature });
+    json!({
+        "message": raw(message),
+        "extrinsic": hex(UncheckedExtrinsic::new_transaction(call, extension)),
+        "fee": sp_io::TestExternalities::default().execute_with(RedeemFee::get).to_string(),
+    })
 }
 
 fn storage(who: &AccountId) -> Value {
@@ -282,6 +315,16 @@ fn events(who: &AccountId) -> Value {
             repaid: 1,
         }
         .into(),
+        Event::Redeemed {
+            goods: 1,
+            holder: who(),
+            seller: who(),
+            units: 1,
+            number: 1,
+            paid: 1,
+            fee: 1,
+        }
+        .into(),
         fee(1_000),
         worked(),
     ];
@@ -334,7 +377,9 @@ fn wallet_encodings_match_the_runtime() {
         "genesis": hex(Hash::from(GENESIS)),
         "birthHash": hex(Hash::from(BORN)),
         "other": hex(&other),
+        "spec": VERSION.spec_version,
         "transactions": transactions(&key, &other),
+        "order": order(&key, &other),
         "storage": storage(&who),
         "records": records(&who),
         "events": events(&who),
@@ -346,6 +391,6 @@ fn wallet_encodings_match_the_runtime() {
     let committed: Value = serde_json::from_str(&std::fs::read_to_string(PATH).unwrap()).unwrap();
     assert_eq!(
         committed, expected,
-        "wallet/tests/encoding.json is out of date"
+        "runtime/tests/encoding.json is out of date"
     );
 }

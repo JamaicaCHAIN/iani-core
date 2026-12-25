@@ -300,13 +300,16 @@ A goods token is a claim on one real everyday thing from one named seller. It is
 5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
 6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
 
-**One scan at the counter** (**Decided**, not built). Steps 4 and 5 can be one action, `redeem`:
+**One scan at the counter** (**Built** in the lab ledger and the node; the current test network started before it and does not have it). Steps 4 and 5 can be one action, `redeem`:
 
 - The holder's phone signs an order naming the network, the listing, the units, the seller and the last block at which it is valid. It shows this as a code. Nothing is sent yet.
 - The seller's phone checks the signature and that the token is still held, then sends the order. The chain checks both again, burns the units and pays the seller the locked IANI less the network fee.
 - The holder needs no IANI and makes no private payment. The seller's side needs no private proof either.
 - An order works only once. It carries a number the chain remembers until the order expires, so a seller cannot send it again to burn other units under the same key. It lasts at most 10 blocks, about 20 minutes (**Proposed**). If the locked IANI is less than the fee, the order is refused.
-- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. Each seller chooses that limit in their own wallet (**Proposed**).
+- The transaction that carries an order has no sender and no signature of its own (**Decided**). The order names the seller, so whoever sends it, only that seller is paid. A seller with an empty account can therefore still redeem, and the seller's phone signs nothing.
+- An order that cannot be redeemed is never put in a block, so nobody pays for one that fails. A node keeps at most one waiting order per holder and listing (**Decided**). Otherwise one unit could fill its queue with orders that cannot all work. A holder's second order for the same listing waits for the first to reach a block.
+- The fee is a fixed amount, worked out from the size and work of an order at the same rate as any other transaction (**Decided**).
+- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. Each seller chooses that limit in their own wallet (**Proposed**, not built: for now the holder chooses which way to order).
 - Once the seller has the order, they could send it without handing over the goods, as they can today with a presented token.
 
 If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.

@@ -28,12 +28,23 @@ fn jerk_chicken(expires_at: u64) -> Listing {
 }
 
 fn send(s: &mut State, from: AccountId, call: Call) -> Result<(), Error> {
+    let nonce = s.nonce(&from);
+    send_as(s, from, nonce, u64::MAX, call)
+}
+
+fn send_as(
+    s: &mut State,
+    from: AccountId,
+    nonce: u64,
+    valid_until: u64,
+    call: Call,
+) -> Result<(), Error> {
     let mut tx = Tx {
         chain: CHAIN,
         from,
-        nonce: s.nonce(&from),
+        nonce,
         fee: 0,
-        valid_until: u64::MAX,
+        valid_until,
         call,
     };
     tx.fee = tx.min_fee();
@@ -109,6 +120,125 @@ fn buy_present_and_eat() {
         send(&mut s, COOK, Call::Fulfil { redemption: 0 }),
         Err(Error::UnknownRedemption),
         "one token, one meal"
+    );
+}
+
+/// Anyone's order for `units` of goods 0, made out to the cook.
+fn redeem(
+    s: &mut State,
+    holder: AccountId,
+    number: u64,
+    last: u64,
+    units: u64,
+) -> Result<(), Error> {
+    let call = Call::Redeem {
+        goods: 0,
+        units,
+        seller: COOK,
+    };
+    send_as(s, holder, number, last, call)
+}
+
+fn dear_chicken(s: &mut State, blocks: u64) {
+    let listing = Listing {
+        price: 800_000,
+        ..jerk_chicken(s.height + blocks)
+    };
+    send(s, COOK, Call::CreateGoods(listing)).unwrap();
+}
+
+#[test]
+fn one_signed_order_buys_one_meal() {
+    let mut s = funded();
+    dear_chicken(&mut s, 50);
+    send(&mut s, ANN, Call::BuyGoods { goods: 0, units: 3 }).unwrap();
+    // Ann gives one to a friend who has never held IANI. They can still eat.
+    let friend = [9; 32];
+    let gift = Call::TransferGoods {
+        goods: 0,
+        to: friend,
+        units: 1,
+    };
+    send(&mut s, ANN, gift).unwrap();
+    let (ann, cook, miner) = (s.accounts[&ANN].clone(), s.free(&COOK), s.free(&MINER));
+    let last = s.height + 10;
+
+    redeem(&mut s, ANN, 5, last, 1).unwrap();
+    assert_eq!(s.accounts[&ANN], ann, "it costs the holder nothing");
+    let fee = s.free(&MINER) - miner;
+    assert!(fee > 0);
+    assert_eq!(s.free(&COOK), cook + 600_000 - fee);
+    assert_eq!((s.units(0, &ANN), s.goods[&0].redeemed), (1, 1));
+    assert_eq!(
+        redeem(&mut s, ANN, 5, last, 1),
+        Err(Error::OrderUsed),
+        "the cook cannot burn her second one with the same order"
+    );
+    redeem(&mut s, friend, 5, last, 1).unwrap();
+
+    // Remembered for as long as it could be sent again, then forgotten.
+    mine(&mut s, 10);
+    assert_eq!(redeem(&mut s, ANN, 5, last, 1), Err(Error::OrderUsed));
+    mine(&mut s, 1);
+    assert!(s.used_orders.is_empty());
+    assert_eq!(
+        redeem(&mut s, ANN, 5, last, 1),
+        Err(Error::Goods(Refused::OrderOver))
+    );
+}
+
+#[test]
+fn bad_orders_are_refused() {
+    let mut s = funded();
+    dear_chicken(&mut s, 5);
+    send(&mut s, ANN, Call::BuyGoods { goods: 0, units: 2 }).unwrap();
+    let now = s.height;
+    let refused = |why| Err(Error::Goods(why));
+    assert_eq!(
+        redeem(&mut s, ANN, 1, now + 11, 1),
+        refused(Refused::OrderTooLong)
+    );
+    assert_eq!(
+        redeem(&mut s, ANN, 1, now + 1, 0),
+        refused(Refused::NoUnits)
+    );
+    assert_eq!(
+        redeem(&mut s, BOB, 1, now + 1, 1),
+        Err(Error::InsufficientUnits)
+    );
+    assert_eq!(
+        redeem(&mut s, ANN, 1, now + 1, 3),
+        Err(Error::InsufficientUnits),
+        "more than anyone holds"
+    );
+    let elsewhere = Call::Redeem {
+        goods: 0,
+        units: 1,
+        seller: BOB,
+    };
+    assert_eq!(
+        send_as(&mut s, ANN, 1, now + 1, elsewhere),
+        refused(Refused::NotYours)
+    );
+    mine(&mut s, 6);
+    let now = s.height;
+    assert_eq!(
+        redeem(&mut s, ANN, 1, now + 1, 1),
+        refused(Refused::Expired)
+    );
+
+    // The fee has to fit in what is locked.
+    let cheap = jerk_chicken(s.height + 50);
+    send(&mut s, COOK, Call::CreateGoods(cheap)).unwrap();
+    send(&mut s, ANN, Call::BuyGoods { goods: 1, units: 1 }).unwrap();
+    let call = Call::Redeem {
+        goods: 1,
+        units: 1,
+        seller: COOK,
+    };
+    assert_eq!(
+        send_as(&mut s, ANN, 1, now + 1, call),
+        refused(Refused::BelowFee)
     );
 }
 
@@ -268,7 +398,7 @@ impl Rng {
 fn random_use_never_breaks_the_books() {
     let people = [MINER, COOK, ANN, BOB];
     // Successes per kind of call, to prove the walk really reaches them all.
-    let mut done = [0u32; 8];
+    let mut done = [0u32; 9];
     for seed in 1..=20 {
         let mut rng = Rng(0x9e37_79b9_7f4a_7c15_u64.wrapping_mul(seed));
         let mut s = funded();
@@ -290,14 +420,15 @@ fn random_use_never_breaks_the_books() {
                 from = s.goods[&r.goods].issuer;
             }
             let units = rng.below(4);
-            let kind = rng.below(9) as usize;
+            let kind = rng.below(10) as usize;
             let call = match kind {
                 0 => Call::Transfer {
                     to,
                     amount: u128::from(rng.below(5_000)),
                 },
                 1 => Call::CreateGoods(Listing {
-                    price: u128::from(rng.below(3_000)),
+                    // Half of them dear enough to cover the fee of an order.
+                    price: u128::from(rng.below(3_000) * [1, 100][rng.below(2) as usize]),
                     upfront_bps: rng.below(5_500) as u16,
                     ..jerk_chicken(s.height + rng.below(40))
                 }),
@@ -307,6 +438,17 @@ fn random_use_never_breaks_the_books() {
                 5 => Call::Fulfil { redemption },
                 6 => Call::Cancel { redemption },
                 7 => Call::Refund { goods, units },
+                8 => {
+                    let seller = s.goods.get(&goods).map_or(to, |g| g.issuer);
+                    let call = Call::Redeem {
+                        goods,
+                        units,
+                        seller,
+                    };
+                    let (number, last) = (rng.below(3), s.height + rng.below(12));
+                    done[kind] += u32::from(send_as(&mut s, from, number, last, call).is_ok());
+                    continue;
+                }
                 _ => {
                     mine(&mut s, 1);
                     continue;

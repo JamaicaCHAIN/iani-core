@@ -8,6 +8,7 @@ import Data.ByteString.Char8 (ByteString)
 import Data.Char (chr, digitToInt)
 import Data.List ((\\))
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import System.Environment (getArgs)
 import System.Exit (die)
 
@@ -92,7 +93,7 @@ step r (at, line) = case B.words line of
       pure r {books = now, blocks = blocks r + 1}
 
 actions :: [String]
-actions = ["pay", "list", "buy", "send", "present", "handover", "cancel", "refund"]
+actions = ["pay", "list", "buy", "send", "present", "handover", "cancel", "refund", "redeem"]
 
 name :: Action -> String
 name a = case a of
@@ -104,6 +105,7 @@ name a = case a of
   HandOver _ -> "handover"
   Cancel _ -> "cancel"
   Refund _ _ -> "refund"
+  Redeem _ _ _ -> "redeem"
 
 -- | The books as text, one fact to a line, in the form the trace uses.
 describe :: Books -> [ByteString]
@@ -115,6 +117,7 @@ describe b =
       ++ [[B.pack "reward", int h, hex who, int n] | (h, (who, n)) <- Map.toList (rewards b)]
       ++ [[B.pack "units", int item, hex who, int n] | ((item, who), n) <- Map.toList (held b)]
       ++ [[B.pack "order", int i, int (orderOf o), hex (holder o), int (orderUnits o), int (presentedAt o)] | (i, o) <- Map.toList (orders b)]
+      ++ [[B.pack "used", int end, hex who, int n] | (who, n, end) <- Set.toList (redeemed b)]
       ++ [B.pack "goods" : int i : hex (seller g) : terms (listing g) ++ map int [sold g, handedOver g, refunded g, locked g] | (i, g) <- Map.toList (goods b)]
       ++ [[B.pack "next", int (toInteger (Map.size (goods b))), int (nextOrder b)]]
   where
@@ -133,6 +136,7 @@ parseTx (chain : who : count : paid : until' : kind : rest) =
       ("handover", [order]) -> HandOver (number order)
       ("cancel", [order]) -> Cancel (number order)
       ("refund", [item, n]) -> Refund (number item) (number n)
+      ("redeem", [item, n, to]) -> Redeem (number item) (number n) (unhex to)
       _ -> error ("Unreadable action: " ++ B.unpack (B.unwords (kind : rest)))
 parseTx fields = error ("Unreadable transaction: " ++ B.unpack (B.unwords fields))
 
