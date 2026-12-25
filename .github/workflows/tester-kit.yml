@@ -53,3 +53,23 @@ jobs:
         with:
           name: IANI-for-${{ matrix.system }}
           path: target/tester-kit/IANI-for-${{ matrix.system }}.zip
+
+  publish:
+    needs: kit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          sha256sum IANI-for-*.zip > SHA256SUMS.txt
+          gh release view tester-kit > /dev/null 2>&1 || gh release create tester-kit --prerelease \
+            --target "$GITHUB_SHA" --title "Tester kit" \
+            --notes "Runs a node on the IANI test network, with the LIGNUM wallet. For testing only: the coins are worth nothing, every payment is public, and the software is not signed or audited. Unzip it and open READ ME FIRST."
+          gh release upload tester-kit --clobber IANI-for-*.zip SHA256SUMS.txt

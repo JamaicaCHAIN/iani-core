@@ -1,5 +1,5 @@
 // Runs an IANI test node and the LIGNUM page for someone who doesn't use a
-// terminal. It only ever asks for an address, never for the secret words.
+// terminal. It only ever asks for a join code and an address, never for the secret words.
 //
 //   node start.mjs [--address ADDRESS] [--no-browser]
 
@@ -19,6 +19,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const top = join(here, '..');
 const data = join(top, 'data');
 const saved = join(data, 'address.txt');
+const savedPeer = join(data, 'join-code.txt');
 const windows = process.platform === 'win32';
 const PAGE = 'http://127.0.0.1:8080';
 
@@ -26,7 +27,7 @@ mkdirSync(data, { recursive: true });
 const log = openSync(join(data, 'node.log'), 'a');
 const read = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 
-const peer = cleanPeer(read(join(top, 'network.txt')));
+let peer = cleanPeer(read(join(top, 'network.txt'))) ?? cleanPeer(read(savedPeer));
 let address = cleanAddress(options.address ?? read(saved)).address;
 let node;
 let stopping = false;
@@ -85,9 +86,24 @@ function stop() {
 }
 
 console.log('IANI test node. These coins are for testing and are worth nothing.\n');
-if (!peer) {
-  console.log('network.txt has no address of another computer in it, so this node is on its own.\n');
+if (!peer && process.stdin.isTTY) {
+  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  prompt.on('SIGINT', () => process.exit(0));
+  console.log('You were sent a JOIN CODE. It starts with /ip4/ or /dns/.');
+  for (;;) {
+    const typed = await prompt.question('Paste it here, or press Enter to skip: ');
+    if (!typed.trim()) break;
+    peer = cleanPeer(typed);
+    if (peer) {
+      writeFileSync(savedPeer, peer);
+      console.log('Saved.\n');
+      break;
+    }
+    console.log('That is not a join code. Copy the whole line you were sent.');
+  }
+  prompt.close();
 }
+if (!peer) console.log('Without a join code, this node only finds others on your home network.\n');
 startNode();
 const page = spawn(process.execPath, [join(here, 'wallet', 'serve.mjs')], {
   stdio: ['ignore', log, log],

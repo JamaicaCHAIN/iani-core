@@ -14,8 +14,11 @@ everyone on the test network can see every payment.
       and choose Open Anyway.
       Older Macs: hold Control, click "Start IANI", choose Open, then
       Open again.
-  - A text window opens, then a web page called LIGNUM.
-    Keep the text window open. Closing it stops everything.
+  - A text window opens and asks for a JOIN CODE. It's in the message you
+    were sent, and starts with /ip4/ or /dns/. Copy all of it, paste it into
+    the text window and press Return. You only do this once.
+  - Then a web page called LIGNUM opens. Keep the text window open.
+    Closing it stops everything.
 
 
 2. MAKE YOUR WALLET
@@ -30,7 +33,8 @@ If you lose them, nobody can get it back.
   - Don't take a photo of them or type them into a message, email or file.
   - Nobody helping you will ever need them. Don't read them out to anyone,
     including the person who sent you this.
-  - The text window asks for your ADDRESS. That one is safe to share.
+  - The text window only asks for the join code and your ADDRESS. Your
+    address is safe to share.
 
 This is a test wallet. When the real network starts, you may need to make
 a new one.

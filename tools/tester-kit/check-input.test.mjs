@@ -27,3 +27,9 @@ test('finds the other computer among the notes in network.txt', () => {
   assert.equal(cleanPeer('# nothing yet\n'), undefined);
   assert.equal(cleanPeer('--rpc-external'), undefined);
 });
+
+test('finds the join code inside a pasted message', () => {
+  const peer = '/ip4/100.64.1.2/tcp/30333/ws/p2p/12D3KooWExample';
+  assert.equal(cleanPeer(`here you go: ${peer} thanks`), peer);
+  assert.equal(cleanPeer(peer.slice(0, -20)), undefined);
+});

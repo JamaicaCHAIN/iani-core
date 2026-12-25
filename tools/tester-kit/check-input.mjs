@@ -14,10 +14,10 @@ export function cleanAddress(text) {
   return { address: words[0] };
 }
 
-/** The first line of network.txt that names a computer, such as /ip4/100.1.2.3/tcp/30333/ws/p2p/12D3... */
+/** The address of another computer, such as /ip4/100.1.2.3/tcp/30333/ws/p2p/12D3..., from
+ * network.txt or from a message someone pasted. */
 export function cleanPeer(text) {
   return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .find((line) => /^\/(ip4|ip6|dns)\/[^/]+\/tcp\/\d+\/ws\/p2p\/12D3Koo\w+$/.test(line));
+    .split(/\s+/)
+    .find((word) => /^\/(ip4|ip6|dns)\/[^/]+\/tcp\/\d+\/ws\/p2p\/12D3Koo\w+$/.test(word));
 }

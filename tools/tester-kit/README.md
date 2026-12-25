@@ -8,4 +8,6 @@ GitHub builds both zips and tries them for each change here: open the latest "Te
 - The Windows one is for 64-bit Windows 10 and 11. GitHub has no Windows 10 computers, so it is tried on Windows Server 2022.
 - Neither is signed, so both systems warn the first time.
 
-Before sending one, put the address of a node the tester can reach in `network.txt`. Anyone with the zip can read that address, so don't commit it.
+Running the workflow by hand on `main` also puts both zips on the [tester-kit release](https://github.com/JamaicaCHAIN/jamaicachain-core/releases/tag/tester-kit), where nobody needs a GitHub account to download them.
+
+The zips don't say which node to join. Send each tester a join code, which is the address of a node they can reach: `/ip4/ADDRESS/tcp/30333/ws/p2p/IDENTITY`. It shows that computer's internet address, so send it privately and don't commit it. For a zip you send privately, you can put it in `network.txt` instead.
