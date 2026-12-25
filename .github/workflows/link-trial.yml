@@ -24,7 +24,7 @@ jobs:
           name: link-trial-windows
           path: trials/link/target/release/link-trial.exe
 
-  phone:
+  linux:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -36,6 +36,16 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --release --locked
+
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: trials/link
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
       - run: cargo build --release --locked
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" > /dev/null
       - run: phone/build-apk.sh
@@ -43,6 +53,11 @@ jobs:
         with:
           name: link-trial-apk
           path: trials/link/target/apk/link-trial.apk
+      - name: Make room for the emulator, which needs over 7 GB
+        run: |
+          find target -mindepth 1 -maxdepth 1 ! -name release ! -name apk -exec rm -rf {} +
+          rm -rf target/release/deps target/release/build
+          df -h .
       - name: Let the emulator use hardware virtualization
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

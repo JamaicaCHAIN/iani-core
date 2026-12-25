@@ -19,7 +19,7 @@ On the phone, install the app, scan the code with the phone's camera, copy the t
 
 ## Limits of the trial
 
-- It uses iroh's free public relays, which are for testing. A real version needs relays run by node owners.
+- It uses iroh's free public relays, which are for testing. A real version needs its own relays. Anyone can run one, including on your own computer, and they are not part of an IANI node.
 - The phone finds the computer by the addresses in the code. If the computer moves to another network and another relay, pair again.
 - The device key is a plain file on the computer. A real version seals it with the operating system.
 - Text only, 64 KiB a message, while both programs are open. No files, and nothing is kept for a device that is offline.
