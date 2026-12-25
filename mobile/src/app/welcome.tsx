@@ -5,7 +5,8 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { accountFrom, entropyOf, lock, newPhrase } from '@wallet/keys';
 import { explain, saveVault } from '@wallet/session';
-import { Button, exact, Field, Notice, Screen, secret, Text } from '@/ui/parts';
+import * as fingerprint from '@/device/fingerprint';
+import { Button, exact, Field, Notice, Screen, secret, Text, Toggle } from '@/ui/parts';
 import { Words } from '@/ui/words';
 
 const MIN_PASSWORD = 8;
@@ -119,11 +120,15 @@ function SetPassword(props: { entropy: Uint8Array }) {
   const [second, setSecond] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [byFinger, setByFinger] = useState(fingerprint.canUse);
   const good = first.length >= MIN_PASSWORD && first === second;
   const save = async () => {
     setBusy(true);
     try {
-      saveVault(await lock(props.entropy, first), accountFrom(props.entropy));
+      const vault = await lock(props.entropy, first);
+      // If they cancel the prompt, the password still opens the wallet.
+      if (byFinger) await fingerprint.turnOn(props.entropy).catch(() => undefined);
+      saveVault(vault, accountFrom(props.entropy));
     } catch (e) {
       setError(explain(e));
       setBusy(false);
@@ -146,6 +151,14 @@ function SetPassword(props: { entropy: Uint8Array }) {
         onChangeText={setSecond}
         {...secret}
       />
+      {fingerprint.canUse() && (
+        <Toggle
+          title="Fingerprint or face"
+          detail="Use it to open the wallet and approve payments. Your password still works."
+          on={byFinger}
+          onChange={setByFinger}
+        />
+      )}
       {error !== '' && <Notice tone="bad">{error}</Notice>}
       <Button
         label={busy ? 'Locking your keys…' : 'Open my wallet'}

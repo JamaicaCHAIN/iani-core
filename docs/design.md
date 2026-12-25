@@ -280,6 +280,15 @@ A goods token is a claim on one real everyday thing from one named seller. It is
 5. **Hand over.** The seller gives the goods and confirms. The unit is burned and its locked IANI goes to the seller.
 6. **Or refund.** After the listing expires, whoever holds an unredeemed unit returns it for the locked IANI.
 
+**One scan at the counter** (**Decided**, not built). Steps 4 and 5 can be one action, `redeem`:
+
+- The holder's phone signs an order naming the network, the listing, the units, the seller and the last block at which it is valid. It shows this as a code. Nothing is sent yet.
+- The seller's phone checks the signature and that the token is still held, then sends the order. The chain checks both again, burns the units and pays the seller the locked IANI less the network fee.
+- The holder needs no IANI and makes no private payment. The seller's side needs no private proof either.
+- An order works only once. It carries a number the chain remembers until the order expires, so a seller cannot send it again to burn other units under the same key. It lasts at most 10 blocks, about 20 minutes (**Proposed**). If the locked IANI is less than the fee, the order is refused.
+- Until it is in a block, the holder could still move the token, and the seller would lose that sale. For a large order, the seller can ask for steps 4 and 5 as above, which lock the unit first. Each seller chooses that limit in their own wallet (**Proposed**).
+- Once the seller has the order, they could send it without handing over the goods, as they can today with a presented token.
+
 If a token is presented and the seller declines, the holder gets it back at once. If the seller says nothing, the holder can take it back after 30 blocks, about an hour, and refund it once the listing has expired.
 
 **Example.** Miss P lists JERK: one quarter jerk chicken with festival, at 2 IANI, with 25% taken at sale. Ann buys one. Miss P gets 0.5 IANI towards ingredients and 1.5 IANI is locked. Ann presents the token at lunch, Miss P hands over the plate and confirms, the token is burned, and Miss P receives the 1.5 IANI. If Miss P never opened, Ann would get 1.5 IANI back after the listing expired and would be out 0.5 IANI.
@@ -328,7 +337,8 @@ Every IANI payment hides its sender, receiver and amount, with no public option 
 | Money | Separate private coins ("notes") in one pool that starts empty, instead of account balances | Decided |
 | Who paid | Hidden among every coin in the pool. A one-time marker stops double spending | Decided |
 | Base | Zcash's Orchard protocol as corrected for Ironwood: written in Rust, no trusted setup, live since July 28, 2026, supply rule machine-checked [[66]](#references) [[67]](#references) | Decided, subject to a trial of the library |
-| Mining reward | Paid as a private coin, named in the header where the miner's account is today. The amount is public and checked against the schedule | Proposed |
+| Mining reward | Held under a one-time key, named in the header where the miner's account is today, and collected as a private coin after 100 blocks. The amount is public and checked against the schedule | Decided |
+| Seller payouts, refunds, failed purchases | Held on the chain until the owner collects them (below) | Decided |
 | Fee | Public, paid to the miner | Proposed |
 | Viewing keys | The holder can let someone see their payments without being able to spend | Proposed |
 
@@ -340,11 +350,29 @@ What this changes and costs:
 - **The node.** The Polkadot SDK's account, nonce and fee modules no longer fit payments. Mining, difficulty and fork choice do not change.
 - **What still leaks.** Internet addresses, timing, fees and public goods actions.
 
+**Held until collected** (**Decided**, not built). A private coin needs a proof made for its receiver. The chain cannot make one for a seller who is offline or a holder it does not know, so it records an amount, a key and the first block in which it can be collected. The owner later sends `collect`, which moves the amount into the private pool as a coin of theirs.
+
+| What | Held under | Can be collected |
+|---|---|---|
+| Mining reward and fees | A one-time key the miner puts in the header | After 100 blocks. A private spend does not show which coin it was, so the wait has to be enforced here |
+| Seller's share at sale | The shop's key, added up per listing | At once |
+| Locked IANI at handover, less the fee in a one-scan handover | The shop's key, added up per listing | At once |
+| Refund after expiry | The unit's one-time key | At once |
+| Purchase that fails | The buyer's one-time key. The price, less the fee | At once |
+
+- The miner needs no private proof while mining, and none has to be remade when a block's fees change.
+- The fee for collecting comes out of the amount, so nobody needs other IANI first (**Proposed**).
+- A held amount never lapses (**Proposed**). It takes up space until it is collected.
+- After every block, the private pool, the IANI locked in listings and everything held must add up to the coins issued. This shows if more left the pool than went in. It does not show fake coins still inside it.
+- The amount is visible until it is collected, and so is the time. Collecting several at once shows that they belong together, so a wallet should collect rewards and refunds one at a time (**Proposed**).
+
 **Goods tokens.** Listings stay public, because they are offers to everyone, and so do each seller's counts of units sold, handed over and refunded. The locked IANI is public per listing, so it can still be checked. Who bought is hidden (**Decided**). Hiding how a unit moves between holders is harder. Zcash's extension for other assets, ZIP 226, is specified but was not live in November 2026 [[69]](#references). A simpler start is a fresh one-time key for each unit, which hides the person but shows that the unit moved (open question M).
 
 ### Sponsored fees
 
 A person holding a free meal token should not have to buy IANI to use it. A sponsor, usually the seller, can sign to pay the fee from IANI it already owns (**Proposed**, milestone 3). The holder still signs the action, and the sponsor signs for that exact action, a maximum fee and an expiry. A sponsor can limit its total spend and the actions it covers. It never gains control of the holder's tokens, and miners are paid as usual.
+
+At the counter no sponsor is needed: in a one-scan handover (section 5.2) the fee comes out of the locked IANI. Sponsors remain for other actions, such as giving a token to someone else.
 
 ### Other assets and contracts
 

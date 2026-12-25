@@ -44,13 +44,23 @@ The key stays on the computer. The app then fetches the picture from wherever th
 
 ## Finding your way around
 
-- **Home** has your balance, then IANI and each goods token you hold, with **Send** and **Receive** below.
+- **Home** has your balance, then IANI and each goods token you hold, with **Send** and **Receive** below. What you have just sent or bought shows there as on its way until a block holds it.
 - **Markets** lists what sellers offer. Hot markets are the ones people have bought most from. Prices are in IANI, which has no outside price, so nothing is shown in dollars and no price moves.
 - **Counter** is for selling: scan a customer's code, answer orders and list goods.
-- **Activity** is what this phone has sent.
+- **Activity** is what this phone has sent and what others have sent you. Tap an entry for its details. A phone that has been away reads back at most 200 blocks, so older money is in your balance but may not be listed.
 - The menu button beside the bar reaches everything else.
 
 The layout follows wallets people already know, such as Phantom.
+
+## Selling
+
+Turn on **Open for orders** at the Counter. The phone then stays awake and unlocked. Each new order, sale or payment brings a sound, a vibration and a large card, which opens the order when tapped. This works only while the app is on the screen. There is no alert when it is closed.
+
+## Locking
+
+- The app locks after five minutes without a touch, or five minutes in the background.
+- **Fingerprint or face** can be turned on when you make a wallet, when you unlock, or in Settings. Every payment then needs it, and your password still works. The phone keeps a second copy of your key in its own key storage and gives it out only after a match. Adding a new fingerprint to the phone destroys that copy.
+- An order code you are showing, and a Counter that is open for orders, stay on the screen past the five minutes. After that, nothing can be signed until you give your fingerprint or password.
 
 ## How it differs from the web page
 
@@ -64,7 +74,7 @@ The layout follows wallets people already know, such as Phantom.
 
 - **Ask Lignum** shows a fixed set of answers. No AI service is connected.
 - **Profile pictures** can be a goods token you hold or an NFT you own on Solana. Only Metaplex Core NFTs work, you paste a link instead of picking from a list, and the app can't prove the wallet that owns it is yours. IANI has no NFTs.
-- Fingerprint unlock.
+- Alerts while the app is closed.
 - Tokens other than IANI and goods. The chain has no other kind.
 
 ## Checks

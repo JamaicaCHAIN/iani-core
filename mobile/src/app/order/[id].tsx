@@ -5,6 +5,7 @@ import { prove } from '@wallet/links';
 import { set } from '@wallet/session';
 import { find, plural, same, span } from '@wallet/words';
 import { Button, Loading, Notice, QrCode, Screen, Text } from '@/ui/parts';
+import { useStayOpen } from '@/guard';
 import { useClock, useLive } from '@/wallet';
 
 const RENEW = 30;
@@ -14,6 +15,7 @@ export default function MyOrder() {
   const id = BigInt(useLocalSearchParams<{ id: string }>().id);
   const now = useClock();
   const order = live?.snapshot.orders.find((o) => o.id === id && same(o.holder, live.account.id));
+  useStayOpen(!!order);
   // Remembered so the page can say how the order ended.
   const seen = useRef<{ goods: bigint; held: bigint } | null>(null);
   if (live && order) {

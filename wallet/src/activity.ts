@@ -21,6 +21,16 @@ export interface Entry {
   /** Atomic units, as text so it can be stored. */
   fee?: string;
   error?: string | null;
+  /** Unix seconds when it was sent. Missing on entries from older versions. */
+  at?: number;
+  /** What the approval said, kept as the receipt. */
+  rows?: [label: string, value: string][];
+  /** Atomic units leaving the account, not counting the fee, as text. */
+  cost?: string;
+  /** Goods it brings to this account. */
+  brings?: { goods: string; units: string };
+  /** Page that follows it. */
+  page?: string;
 }
 
 export interface Blocks {
@@ -29,6 +39,13 @@ export interface Blocks {
 }
 
 export const settled = (entry: Entry) => entry.state === 'confirmed' || entry.state === 'expired';
+
+/** Sent, but not in a block yet. */
+export const waiting = (entry: Entry) => entry.state === 'pending' && !entry.error;
+
+/** IANI already promised to transactions that no block holds yet. */
+export const promised = (activity: Entry[]) =>
+  activity.filter(waiting).reduce((sum, entry) => sum + BigInt(entry.cost ?? 0), 0n);
 
 /** Returns the entry as it stands when the best block is `height`. */
 export async function advance(entry: Entry, height: number, blocks: Blocks): Promise<Entry> {
