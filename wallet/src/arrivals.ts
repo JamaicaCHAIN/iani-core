@@ -13,7 +13,8 @@ export interface Arrival {
   /** Address it came from. */
   from: string;
   amount: string;
-  goods?: { id: string; units: string; sold: boolean };
+  /** `used` is the number of the signed order that spent them. */
+  goods?: { id: string; units: string; sold: boolean; used?: string };
   block: { height: number; hash: string };
   /** Unix seconds, worked out from the block's distance to the newest one. */
   at: number;
@@ -83,7 +84,12 @@ export async function look(seen: Seen, now: Now, blocks: Blocks): Promise<Seen> 
             from: toAddress(one.from),
             amount: `${one.amount}`,
             ...(one.goods && {
-              goods: { id: `${one.goods.id}`, units: `${one.goods.units}`, sold: one.goods.sold },
+              goods: {
+                id: `${one.goods.id}`,
+                units: `${one.goods.units}`,
+                sold: one.goods.sold,
+                ...(one.goods.used !== undefined && { used: `${one.goods.used}` }),
+              },
             }),
             block: { height, hash },
             at: now.time - (now.height - height) * now.spacing,

@@ -46,7 +46,14 @@ Sellers need a little IANI too, because each step costs a small fee. Letting a s
 3. **Buyer, at the counter:** *Use at the counter*. A code appears once a miner includes the order.
 4. **Seller:** scan the buyer's code. Green means the phone holds the key that placed the order. Hand over the food, then confirm.
 
-The code changes every 30 seconds and stops working after two minutes, so a photo of it is soon useless.
+On a network with one-scan orders, steps 3 and 4 are quicker:
+
+3. **Buyer, at the counter:** *Use at the counter*, then *Show my code*. It appears at once, costs nothing and is good for 10 blocks.
+4. **Seller:** scan it and tap *Take this order*. When it says *Hand it over now*, hand over the food. Nobody waits for a block, and the fee comes out of the locked IANI.
+
+The first test network started before one-scan orders, so there the wallet uses the longer way. The longer way also stays for large orders, because it locks the token before any food is handed over.
+
+In the longer way, the code changes every 30 seconds and stops working after two minutes, so a photo of it is soon useless.
 
 ## How keys are kept
 

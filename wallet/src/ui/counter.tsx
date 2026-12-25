@@ -3,13 +3,13 @@
 import { useState } from 'preact/hooks';
 import { formatIani, parseIani, parseUnits } from '../amount.ts';
 import * as asks from '../asks.ts';
-import { COIN_NAMES } from '../chain/calls.ts';
+import { COIN_NAMES, REDEEM_FEE } from '../chain/calls.ts';
 import { utf8 } from '../chain/codec.ts';
 import { lockedPerUnit } from '../chain/node.ts';
-import { check, type Proof } from '../links.ts';
-import { find } from '../words.ts';
+import { check, judge, type Link, type Proof } from '../links.ts';
+import { find, JUDGED, plural } from '../words.ts';
 import { Field, Page, QrCode, same, Ticket, useClock, who } from './parts.tsx';
-import { set, useStore } from './store.ts';
+import { explain, redeem, set, useStore } from './store.ts';
 import { Activity, Record, type Live } from './wallet.tsx';
 
 export function Counter({ snapshot, network, account }: Live) {
@@ -260,6 +260,78 @@ export function CheckOrder(props: Live & { id: bigint; proof: Proof | null }) {
       <button class="plain" onClick={() => set({ ask: asks.decline(order, listing.symbol) })}>
         I can't serve this order
       </button>
+    </Page>
+  );
+}
+
+/** What the seller sees after scanning a signed order: one tap and it is done. */
+export function TakeOrder(props: Live & { link: Extract<Link, { page: 'redeem' }> }) {
+  const { snapshot, network, account, link } = props;
+  const [step, setStep] = useState<'ready' | 'sending' | 'taken'>('ready');
+  const [error, setError] = useState('');
+  const { units, holder } = link.order;
+  const listing = find(snapshot, link.order.goods);
+  const judged = judge(link, listing, account.id, network.genesis, snapshot.height);
+  if (!listing || (judged !== 'good' && step === 'ready')) {
+    return (
+      <Page title="Order" back="#/counter">
+        <div class="verdict bad" role="status">
+          <strong>Do not hand anything over.</strong>
+          <p>{judged !== 'good' && JUDGED[judged]}</p>
+        </div>
+        <a class="button wide" href="#/scan">
+          Scan again
+        </a>
+      </Page>
+    );
+  }
+  const take = async () => {
+    setStep('sending');
+    setError('');
+    try {
+      await redeem(link, listing);
+      setStep('taken');
+    } catch (e) {
+      setError(explain(e));
+      setStep('ready');
+    }
+  };
+  return (
+    <Page title="Order" back="#/counter">
+      {step === 'taken' && (
+        <div class="verdict good" role="status">
+          <strong>Hand it over now.</strong>
+          <p>The order is on its way to the chain.</p>
+        </div>
+      )}
+      <p class="big">
+        {plural(units, listing.symbol)}
+        <span>{listing.redeemsFor}</span>
+      </p>
+      <dl class="facts">
+        <dt>Customer</dt>
+        <dd>
+          <code>{who(holder)}</code>
+        </dd>
+        <dt>You will receive</dt>
+        <dd>{formatIani(lockedPerUnit(listing) * units - REDEEM_FEE)}</dd>
+        <dt>Fee, out of the locked IANI</dt>
+        <dd>{formatIani(REDEEM_FEE)}</dd>
+      </dl>
+      {error && (
+        <p class="notice danger" role="alert">
+          {error}
+        </p>
+      )}
+      {step === 'taken' ? (
+        <a class="button wide" href="#/scan">
+          Next customer
+        </a>
+      ) : (
+        <button disabled={step === 'sending'} onClick={() => void take()}>
+          {step === 'sending' ? 'Checking…' : 'Take this order'}
+        </button>
+      )}
     </Page>
   );
 }

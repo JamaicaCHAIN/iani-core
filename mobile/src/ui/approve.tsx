@@ -44,7 +44,7 @@ export function Approve({ ask }: { ask: Ask }) {
 
   useEffect(() => {
     let gone = false;
-    quoteFee(ask.call).then(
+    quoteFee(ask).then(
       (quote) => gone || setFee(quote),
       (e) => gone || setError(explain(e)),
     );
@@ -53,12 +53,14 @@ export function Approve({ ask }: { ask: Ask }) {
     };
   }, [ask]);
 
+  // An order shown as a code sends nothing, so it needs no IANI.
+  const sends = ask.call instanceof Uint8Array;
   // At least one unit must stay behind. An account at exactly zero is
   // forgotten, along with the counter that stops old transactions replaying.
   // Payments still on their way are already spent.
   const free = snapshot ? snapshot.balance - promised(activity) : 0n;
   const short =
-    fee !== null && snapshot && ask.cost + fee >= free
+    sends && fee !== null && snapshot && ask.cost + fee >= free
       ? `You need a little more than ${formatIani(ask.cost + fee)} and have ${formatIani(free > 0n ? free : 0n)} to spend.`
       : '';
 
@@ -110,7 +112,9 @@ export function Approve({ ask }: { ask: Ask }) {
         <Facts
           rows={[
             ...ask.rows,
-            ['Fee, paid by you', fee === null ? '…' : formatIani(fee)],
+            sends
+              ? ['Fee, paid by you', fee === null ? '…' : formatIani(fee)]
+              : ['Fee', 'Comes out of the IANI locked behind it'],
             ['Network', network ? networkName(network) : '…'],
           ]}
         />

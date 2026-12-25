@@ -3,7 +3,15 @@
 
 import { blake2b } from '@noble/hashes/blake2.js';
 import { describe, expect, test } from 'vitest';
-import { calls, extrinsic, signingPayload } from '../src/chain/calls.ts';
+import {
+  calls,
+  carried,
+  extrinsic,
+  orderMessage,
+  REDEEM_FEE,
+  RULES,
+  signingPayload,
+} from '../src/chain/calls.ts';
 import { compact, fromHex, Reader, toHex } from '../src/chain/codec.ts';
 import { outcome } from '../src/chain/events.ts';
 import { keys, lockedPerUnit, readListing, readOrder } from '../src/chain/node.ts';
@@ -48,6 +56,7 @@ describe('signed transactions', () => {
   test.each(expected.transactions)('$name', ({ name, birth, nonce, extrinsic: bytes }) => {
     const call = made[name]!;
     const ctx = {
+      spec: expected.spec,
       genesis: fromHex(expected.genesis),
       birthHash: fromHex(expected.birthHash),
       birth,
@@ -56,6 +65,23 @@ describe('signed transactions', () => {
     const payload = signingPayload(call, ctx, (data) => blake2b(data, { dkLen: 32 }));
     expect(toHex(extrinsic(call, ctx, account.id, account.sign(payload)))).toBe(bytes);
   });
+});
+
+test('a signed order, and the transaction that carries it', () => {
+  const order = {
+    goods: 3n,
+    units: 2n,
+    holder: account.id,
+    seller: other,
+    number: 0x0123_4567_89ab_cdefn,
+    lastBlock: 1_010,
+  };
+  const message = orderMessage(fromHex(expected.genesis), order);
+  expect(toHex(message)).toBe(expected.order.message);
+  const transaction = carried(calls.redeem(order, account.sign(message)));
+  expect(toHex(transaction)).toBe(expected.order.extrinsic);
+  expect(REDEEM_FEE.toString()).toBe(expected.order.fee);
+  expect(RULES.specs).toContain(expected.spec);
 });
 
 test('storage keys', () => {

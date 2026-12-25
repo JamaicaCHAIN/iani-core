@@ -284,6 +284,7 @@ impl Node {
         };
 
         let extension: TxExtension = (
+            frame_system::AuthorizeCall::new(),
             frame_system::CheckNonZeroSender::new(),
             frame_system::CheckSpecVersion::new(),
             frame_system::CheckTxVersion::new(),
@@ -294,6 +295,7 @@ impl Node {
             pallet_transaction_payment::ChargeTransactionPayment::from(0),
         );
         let implied = (
+            (),
             (),
             VERSION.spec_version,
             VERSION.transaction_version,

@@ -7,7 +7,7 @@ import * as asks from '../asks.ts';
 import type { Network, Snapshot } from '../chain/node.ts';
 import type { Account } from '../keys.ts';
 import { prove, read } from '../links.ts';
-import { find, plural, record, status } from '../words.ts';
+import { find, oneScan, plural, record, status } from '../words.ts';
 import {
   Copy,
   Field,
@@ -19,7 +19,7 @@ import {
   useClock,
   who,
 } from './parts.tsx';
-import { set, useStore } from './store.ts';
+import { set, showing, useStore } from './store.ts';
 
 /** What every page needs once the wallet is open and connected. */
 export interface Live {
@@ -320,7 +320,9 @@ export function Use(props: Live & { id: bigint }) {
   const listing = find(snapshot, props.id);
   const held = snapshot.held.get(props.id) ?? 0n;
   const { units, field } = useUnits(held, `How many of your ${held}`);
+  const live = showing(useStore(), props.id);
   if (!listing || held === 0n) return <Missing what="You don't hold any of these." />;
+  const quick = units !== null && oneScan(listing, units, network);
   return (
     <Page title={`Use ${listing.symbol}`} back="#/">
       <Ticket
@@ -330,12 +332,29 @@ export function Use(props: Live & { id: bigint }) {
         spacing={network.spacing}
       />
       <p class="notice">
-        <strong>Only do this at the counter.</strong> Once you place the order, the seller can
+        <strong>Only do this at the counter.</strong> Once the seller has your order, they can
         collect the locked IANI.
       </p>
+      {live && (
+        <a class="button wide" href={`#/code/${live.number}`}>
+          Show my code
+        </a>
+      )}
       {field}
+      {quick && !live && (
+        <button onClick={() => set({ ask: asks.order(listing, units!, network) })}>
+          Show my code
+        </button>
+      )}
+      {quick && (
+        <p class="quiet">
+          For a large order, the seller may ask you to place it first. That locks your tokens on the
+          chain and takes a block or two.
+        </p>
+      )}
       <button
-        disabled={!units}
+        class={quick || live ? 'second' : ''}
+        disabled={!units || !!live}
         onClick={() =>
           set({ ask: asks.present(listing, units!, network) })
         }
@@ -433,6 +452,46 @@ export function MyOrder(props: Live & { id: bigint }) {
           Take the order back
         </button>
       )}
+    </Page>
+  );
+}
+
+/** A signed order the seller scans once. */
+export function MyCode(props: Live & { number: string }) {
+  const { snapshot, network } = props;
+  const { shown, seen } = useStore();
+  const order = shown.find((o) => o.number === props.number);
+  const listing = order && find(snapshot, BigInt(order.goods));
+  if (!order || !listing) return <Missing what="That code is not on this phone." />;
+  const used = seen.arrivals.some((a) => a.goods?.used === order.number);
+  const left = order.lastBlock - snapshot.height;
+  const link = read(order.link)!;
+  return (
+    <Page title={plural(BigInt(order.units), listing.symbol)} back="#/">
+      {used ? (
+        <div class="done" role="status">
+          <strong>Handed over</strong>
+          <p>{listing.redeemsFor}. Enjoy it.</p>
+        </div>
+      ) : left > 0 ? (
+        <>
+          <p class="big">
+            {plural(BigInt(order.units), listing.symbol)}
+            <span>{listing.redeemsFor}</span>
+          </p>
+          <QrCode link={link} label="Code for your order" />
+          <p>Let the seller scan this, then take your food. You don't have to wait.</p>
+          <p class="quiet">Good for {span(left, network.spacing)}.</p>
+        </>
+      ) : (
+        <p class="notice">
+          This code has run out. If you got your food, there is nothing left to do. If not, your
+          token is still yours.
+        </p>
+      )}
+      <a class="button second" href="#/">
+        Back to my wallet
+      </a>
     </Page>
   );
 }

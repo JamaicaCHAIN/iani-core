@@ -20,7 +20,7 @@ export default function Receipt() {
       <Screen title={titleOf(arrival, snapshot)} back>
         <Facts
           rows={[
-            ['From', short(arrival.from)],
+            [arrival.goods?.used ? 'Seller' : 'From', short(arrival.from)],
             ...(BigInt(arrival.amount) > 0n
               ? [['Received', formatIani(BigInt(arrival.amount))] as [string, string]]
               : []),

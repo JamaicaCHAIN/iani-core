@@ -1,7 +1,8 @@
 // How things on the chain are named and described, on every kind of screen.
 
 import { CONFIRMATIONS, type Entry } from './activity.ts';
-import type { Listing, Network, Snapshot } from './chain/node.ts';
+import { ONE_SCAN, REDEEM_FEE } from './chain/calls.ts';
+import { lockedPerUnit, type Listing, type Network, type Snapshot } from './chain/node.ts';
 import { toAddress } from './keys.ts';
 
 export const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`;
@@ -66,6 +67,18 @@ export function status(entry: Entry, height: number): string {
   }
   return STATES[entry.state];
 }
+
+/** Why a signed order is no good, for the seller who scanned it. */
+export const JUDGED = {
+  unknown: 'There is no such listing on this network.',
+  other: 'This order is for another seller.',
+  over: 'This code has run out. Ask the customer for a new one.',
+  wrong: 'This code was not made by whoever holds the token.',
+};
+
+/** Whether one scan is possible: the chain knows how, and the fee is covered. */
+export const oneScan = (listing: Listing, units: bigint, network: Network) =>
+  network.spec >= ONE_SCAN && lockedPerUnit(listing) * units >= REDEEM_FEE;
 
 /** Everything this seller has ever sold, handed over and refunded. */
 export function record(snapshot: Snapshot, seller: Uint8Array) {

@@ -1,11 +1,14 @@
 //! Accounts, transactions and the state they change.
 
-use alloc::{collections::BTreeMap, vec::Vec};
+use alloc::{
+    collections::{BTreeMap, BTreeSet},
+    vec::Vec,
+};
 use codec::{Decode, Encode};
 
 use crate::{
     emission,
-    goods::{Goods, GoodsId, Listing, Redemption, RedemptionId, Refused},
+    goods::{Goods, GoodsId, Listing, Order, Redemption, RedemptionId, Refused},
     AccountId,
 };
 
@@ -43,6 +46,14 @@ pub enum Call {
     /// can withdraw once the seller has had the redemption window to answer.
     Cancel {
         redemption: RedemptionId,
+    },
+    /// A holder's order that anyone can send for them. It works on its own
+    /// terms: `nonce` is a number the holder picks, not the account's counter,
+    /// and the fee comes out of the IANI locked behind the units.
+    Redeem {
+        goods: GoodsId,
+        units: u64,
+        seller: AccountId,
     },
     /// Holder of an expired unit takes back the IANI locked behind it.
     Refund {
@@ -95,6 +106,7 @@ pub enum Error {
     UnknownGoods,
     UnknownRedemption,
     Overflow,
+    OrderUsed,
     Goods(Refused),
 }
 
@@ -115,6 +127,8 @@ pub struct State {
     pub goods: BTreeMap<GoodsId, Goods>,
     pub holdings: BTreeMap<(GoodsId, AccountId), u64>,
     pub redemptions: BTreeMap<RedemptionId, Redemption>,
+    /// Signed orders already redeemed, kept until their last block has passed.
+    pub used_orders: BTreeSet<(u64, AccountId, u64)>,
     pub next_goods: GoodsId,
     pub next_redemption: RedemptionId,
 }
@@ -143,6 +157,7 @@ impl State {
         txs: impl IntoIterator<Item = &'a Tx>,
     ) -> Result<(), Error> {
         self.height += 1;
+        self.used_orders = self.used_orders.split_off(&(self.height, [0; 32], 0));
         if let Some((who, amount)) = self.immature.remove(&self.height) {
             self.credit(&who, amount);
         }
@@ -164,6 +179,25 @@ impl State {
         if tx.chain != *chain {
             return Err(Error::WrongChain);
         }
+        if let Call::Redeem {
+            goods,
+            units,
+            seller,
+        } = tx.call
+        {
+            if tx.fee < tx.min_fee() {
+                return Err(Error::FeeTooLow);
+            }
+            let order = Order {
+                goods,
+                units,
+                holder: tx.from,
+                seller,
+                number: tx.nonce,
+                last_block: tx.valid_until,
+            };
+            return self.redeem(&order, tx.fee);
+        }
         if tx.nonce != self.nonce(&tx.from) {
             return Err(Error::BadNonce);
         }
@@ -183,6 +217,26 @@ impl State {
         let sender = self.accounts.entry(tx.from).or_default();
         sender.free -= tx.fee;
         sender.nonce += 1;
+        Ok(())
+    }
+
+    /// The fee is taken from the locked IANI and reaches the miner in
+    /// `apply_block`.
+    fn redeem(&mut self, order: &Order, fee: u128) -> Result<(), Error> {
+        let used = (order.last_block, order.holder, order.number);
+        if self.used_orders.contains(&used) {
+            return Err(Error::OrderUsed);
+        }
+        let mut after = self
+            .goods
+            .get(&order.goods)
+            .ok_or(Error::UnknownGoods)?
+            .clone();
+        let paid = after.redeem(self.height, order, fee)?;
+        self.take_units(order.goods, order.holder, order.units)?;
+        self.goods.insert(order.goods, after);
+        self.used_orders.insert(used);
+        self.credit(&order.seller, paid);
         Ok(())
     }
 
@@ -262,6 +316,8 @@ impl State {
                 self.redemptions.remove(redemption);
                 self.add_units(r.goods, r.holder, r.units);
             }
+            // Handled in `apply_tx`, because it has no sender to charge.
+            Call::Redeem { .. } => return Err(Error::BadNonce),
             Call::Refund { goods, units } => {
                 let held = self.units(*goods, &from);
                 let g = self.goods.get_mut(goods).ok_or(Error::UnknownGoods)?;

@@ -6,9 +6,9 @@
 
 use codec::Encode;
 use frame_support::traits::Get;
-use iani_rules::goods::{Goods, Listing, Redemption};
+use iani_rules::goods::{Goods, Listing, Order, Redemption};
 use iani_runtime::{
-    AccountId, Hash, Runtime, RuntimeCall, RuntimeEvent, SignedPayload, TxExtension,
+    AccountId, Hash, RedeemFee, Runtime, RuntimeCall, RuntimeEvent, SignedPayload, TxExtension,
     UncheckedExtrinsic, VERSION,
 };
 use pallet_iani_goods::{Call, Event};
@@ -42,6 +42,7 @@ fn listing(redeems_for: &str) -> Listing {
 
 fn signed(key: &Pair, call: RuntimeCall, height: u64, nonce: u32) -> String {
     let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
         frame_system::CheckNonZeroSender::new(),
         frame_system::CheckSpecVersion::new(),
         frame_system::CheckTxVersion::new(),
@@ -52,6 +53,7 @@ fn signed(key: &Pair, call: RuntimeCall, height: u64, nonce: u32) -> String {
         pallet_transaction_payment::ChargeTransactionPayment::from(0),
     );
     let implied = (
+        (),
         (),
         VERSION.spec_version,
         VERSION.transaction_version,
@@ -124,6 +126,37 @@ fn transactions(key: &Pair, other: &AccountId) -> Value {
         json!({ "name": name, "birth": height, "nonce": nonce, "extrinsic": bytes })
     });
     all.collect()
+}
+
+/// An order the holder signs, and the unsigned transaction that carries it.
+fn order(key: &Pair, seller: &AccountId) -> Value {
+    let order = Order {
+        goods: 3,
+        units: 2,
+        holder: AccountId::from(key.public()),
+        seller: seller.clone(),
+        number: 0x0123_4567_89ab_cdef,
+        last_block: 1_010,
+    };
+    let message = order.message(&GENESIS);
+    let signature = MultiSignature::Ed25519(key.sign(&message));
+    let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
+        frame_system::CheckNonZeroSender::new(),
+        frame_system::CheckSpecVersion::new(),
+        frame_system::CheckTxVersion::new(),
+        frame_system::CheckGenesis::new(),
+        frame_system::CheckEra::from(Era::Immortal),
+        frame_system::CheckNonce::from(0),
+        frame_system::CheckWeight::new(),
+        pallet_transaction_payment::ChargeTransactionPayment::from(0),
+    );
+    let call = RuntimeCall::Goods(Call::redeem { order, signature });
+    json!({
+        "message": raw(message),
+        "extrinsic": hex(UncheckedExtrinsic::new_transaction(call, extension)),
+        "fee": sp_io::TestExternalities::default().execute_with(RedeemFee::get).to_string(),
+    })
 }
 
 fn storage(who: &AccountId) -> Value {
@@ -282,6 +315,16 @@ fn events(who: &AccountId) -> Value {
             repaid: 1,
         }
         .into(),
+        Event::Redeemed {
+            goods: 1,
+            holder: who(),
+            seller: who(),
+            units: 1,
+            number: 1,
+            paid: 1,
+            fee: 1,
+        }
+        .into(),
         fee(1_000),
         worked(),
     ];
@@ -334,7 +377,9 @@ fn wallet_encodings_match_the_runtime() {
         "genesis": hex(Hash::from(GENESIS)),
         "birthHash": hex(Hash::from(BORN)),
         "other": hex(&other),
+        "spec": VERSION.spec_version,
         "transactions": transactions(&key, &other),
+        "order": order(&key, &other),
         "storage": storage(&who),
         "records": records(&who),
         "events": events(&who),

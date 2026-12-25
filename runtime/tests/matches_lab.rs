@@ -3,13 +3,16 @@
 //! the same books.
 
 use codec::Encode;
-use frame_support::{assert_noop, traits::fungible::Inspect};
+use frame_support::{
+    assert_noop,
+    traits::{fungible::Inspect, Get},
+};
 use iani_rules::{
-    goods::Listing,
+    goods::{Listing, Order},
     ledger::{Call, Params, State, Tx},
 };
 use iani_runtime::{
-    AccountId, Balances, Executive, Goods, Hash, Header, Mining, Runtime, RuntimeCall,
+    AccountId, Balances, Executive, Goods, Hash, Header, Mining, RedeemFee, Runtime, RuntimeCall,
     RuntimeGenesisConfig, RuntimeOrigin, SignedPayload, System, TxExtension, UncheckedExtrinsic,
 };
 use sp_consensus_pow::POW_ENGINE_ID;
@@ -17,6 +20,7 @@ use sp_core::{sr25519::Pair, Pair as _, U256};
 use sp_runtime::{
     generic::Era,
     traits::{Dispatchable, Header as _},
+    transaction_validity::InvalidTransaction,
     BuildStorage, Digest, DigestItem, MultiAddress, MultiSignature,
 };
 
@@ -69,6 +73,7 @@ fn mined_by(who: &AccountId) -> Digest {
 
 fn sign(from: &Pair, call: RuntimeCall) -> UncheckedExtrinsic {
     let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
         frame_system::CheckNonZeroSender::new(),
         frame_system::CheckSpecVersion::new(),
         frame_system::CheckTxVersion::new(),
@@ -103,8 +108,83 @@ fn for_node(call: &Call) -> RuntimeCall {
         Call::Fulfil { redemption } => G::fulfil { redemption },
         Call::Cancel { redemption } => G::cancel { redemption },
         Call::Refund { goods, units } => G::refund { goods, units },
+        Call::Redeem { .. } => unreachable!("sent by `both_redeem`"),
     };
     RuntimeCall::Goods(call)
+}
+
+fn order(
+    holder: &Pair,
+    seller: &Pair,
+    goods: u64,
+    units: u64,
+    number: u64,
+    last_block: u64,
+) -> Order<AccountId> {
+    Order {
+        goods,
+        units,
+        holder: id(holder),
+        seller: id(seller),
+        number,
+        last_block,
+    }
+}
+
+/// An order as a seller's phone sends it: signed by the holder, by nobody else.
+fn redeem(order: Order<AccountId>, by: &Pair) -> UncheckedExtrinsic {
+    let message = order.message(System::block_hash(0).as_ref());
+    let signature = MultiSignature::Sr25519(by.sign(&message));
+    let extension: TxExtension = (
+        frame_system::AuthorizeCall::new(),
+        frame_system::CheckNonZeroSender::new(),
+        frame_system::CheckSpecVersion::new(),
+        frame_system::CheckTxVersion::new(),
+        frame_system::CheckGenesis::new(),
+        frame_system::CheckEra::from(Era::Immortal),
+        frame_system::CheckNonce::from(0),
+        frame_system::CheckWeight::new(),
+        pallet_transaction_payment::ChargeTransactionPayment::from(0),
+    );
+    let call = pallet_iani_goods::Call::redeem { order, signature };
+    UncheckedExtrinsic::new_transaction(RuntimeCall::Goods(call), extension)
+}
+
+/// Runs an order on both. The node never lets a bad one into a block, so there
+/// is no fee for trying.
+fn both_redeem(lab: &mut State, holder: &Pair, order: Order<AccountId>) -> bool {
+    let fee = RedeemFee::get();
+    let tx = Tx {
+        chain: CHAIN,
+        from: id(holder).into(),
+        nonce: order.number,
+        fee,
+        valid_until: order.last_block,
+        call: Call::Redeem {
+            goods: order.goods,
+            units: order.units,
+            seller: order.seller.clone().into(),
+        },
+    };
+    let before = pallet_iani_mining::Fees::<Runtime>::get();
+    let result = Executive::apply_extrinsic(redeem(order, holder));
+    let paid = pallet_iani_mining::Fees::<Runtime>::get() - before;
+    let lab_outcome = lab.apply_tx(&P, &CHAIN, &tx);
+    assert_eq!(
+        result.is_ok(),
+        lab_outcome.is_ok(),
+        "{:?}: node {result:?}, lab {lab_outcome:?}",
+        tx.call
+    );
+    if let Ok(outcome) = result {
+        outcome.expect("an order that gets into a block always works");
+        assert_eq!(paid, fee);
+        lab.immature.get_mut(&(lab.height + P.maturity)).unwrap().1 += fee;
+        true
+    } else {
+        assert_eq!(paid, 0);
+        false
+    }
 }
 
 /// Runs a transaction on both. Returns whether they accepted it.
@@ -173,6 +253,10 @@ fn compare(lab: &State, people: &[Pair]) {
         let stored = pallet_iani_goods::Redemptions::<Runtime>::get(redemption).unwrap();
         assert_eq!(stored.encode(), expected.encode());
     }
+    assert_eq!(
+        pallet_iani_goods::UsedOrders::<Runtime>::iter().count(),
+        lab.used_orders.len()
+    );
     let locked: u128 = lab.goods.values().map(|g| g.escrow).sum();
     assert_eq!(Balances::balance(&Goods::escrow()), locked);
     let (owed, held) = Mining::unpaid();
@@ -199,12 +283,12 @@ fn random_step(dice: &mut Dice, lab: &State, people: &[Pair]) -> (usize, Call) {
     let mut goods = lab.next_goods.saturating_sub(dice.roll(4));
     let mut units = dice.roll(4);
     let mut redemption = lab.next_redemption.saturating_sub(dice.roll(4));
-    let kind = dice.roll(12);
+    let kind = dice.roll(14);
     let person = |who: &[u8; 32]| people.iter().position(|p| id(p) == (*who).into()).unwrap();
 
     if dice.roll(4) > 0 {
         let pick = dice.roll(1 << 32) as usize;
-        if matches!(kind, 5..=7 | 11) && !lab.holdings.is_empty() {
+        if matches!(kind, 5..=7 | 11..) && !lab.holdings.is_empty() {
             let ((held, who), n) = lab.holdings.iter().nth(pick % lab.holdings.len()).unwrap();
             (goods, from, units) = (*held, person(who), 1 + dice.roll(*n));
         }
@@ -232,7 +316,7 @@ fn random_step(dice: &mut Dice, lab: &State, people: &[Pair]) -> (usize, Call) {
         1 => Call::CreateGoods(Listing {
             symbol: b"JERK".to_vec(),
             redeems_for: b"One quarter jerk chicken".to_vec(),
-            price: 1 + u128::from(dice.roll(500_000)),
+            price: 1 + u128::from(dice.roll(2_000_000)),
             // Sometimes over the limit of 5,000.
             upfront_bps: dice.roll(5_500) as u16,
             max_units: dice.roll(12),
@@ -243,7 +327,12 @@ fn random_step(dice: &mut Dice, lab: &State, people: &[Pair]) -> (usize, Call) {
         6 | 7 => Call::Present { goods, units },
         8 | 9 => Call::Fulfil { redemption },
         10 => Call::Cancel { redemption },
-        _ => Call::Refund { goods, units },
+        11 => Call::Refund { goods, units },
+        _ => Call::Redeem {
+            goods,
+            units,
+            seller: lab.goods.get(&goods).map_or(to, |g| g.issuer),
+        },
     };
     (from, call)
 }
@@ -265,7 +354,19 @@ fn random_transactions_give_the_same_books() {
                     let (from, call) = random_step(&mut dice, &lab, &people);
                     let kind = format!("{call:?}");
                     let kind = kind.split([' ', '(']).next().unwrap().to_string();
-                    let ok = both(&mut lab, &people[from], call);
+                    let ok = if let Call::Redeem {
+                        goods,
+                        units,
+                        seller,
+                    } = call
+                    {
+                        let seller = people.iter().find(|p| id(p) == seller.into()).unwrap();
+                        let (number, last) = (dice.roll(3), lab.height + dice.roll(12));
+                        let order = order(&people[from], seller, goods, units, number, last);
+                        both_redeem(&mut lab, &people[from], order)
+                    } else {
+                        both(&mut lab, &people[from], call)
+                    };
                     seen.entry(kind).or_default()[usize::from(!ok)] += 1;
                 }
                 Executive::finalize_block();
@@ -274,10 +375,76 @@ fn random_transactions_give_the_same_books() {
         });
     }
     println!("{seen:?}");
-    assert_eq!(seen.len(), 8);
+    assert_eq!(seen.len(), 9);
     for (kind, [accepted, refused]) in seen {
         assert!(accepted >= 20 && refused >= 20, "{kind} is barely tested");
     }
+}
+
+#[test]
+fn an_order_works_once_for_whoever_signed_it() {
+    network().execute_with(|| {
+        let [cook, ann, bob] = [1, 2, 3].map(person);
+        for height in 1..=40 {
+            open_block(
+                height,
+                mined_by(&id(if height % 2 == 0 { &cook } else { &ann })),
+            );
+            if height < 40 {
+                Executive::finalize_block();
+            }
+        }
+        let go = |from: &Pair, call| {
+            Executive::apply_extrinsic(sign(from, RuntimeCall::Goods(call)))
+                .unwrap()
+                .unwrap()
+        };
+        let listing = Listing {
+            symbol: b"JERK".to_vec(),
+            redeems_for: b"One quarter jerk chicken".to_vec(),
+            price: 2_000_000,
+            upfront_bps: 0,
+            max_units: 5,
+            expires_at: 100,
+        };
+        go(&cook, pallet_iani_goods::Call::list { listing });
+        go(&ann, pallet_iani_goods::Call::buy { goods: 0, units: 3 });
+
+        // A wallet can work out the fee and the size in advance.
+        let good = order(&ann, &cook, 0, 1, 7, 50);
+        let bytes = redeem(good.clone(), &ann).encoded_size() as u32;
+        assert_eq!(bytes, iani_runtime::REDEEM_BYTES);
+
+        let refused = |tx: UncheckedExtrinsic, why: pallet_iani_goods::Error<Runtime>| {
+            let sp_runtime::DispatchError::Module(module) = why.into() else {
+                unreachable!()
+            };
+            let code = InvalidTransaction::Custom(module.error[0]);
+            assert_eq!(Executive::apply_extrinsic(tx), Err(code.into()));
+        };
+        use pallet_iani_goods::Error as E;
+        refused(redeem(good.clone(), &bob), E::BadSignature);
+        refused(redeem(good.clone(), &cook), E::BadSignature);
+        let mut more = redeem(good.clone(), &ann);
+        if let RuntimeCall::Goods(pallet_iani_goods::Call::redeem { order, .. }) =
+            &mut more.function
+        {
+            order.units = 2;
+        }
+        refused(more, E::BadSignature);
+
+        let (cook_had, ann_had) = (Balances::balance(&id(&cook)), Balances::balance(&id(&ann)));
+        Executive::apply_extrinsic(redeem(good.clone(), &ann))
+            .unwrap()
+            .unwrap();
+        assert_eq!(Balances::balance(&id(&ann)), ann_had);
+        assert_eq!(
+            Balances::balance(&id(&cook)),
+            cook_had + 2_000_000 - RedeemFee::get()
+        );
+        refused(redeem(good, &ann), E::OrderUsed);
+        assert_eq!(pallet_iani_goods::Holdings::<Runtime>::get(0, id(&ann)), 2);
+    });
 }
 
 #[test]

@@ -24,6 +24,13 @@ function start(name: string, command: string, args: string[]) {
   running.push(spawn(command, args, { stdio: ['ignore', log, log] }));
 }
 
+const startNode = (folder: string, miner: string, ...more: string[]) =>
+  start(folder, NODE, [
+    ...['--base-path', join(files, folder), '--mine', miner, ...more],
+    ...['--rpc-port', '19944', '--port', '31333', '--no-mdns', '--reserved-only'],
+    ...['--no-telemetry', '--no-prometheus'],
+  ]);
+
 const cli = (...args: string[]) => execFileSync(NODE, args, { encoding: 'utf8', timeout: 300_000 });
 
 test.beforeAll(() => start('wallet', 'node', [here('../serve.mjs'), '--port', '18080', '--node', RPC]));
@@ -62,9 +69,12 @@ const tab = (page: Page, name: string) => page.locator('.tabs').getByText(name).
 const shot = (page: Page, name: string) => page.screenshot({ path: join(SHOTS, `${name}.png`) });
 
 /** Reads the approval sheet, then signs. */
-async function approve(page: Page, button: string, ...shows: string[]) {
+const approve = (page: Page, button: string, ...shows: string[]) =>
+  sign(page, button, ...shows, 'Fee, paid by you', 'IANI Lab (test)');
+
+async function sign(page: Page, button: string, ...shows: string[]) {
   const sheet = page.getByRole('dialog');
-  for (const text of [...shows, 'Fee, paid by you', 'IANI Lab (test)']) {
+  for (const text of shows) {
     await expect(sheet).toContainText(text);
   }
   await sheet.getByRole('button', { name: button }).click();
@@ -94,11 +104,7 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
   const outsiderAddress = /SS58 Address:\s+(\S+)/.exec(cli('key', 'inspect', phraseIn(outsider)))![1]!;
 
   // Same first block as the shared lab network, so keep this node to itself.
-  start('node', NODE, [
-    ...['--base-path', join(files, 'chain'), '--mine', buyerAddress],
-    ...['--rpc-port', '19944', '--port', '31333', '--no-mdns', '--reserved-only'],
-    ...['--no-telemetry', '--no-prometheus'],
-  ]);
+  startNode('chain', buyerAddress);
 
   await test.step('the buyer mines, then pays the seller', async () => {
     await expect(async () => expect(await balance(buyer)).toBeGreaterThan(0.12)).toPass({
@@ -218,6 +224,71 @@ test('a buyer and a seller complete a sale from two phones', async ({ browser })
 
 const phraseIn = (path: string) =>
   /Secret phrase:\s+(.+)/.exec(readFileSync(path, 'utf8'))![1]!.trim();
+
+test('one scan at the counter', async ({ browser }) => {
+  // The shared test network started before one-scan orders, so make a new one.
+  running.splice(1).forEach((child) => child.kill());
+  const [buyer, seller] = [await phone(browser, 'iPhone 13'), await phone(browser, 'Pixel 7')];
+  const [buyerAddress, sellerAddress] = [await makeWallet(buyer), await makeWallet(seller)];
+  await expect(async () => {
+    await expect(fetch(RPC)).rejects.toThrow();
+  }).toPass({ timeout: 30_000 });
+  startNode('new-chain', buyerAddress, '--chain', 'lab-from-source');
+
+  await expect(async () => expect(await balance(buyer)).toBeGreaterThan(0.12)).toPass({
+    timeout: 8 * 60_000,
+  });
+  await buyer.goto(`${WALLET}#/pay/${sellerAddress}`);
+  await buyer.getByLabel('Amount in IANI').fill('0.02');
+  await buyer.getByRole('button', { name: 'Review' }).click();
+  await sign(buyer, 'Pay 0.02 IANI', sellerAddress, 'Fee, paid by you');
+  await expect(seller.getByTestId('balance')).toHaveText('0.02 IANI');
+
+  await seller.goto(`${WALLET}#/list`);
+  await seller.getByLabel('Short name').fill('jerk');
+  await seller.getByLabel('What one gets you').fill('One quarter jerk chicken with festival');
+  await seller.getByLabel('Price in IANI').fill('0.02');
+  await seller.getByRole('button', { name: 'Review' }).click();
+  await sign(seller, 'Put it on sale', 'Fee, paid by you');
+  await buyer.goto(`${WALLET}#/shop`);
+  await buyer.locator('.ticket-link', { hasText: 'JERK' }).click();
+  await buyer.getByLabel('How many').fill('2');
+  await buyer.getByRole('button', { name: 'Buy for 0.04 IANI' }).click();
+  await sign(buyer, 'Pay 0.04 IANI', 'Fee, paid by you');
+  const ticket = buyer.locator('.ticket', { hasText: 'JERK' });
+  await expect(ticket.locator('.units')).toHaveText('× 2');
+
+  await ticket.getByRole('link', { name: 'Use at the counter' }).click();
+  await buyer.getByLabel('How many').fill('1');
+  await buyer.getByRole('button', { name: 'Show my code' }).click();
+  await sign(buyer, 'Show my code', 'Comes out of the IANI locked');
+  await expect(buyer.locator('.qr')).toBeVisible();
+  const link = (await buyer.locator('.qr').getAttribute('data-link'))!;
+  await shot(buyer, 'one-scan-buyer');
+
+  await scan(buyer.locator('.qr'), seller);
+  await seller.getByRole('button', { name: 'Take this order' }).click();
+  await expect(seller.locator('.verdict')).toContainText('Hand it over now');
+  await shot(seller, 'one-scan-seller');
+  await expect(buyer.getByText('Handed over')).toBeVisible();
+  await tab(seller, 'Counter');
+  await expect(seller.locator('.record')).toContainText('1handed over');
+
+  // The same code again would burn the second one. The chain says no.
+  const again = await phone(browser, 'Pixel 7');
+  await again.evaluate(
+    (vault) => localStorage.setItem('jamwallet.vault', vault),
+    await seller.evaluate(() => localStorage.getItem('jamwallet.vault')!),
+  );
+  await again.reload();
+  await again.getByLabel('Password').fill(PASSWORD);
+  await again.getByRole('button', { name: 'Unlock' }).click();
+  await again.goto(`${WALLET}${link.slice(link.indexOf('#'))}`);
+  await again.getByRole('button', { name: 'Take this order' }).click();
+  await expect(again.getByRole('alert')).toContainText('already used');
+  await tab(buyer, 'Wallet');
+  await expect(ticket.locator('.units')).toHaveText('× 1');
+});
 
 test('the wallet server passes on only what the wallet needs', async ({ request }) => {
   const ask = (method: string, type = 'application/json') =>

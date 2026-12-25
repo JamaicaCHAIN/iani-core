@@ -6,11 +6,13 @@ import { expiry, find, networkName, plural, same, span } from '@wallet/words';
 import { Button, Loading, RoundIcon, Row, Screen, Text, TicketBadge } from '@/ui/parts';
 import { color } from '@/ui/theme';
 import { Top } from '@/ui/top';
+import { showing } from '@wallet/session';
 import { useLive, useWallet } from '@/wallet';
 
 export default function Home() {
   const live = useLive();
-  const { activity } = useWallet();
+  const wallet = useWallet();
+  const { activity } = wallet;
   if (!live) return <Loading title="LIGNUM" />;
   const { snapshot, network, account } = live;
   const mine = snapshot.listings.filter((l) => snapshot.held.has(l.id));
@@ -64,6 +66,21 @@ export default function Home() {
         />
       ))}
 
+      {mine.map((listing) => {
+        const code = showing(wallet, listing.id);
+        return (
+          code && (
+            <Row
+              key={code.number}
+              icon={<RoundIcon name="qr-code" />}
+              title="Your code is ready"
+              detail={plural(BigInt(code.units), listing.symbol)}
+              side="Show code"
+              onPress={() => router.push(`/code/${code.number}`)}
+            />
+          )
+        );
+      })}
       {coming.map((entry) => {
         const goods = entry.brings && find(snapshot, BigInt(entry.brings.goods));
         return (

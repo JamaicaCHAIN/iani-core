@@ -20,7 +20,7 @@ export function Approve({ ask }: { ask: Ask }) {
     // Start at the top, not at the button, so what is being signed is in view.
     title.current?.focus();
     let gone = false;
-    quoteFee(ask.call).then(
+    quoteFee(ask).then(
       (quote) => gone || setFee(quote),
       (e) => gone || setError(explain(e)),
     );
@@ -29,10 +29,12 @@ export function Approve({ ask }: { ask: Ask }) {
     };
   }, []);
 
+  // An order shown as a code sends nothing, so it needs no IANI.
+  const sends = ask.call instanceof Uint8Array;
   // At least one unit must stay behind. An account at exactly zero is
   // forgotten, along with the counter that stops old transactions replaying.
   const short =
-    fee !== null && snapshot && ask.cost + fee >= snapshot.balance
+    sends && fee !== null && snapshot && ask.cost + fee >= snapshot.balance
       ? `You need a little more than ${formatIani(ask.cost + fee)} and have ${formatIani(snapshot.balance)}.`
       : '';
 
@@ -51,7 +53,9 @@ export function Approve({ ask }: { ask: Ask }) {
 
   const rows: [string, string][] = [
     ...ask.rows,
-    ['Fee, paid by you', fee === null ? '…' : formatIani(fee)],
+    sends
+      ? ['Fee, paid by you', fee === null ? '…' : formatIani(fee)]
+      : ['Fee', 'Comes out of the IANI locked behind it'],
     ['Network', network ? networkName(network) : '…'],
   ];
   return (

@@ -21,7 +21,14 @@ const REFUSED: Record<number, string> = {
   8: 'This account is not allowed to do that.',
   9: 'It is too early. The seller still has time to answer.',
   10: 'The numbers are too large.',
+  11: 'This code has run out. Ask for a new one.',
+  12: 'This code is dated too far ahead.',
+  13: 'The locked IANI is less than the network fee.',
+  14: 'This code was already used.',
+  15: 'The signature on this code is wrong.',
 };
+/** Why the goods rules refused something, by the number the chain gives. */
+export const refusal = (code: number) => REFUSED[code] ?? null;
 const GOODS = 5;
 
 function dispatchError(r: Reader): string {
@@ -86,6 +93,7 @@ const LAYOUTS: Record<string, string> = {
   '5.4': 'ua',
   '5.5': 'u',
   '5.6': 'uiua',
+  '5.7': 'uiiuuaa',
 };
 
 interface Happening {
@@ -103,6 +111,7 @@ const FEE_PAID = '3.0';
 const TRANSFER = '2.2';
 const BOUGHT = '5.1';
 const SENT = '5.2';
+const REDEEMED = '5.7';
 
 function* happenings(events: Uint8Array): Generator<Happening> {
   const r = new Reader(events);
@@ -132,6 +141,7 @@ export function outcome(events: Uint8Array, index: number): Outcome {
   for (const { tx, name, fields, error } of happenings(events)) {
     if (tx !== index) continue;
     if (name === FEE_PAID) fee = fields[1] as bigint;
+    else if (name === REDEEMED) fee = fields[6] as bigint;
     else if (name === WORKED || name === FAILED) return { fee, error: error ?? null };
   }
   throw new Error('The block has no result for this transaction.');
@@ -143,8 +153,9 @@ export interface Incoming {
   from: Uint8Array;
   /** IANI that arrived with it. */
   amount: bigint;
-  /** Goods that were sent here, or that this account sold. */
-  goods?: { id: bigint; units: bigint; sold: boolean };
+  /** Goods that were sent here, that this account sold, or that it used up with
+   *  the signed order numbered `used`. */
+  goods?: { id: bigint; units: bigint; sold: boolean; used?: bigint };
 }
 
 /** Everything the block brought to `me`. `sells` tells which listings are theirs. */
@@ -172,6 +183,13 @@ export function incoming(
         id: fields[0] as bigint,
         units: fields[3] as bigint,
         sold: false,
+      };
+    } else if (name === REDEEMED && mine(fields[1])) {
+      at(tx, fields[2] as Uint8Array).goods = {
+        id: fields[0] as bigint,
+        units: fields[3] as bigint,
+        sold: false,
+        used: fields[4] as bigint,
       };
     } else if (name === BOUGHT && sells(fields[0] as bigint)) {
       at(tx, fields[1] as Uint8Array).goods = {

@@ -8,7 +8,34 @@ import { bytes, compact, join, u128, u16, u32, u64, u8, utf8 } from './codec.ts'
  * Rules this wallet was written for. It refuses to sign for any others. The
  * first test network reports the chain's earlier name.
  */
-export const RULES = { names: ['jamaicachain', 'iani'], spec: 1, transaction: 1 };
+export const RULES = { names: ['jamaicachain', 'iani'], specs: [1, 2], transaction: 1 };
+
+/** First rules under which a seller can redeem a signed order in one step. */
+export const ONE_SCAN = 2;
+
+/** Taken out of the locked IANI for each order redeemed. Checked against the runtime. */
+export const REDEEM_FEE = 159_932n;
+
+/** Blocks a signed order is good for, counting from the newest one. */
+export const ORDER_LIFE = 10;
+
+/** What a holder signs at the counter. The chain accepts each one once. */
+export interface SignedOrder {
+  goods: bigint;
+  units: bigint;
+  holder: Uint8Array;
+  seller: Uint8Array;
+  /** Picked at random, so no two orders are the same. */
+  number: bigint;
+  lastBlock: number;
+}
+
+const orderBytes = (o: SignedOrder) =>
+  join(u64(o.goods), u64(o.units), o.holder, o.seller, u64(o.number), u64(BigInt(o.lastBlock)));
+
+/** No transaction starts with these bytes, so the signature is good for nothing else. */
+export const orderMessage = (genesis: Uint8Array, order: SignedOrder) =>
+  join(utf8('IANI redeem order v1'), genesis, orderBytes(order));
 
 /** Names a listing cannot use: the coin, and what the first test network calls it. */
 export const COIN_NAMES = ['IANI', 'JMC'];
@@ -52,10 +79,13 @@ export const calls = {
   present: (id: bigint, units: bigint) => goods(3, u64(id), u64(units)),
   fulfil: (redemption: bigint) => goods(4, u64(redemption)),
   cancel: (redemption: bigint) => goods(5, u64(redemption)),
+  redeem: (order: SignedOrder, signature: Uint8Array) =>
+    goods(7, orderBytes(order), u8(0), signature),
   refund: (id: bigint, units: bigint) => goods(6, u64(id), u64(units)),
 };
 
 export interface Context {
+  spec: number;
   genesis: Uint8Array;
   nonce: number;
   /** Block the lifetime is counted from. */
@@ -79,12 +109,20 @@ export function signingPayload(
     era(ctx.birth),
     compact(ctx.nonce),
     compact(0), // no tip
-    u32(RULES.spec),
+    u32(ctx.spec),
     u32(RULES.transaction),
     ctx.genesis,
     ctx.birthHash,
   );
   return payload.length > 256 ? hash(payload) : payload;
+}
+
+/** A transaction with no sender. The holder's signature inside it is enough. */
+export function carried(call: Uint8Array): Uint8Array {
+  const GENERAL_V5 = u8(0x45);
+  const none = compact(0);
+  // Version of the extensions, then no expiry, counter or tip of its own.
+  return bytes(join(GENERAL_V5, u8(0), u8(0), none, none, call));
 }
 
 export function extrinsic(

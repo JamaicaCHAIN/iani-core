@@ -2,7 +2,7 @@
 // tell people the same thing about the same transaction.
 
 import { formatIani } from './amount.ts';
-import { calls, type NewListing } from './chain/calls.ts';
+import { calls, ORDER_LIFE, type NewListing } from './chain/calls.ts';
 import { lockedPerUnit, type Listing, type Network, type Order } from './chain/node.ts';
 import { fromAddress } from './keys.ts';
 import { plural, span, who } from './words.ts';
@@ -13,7 +13,8 @@ export interface Ask {
   button: string;
   rows: [label: string, value: string][];
   note?: string;
-  call: Uint8Array;
+  /** The transaction, or for an order that is only shown as a code, what it is for. */
+  call: Uint8Array | { listing: Listing; units: bigint };
   /** IANI that leaves the account, not counting the fee. */
   cost: bigint;
   /** Goods it brings to the account. */
@@ -86,6 +87,22 @@ export const present = (listing: Listing, units: bigint, network: Network): Ask 
   call: calls.present(listing.id, units),
   cost: 0n,
   next: (hash) => `/placing/${hash}/${listing.id}`,
+});
+
+/** Signs an order the seller can redeem with one scan. Nothing is sent. */
+export const order = (listing: Listing, units: bigint, network: Network): Ask => ({
+  title: `Use ${plural(units, listing.symbol)}`,
+  button: 'Show my code',
+  rows: [
+    ['Use', `${plural(units, listing.symbol)} (listing ${listing.id})`],
+    ['You should receive', listing.redeemsFor],
+    ['From', who(listing.seller)],
+    ['Code is good for', span(ORDER_LIFE, network.spacing)],
+  ],
+  note: 'Only show the code at the counter. Whoever scans it can use up your token and pay the seller.',
+  call: { listing, units },
+  cost: 0n,
+  next: (number) => `/code/${number}`,
 });
 
 export const takeBack = (order: Order, symbol: string): Ask => ({

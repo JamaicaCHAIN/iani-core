@@ -31,5 +31,17 @@ export function saveVault(vault: Vault, account: Account) {
   session.saveVault(vault, account);
 }
 
-export const { explain, forgetWallet, get, quoteFee, refresh, send, set, signIn, signOut, useNode } =
-  session;
+export const {
+  explain,
+  forgetWallet,
+  get,
+  quoteFee,
+  redeem,
+  refresh,
+  send,
+  set,
+  showing,
+  signIn,
+  signOut,
+  useNode,
+} = session;
