@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { formatIani } from '@wallet/amount';
-import { ago, status } from '@wallet/words';
+import { ago, short, status } from '@wallet/words';
 import { titleOf } from '@/arrived';
 import { Copy, Facts, Loading, Missing, Notice, Screen } from '@/ui/parts';
 import { useClock, useLive, useWallet } from '@/wallet';
@@ -20,7 +20,7 @@ export default function Receipt() {
       <Screen title={titleOf(arrival, snapshot)} back>
         <Facts
           rows={[
-            ['From', arrival.from],
+            ['From', short(arrival.from)],
             ...(BigInt(arrival.amount) > 0n
               ? [['Received', formatIani(BigInt(arrival.amount))] as [string, string]]
               : []),

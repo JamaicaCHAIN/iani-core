@@ -71,7 +71,7 @@ export default function Home() {
             key={entry.hash}
             icon={goods ? <TicketBadge symbol={goods.symbol} /> : <RoundIcon name="time-outline" />}
             title={entry.title}
-            detail={`On its way. Usually about ${span(1, network.spacing)}.`}
+            detail={`On its way. Usually ${span(1, network.spacing)}.`}
             onPress={() =>
               router.push((entry.page?.startsWith('/placing') ? entry.page : `/entry/${entry.hash}`) as Href)
             }
