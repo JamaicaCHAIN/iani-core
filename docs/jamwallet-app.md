@@ -54,7 +54,7 @@ The layout follows wallets people already know, such as Phantom.
 
 ## Selling
 
-Turn on **Open for orders** at the Counter. The phone then stays awake and unlocked. Each new order, sale or payment brings a sound, a vibration and a large card, which opens the order when tapped. This works only while the app is on the screen. There is no alert when it is closed.
+Turn on **Open for orders** at the Counter. The phone then stays awake and unlocked. Each new order, sale or payment brings a sound, a vibration and a large card, which opens the order when tapped. The page moves down to make room, so the card covers nothing. This works only while the app is on the screen. There is no alert when it is closed.
 
 ## One scan at the counter
 

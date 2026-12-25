@@ -56,7 +56,6 @@ export default function TakeOrder() {
           ['Fee, out of the locked IANI', formatIani(REDEEM_FEE)],
         ]}
       />
-      {/* Down here, where a card about another sale can't cover it. */}
       {step === 'taken' && (
         <Notice tone="good">Hand it over now. The order is on its way to the chain.</Notice>
       )}
