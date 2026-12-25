@@ -11,10 +11,13 @@ export interface Picture {
   owner: string;
   /** The image itself, as a data link. */
   image: string;
+  /** When Solana last confirmed the owner, in milliseconds since 1970. */
+  checked: number;
 }
 
 const KEY = 'jamwallet.picture';
 const MAX = 5_000_000;
+const DAY = 24 * 60 * 60_000;
 let current: Picture | null | undefined;
 const watchers = new Set<() => void>();
 
@@ -69,13 +72,20 @@ export async function lookUp(text: string): Promise<Picture> {
   const id = nftIn(text);
   if (!id) throw new Error("That isn't a link to a Solana NFT.");
   const nft = await findNft(session.get().nodeUrl, id);
-  return { id, name: nft.name, owner: nft.owner, image: await imageOf(nft) };
+  return { id, name: nft.name, owner: nft.owner, image: await imageOf(nft), checked: Date.now() };
 }
 
-/** Stops using the NFT once it has a new owner. Says whether it did. */
+/** Stops using the NFT once it has a new owner. Says whether it did. Asks at
+ *  most once a day, because the lookup service limits how often it answers. */
 export async function checkOwner(picture: Picture): Promise<boolean> {
+  const since = Date.now() - (picture.checked ?? 0);
+  if (since >= 0 && since < DAY) return false;
   const nft = await findNft(session.get().nodeUrl, picture.id).catch(() => null);
-  if (!nft || nft.owner === picture.owner || read()?.id !== picture.id) return false;
+  if (!nft || read()?.id !== picture.id) return false;
+  if (nft.owner === picture.owner) {
+    savePicture({ ...picture, checked: Date.now() });
+    return false;
+  }
   savePicture(null);
   return true;
 }
