@@ -447,7 +447,7 @@ class CBlockHeader {
     // Added by IANI
     uint32_t nHeight;            // position in the chain
     uint256  hashStateRoot;      // fingerprint of the ledger after this block
-    uint256  minerReward;        // the reward, sealed as a private coin
+    uint256  minerReward;        // the one-time key that can collect the reward
 };
 
 class CBlock {
@@ -471,7 +471,7 @@ The miner's reward and the nonce are stored in the header's digest, a list of sh
 
 IANI is private by design. A payment shows the network that it is valid, and nothing about who paid, who was paid or how much.
 
-There are no public balances. Money is held as separate private coins, much like cash in a pocket:
+There are no public account balances. Money is held as separate private coins, much like cash in a pocket:
 
 - **A coin** is recorded only as a sealed commitment. Its owner and amount are encrypted, and only the receiver can open them.
 - **Spending** publishes a one-time marker. It stops the coin from being spent twice, and does not say which coin it was.
@@ -492,6 +492,27 @@ class CTransaction {
 ```
 
 The proofs are built on Zcash's Orchard protocol, in the corrected form that went live in 2026. IANI does not invent its own cryptography.
+
+#### 2.1.3 Held Until Collected
+
+A private coin needs a proof made for its receiver, who may be offline or unknown to the network. So whatever the network itself pays out is first held on the ledger, and its owner turns it into a private coin later:
+
+```cpp
+struct Held {
+    uint256  key;                // who can collect it
+    uint64_t amount;             // public until it is collected
+    uint64_t opensAt;            // first block in which it can be collected
+};
+```
+
+This is how four things are paid:
+
+- **Mining rewards and fees**, held under a one-time key in the header. They open after 100 blocks.
+- **A seller's share and the locked IANI**, held under the shop's public key.
+- **Refunds**, held under the token's one-time key.
+- **Purchases that could not be completed**, such as something sold out. The price, less the fee, is held under the buyer's one-time key.
+
+The amount can be seen until it is collected. A one-time key says nothing about whose it is, and only its owner can collect. The fee for collecting comes out of the amount.
 
 ### 2.2 Consensus Mechanism
 
@@ -1021,6 +1042,7 @@ enum TransactionType {
     FULFIL,           // seller confirms the handover
     REDEEM,           // both in one scan: the holder signs, the seller sends
     CANCEL,           // seller declines, or holder takes the token back
+    COLLECT,          // turn a held amount into a private coin
     REFUND            // reclaim locked IANI after an offer ends
 };
 ```
