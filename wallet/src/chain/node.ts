@@ -234,6 +234,11 @@ export class Node {
     return BigInt(info.partialFee);
   }
 
+  /** What a block left behind, or null if the node no longer keeps it. */
+  async events(blockHash: string): Promise<Uint8Array | null> {
+    return (await this.read([keys.events()], blockHash))[0] ?? null;
+  }
+
   submit = (extrinsic: Uint8Array) => this.rpc<string>('author_submitExtrinsic', toHex(extrinsic));
 
   /** What happened to a transaction in this block, or null if it isn't there. */
@@ -242,7 +247,7 @@ export class Node {
     const block = await this.rpc<Block>('chain_getBlock', blockHash);
     const index = block?.block.extrinsics.indexOf(extrinsic) ?? -1;
     if (index < 0) return null;
-    const [events] = await this.read([keys.events()], blockHash);
+    const events = await this.events(blockHash);
     if (!events) throw new Error('The block has no events.');
     return outcome(events, index);
   }

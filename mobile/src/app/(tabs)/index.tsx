@@ -1,18 +1,21 @@
 import { Image, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { formatIani } from '@wallet/amount';
-import { expiry, find, networkName, plural, same } from '@wallet/words';
+import { waiting } from '@wallet/activity';
+import { expiry, find, networkName, plural, same, span } from '@wallet/words';
 import { Button, Loading, RoundIcon, Row, Screen, Text, TicketBadge } from '@/ui/parts';
 import { color } from '@/ui/theme';
 import { Top } from '@/ui/top';
-import { useLive } from '@/wallet';
+import { useLive, useWallet } from '@/wallet';
 
 export default function Home() {
   const live = useLive();
+  const { activity } = useWallet();
   if (!live) return <Loading title="LIGNUM" />;
   const { snapshot, network, account } = live;
   const mine = snapshot.listings.filter((l) => snapshot.held.has(l.id));
   const orders = snapshot.orders.filter((o) => same(o.holder, account.id));
+  const coming = activity.filter(waiting);
   const [amount, coin] = formatIani(snapshot.balance).split(' ');
   return (
     <Screen
@@ -61,6 +64,21 @@ export default function Home() {
         />
       ))}
 
+      {coming.map((entry) => {
+        const goods = entry.brings && find(snapshot, BigInt(entry.brings.goods));
+        return (
+          <Row
+            key={entry.hash}
+            icon={goods ? <TicketBadge symbol={goods.symbol} /> : <RoundIcon name="time-outline" />}
+            title={entry.title}
+            detail={`On its way. Usually ${span(1, network.spacing)}.`}
+            onPress={() =>
+              router.push((entry.page?.startsWith('/placing') ? entry.page : `/entry/${entry.hash}`) as Href)
+            }
+          />
+        );
+      })}
+
       <Text kind="heading">Tokens</Text>
       <Row
         icon={
@@ -86,7 +104,7 @@ export default function Home() {
           />
         );
       })}
-      {mine.length === 0 && (
+      {mine.length === 0 && !coming.some((entry) => entry.brings) && (
         <Row
           icon={<RoundIcon name="fast-food" />}
           title="Get your first token"
