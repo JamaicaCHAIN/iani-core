@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { storage } from '@/device/storage';
+import { savePicture } from '@/nft';
 
 export interface Profile {
   name: string;
@@ -33,6 +34,7 @@ export function saveProfile(profile: Profile) {
 
 /** After the wallet is removed, the next one starts without the old name. */
 export function forgetProfile() {
+  savePicture(null);
   current = EMPTY;
   watchers.forEach((w) => w());
 }

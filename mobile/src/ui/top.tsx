@@ -1,21 +1,32 @@
 // The top of the home screen: who you are, then assistant, scan and bell.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { find, short } from '@wallet/words';
 import { newsFor } from '@/news';
+import { usePicture } from '@/nft';
 import { useProfile } from '@/profile';
 import { useWallet, type Live, useLive } from '@/wallet';
 import { Text, TicketBadge, type IconName } from './parts';
 import { color } from './theme';
 
-/** The chosen token if it is still held, else initials, else a plain figure. */
+/** The chosen NFT, else the chosen token if it is still held, else initials, else a plain figure. */
 export function Avatar({ size = 40 }: { size?: number }) {
   const live = useLive();
   const { name, token } = useProfile();
+  const picture = usePicture();
   const id = token === null ? null : BigInt(token);
   const listing = live && id !== null && live.snapshot.held.has(id) ? find(live.snapshot, id) : null;
+  if (picture) {
+    return (
+      <Image
+        source={{ uri: picture.image }}
+        accessibilityLabel={picture.name}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.deep }}
+      />
+    );
+  }
   if (listing) return <TicketBadge symbol={listing.symbol} size={size} />;
   return (
     <View style={[styles.face, { width: size, height: size, borderRadius: size / 2 }]}>
