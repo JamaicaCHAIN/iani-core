@@ -4,6 +4,19 @@ def adb(*a,**k): return subprocess.run(['adb',*a],capture_output=True,timeout=60
 def sh(c): return adb('shell',c).decode(errors='replace')
 def shot(s):
     global n;n+=1;open(f'shots/{n:02}-{s}.png','wb').write(adb('exec-out','screencap','-p'))
+def colours(tag):
+    r=adb('exec-out','screencap');w,h=int.from_bytes(r[:4],'little'),int.from_bytes(r[4:8],'little');p=r[-w*h*4:]
+    want={'petal':(0x8e,0xa6,0xff),'gold':(0xf2,0xb8,0x3b),'stem':(0x46,0xb5,0x7f)};from collections import Counter
+    c=Counter();box={}
+    for y in range(0,h,3):
+        for x in range(0,w,3):
+            i=(y*w+x)*4;q=(p[i],p[i+1],p[i+2]);c[q]+=1
+            for k,v in want.items():
+                if max(abs(a-b) for a,b in zip(q,v))<8:
+                    b=box.setdefault(k,[x,y,x,y,0]);b[0]=min(b[0],x);b[1]=min(b[1],y);b[2]=max(b[2],x);b[3]=max(b[3],y);b[4]+=1
+    print('LOOK',tag,(w,h),box,len(c),['%02x%02x%02x:%d'%(*k,v) for k,v in c.most_common(9)],flush=True)
+def tree(tag):
+    print('TREE',tag,[(q[3].split('.')[-1],q[0] or q[1],q[2]) for q in nodes()],flush=True)
 def nodes():
     sh('uiautomator dump /sdcard/u.xml');x=sh('cat /sdcard/u.xml');o=[]
     for m in re.finditer(r'<node [^>]*>',x):
@@ -39,8 +52,13 @@ step('home',lambda:time.sleep(4))
 step('explore',lambda:(tap('Explore'),time.sleep(10)))
 step('ask',lambda:tap('Show where I am'))
 step('locate',lambda:(tap('Use my location'),allow(),adb('emu','geo','fix','-76.7975','18.0104'),time.sleep(8),adb('emu','geo','fix','-76.7976','18.0105'),time.sleep(12)))
-step('place',lambda:tap('JERK',wait=30))
-step('site',lambda:(tap('Open their site'),time.sleep(12)))
+def why():
+    colours('after locate');tree('after locate')
+    print('LOC',sh("dumpsys location | grep -iE 'last location|gps provider|fused provider|enabled|jamwallet' | head -30"),adb('emu','geo','fix','-76.7976','18.0105'))
+    print('PERM',sh("dumpsys package "+P+" | grep LOCATION"))
+step('why',why)
+step('list-place',lambda:(tap('Show as a list'),time.sleep(2),tree('list'),tap('JERK',part=True),time.sleep(6),tree('place'),colours('place'),find('Open their site')))
+step('site',lambda:(tap('Open their site'),time.sleep(12),tree('site')))
 step('close-site',lambda:(tap('Close the site'),time.sleep(3)))
 step('list',lambda:tap('Show as a list'))
 step('map-again',lambda:(tap('Show the map'),time.sleep(3)))
@@ -55,12 +73,14 @@ step('game',lambda:tap('Test Game Corner',wait=30))
 step('play',lambda:(tap('Play'),time.sleep(12)))
 step('camera-refused',lambda:(tap('Open camera',part=True),time.sleep(3),find('NotAllowedError',part=True,wait=10)))
 step('close-game',lambda:tap('Close the site'))
+step('again',lambda:(colours('explore'),tree('explore')))
 def shop():
-    tap('Add my shop');field(0,'Corner Patties');tap('Choose the place');time.sleep(6);shot('pin-far');tap('Go to where I am');time.sleep(6)
+    tap('Add my shop');field(0,'Corner Patties');tap('Choose the place');time.sleep(6);colours('pin-far');tap('Go to where I am');time.sleep(6);colours('pin-near')
 step('pin',shop)
 step('chosen',lambda:(tap('Use this place'),find('Place chosen')))
 step('my-shop',lambda:(tap('Save my shop'),find('Copy it as a link')))
 step('counter-on-bar',lambda:(tap('See it on the map'),time.sleep(6),find('Counter')))
+print('LOG',sh("logcat -d | grep -iE 'maplibre|mbgl|ReactNativeJS|AndroidRuntime|pmtiles|MLRN' | tail -40"))
 print(sh('dumpsys meminfo '+P)[:900]);print('FAILED:',bad)
 open('shots/log.txt','wb').write(adb('logcat','-d','-t','4000'))
 sys.exit(bool(bad))
